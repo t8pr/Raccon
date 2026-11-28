@@ -1,15 +1,28 @@
-from fastapi import APIRouter, Depends, Query
-from services.admin_service import AdminService
-from models.user import User
-from api.admin.schemas import AdminPackDetailResponse, FactoryPackResponse, PackAddTagsRequest, PackAddTagsResponse, PackGenerateRequest, PackGenerateResponse
-from api.packs.schemas import PackResponse
-from api.users.schemas import UserResponse
-from api.auth.dependencies import get_current_admin
 import uuid
 from typing import List, Literal
-from fastapi_pagination import Page
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import PlainTextResponse
-
+from fastapi_pagination import Page
+from sqlmodel import Session
+from core.database import get_session
+from models.user import User
+from services.admin_service import AdminService
+from services.analytics_service import get_event_analytics, get_platform_analytics
+from api.auth.dependencies import get_current_admin
+from api.admin.schemas import (
+    AdminPackDetailResponse,
+    FactoryPackResponse,
+    PackAddTagsRequest,
+    PackAddTagsResponse,
+    PackGenerateRequest,
+    PackGenerateResponse,
+)
+from api.admin.analytics_schemas import (
+    EventAnalyticsResponse,
+    PlatformAnalyticsResponse,
+)
+from api.packs.schemas import PackResponse
+from api.users.schemas import UserResponse
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
@@ -89,6 +102,7 @@ def get_packs(
 ):
     return service.get_packs(admin_user)
 
+
 @router.get("/packs/details/{master_auth_hash}", response_model=AdminPackDetailResponse)
 def get_pack_details_by_auth(
     master_auth_hash: str,
@@ -121,3 +135,19 @@ def delete_pack(
     admin_user: User = Depends(get_current_admin)
 ):
     return service.delete_packs(admin_user, pack_id)
+
+
+@router.get("/analytics/events/{event_id}", response_model=EventAnalyticsResponse, response_model_exclude_none=True,)
+def admin_event_analytics(
+    event_id: uuid.UUID,
+    session: Session = Depends(get_session),
+    admin_user: User = Depends(get_current_admin),
+):
+    return get_event_analytics(session, event_id)
+
+@router.get("/analytics/platform", response_model=PlatformAnalyticsResponse)
+def admin_platform_analytics(
+    session: Session = Depends(get_session),
+    admin_user: User = Depends(get_current_admin)
+):
+    return get_platform_analytics(session)
