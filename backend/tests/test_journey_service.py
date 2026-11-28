@@ -163,6 +163,7 @@ def test_completed_sequential_scan_reports_zero_remaining(
         "code": "completed",
         "message": "You have already completed this event!",
         "mode": "seq",
+        "event_title": event.title,
         "total_tags": pack.tags_count,
         "remaining_tags": 0,
         "content": event_tag.content,
@@ -232,6 +233,7 @@ def test_non_live_event_scan_rejection(
     assert exc.value.detail == {
         "message": "This event is not live.",
         "mode": pack.mode,
+        "event_title": event.title,
         "remaining_tags": pack.tags_count,
     }
     session.commit.assert_not_called()
