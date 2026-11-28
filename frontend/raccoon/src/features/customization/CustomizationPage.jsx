@@ -15,7 +15,6 @@ import EventNameEditor from "./components/EventNameEditor";
 import { useEventDetails } from "./hooks/useEventDetails";
 import { useTagForm } from "./hooks/useTagForm";
 import { useTagSaving } from "./hooks/useTagSaving";
-import { useStagedEdits } from "./hooks/useStagedEdits";
 import { useRoundStatus } from "./hooks/useRoundStatus";
 import { useEventRename } from "./hooks/useEventRename";
 import { getPermissions } from "./utils/permissions";
@@ -27,8 +26,7 @@ import { useTranslation } from "react-i18next";
   مصادر المنطق:
     useEventDetails  بيانات الجولة من الخادم
     useTagForm       نموذج القطعة المختارة (المحفوظ مقابل المعدَّل)
-    useStagedEdits   الحفظ المؤقت للقطع (لين الحفظ النهائي)
-    useTagSaving     الحفظ المؤقت، والحفظ النهائي، ووضع التعديل
+    useTagSaving     حفظ القطعة المختارة، ووضع التعديل
     useRoundStatus   بدء الجولة وإيقافها
     useEventRename   تعديل اسم الجولة من العنوان
     getPermissions   ما المسموح الآن
@@ -43,9 +41,7 @@ export default function CustomizationPage() {
   const event = eventQuery.data;
   const supportsTraps = event?.mode === "open";
 
-  // القطع مع التعديلات المؤقتة فوقها: النموذج والقائمة يشوفونها كأنها محفوظة
-  const staging = useStagedEdits();
-  const tags = staging.applyTo(event?.tags ?? []);
+  const tags = event?.tags ?? [];
 
   const tagForm = useTagForm(tags, supportsTraps);
   const round = useRoundStatus({ eventId, refetch: eventQuery.refetch });
@@ -56,10 +52,9 @@ export default function CustomizationPage() {
     refetch: eventQuery.refetch,
     tagForm,
     supportsTraps,
-    staging,
   });
 
-  // نافذة التأكيد المفتوحة: null | "saveAll" | "cancelEdit" | "stopRound" | "edit"
+  // نافذة التأكيد المفتوحة: null | "saveEdit" | "cancelEdit" | "stopRound" | "edit"
   const [confirmation, setConfirmation] = useState(null);
 
   let content;
@@ -75,7 +70,9 @@ export default function CustomizationPage() {
       <div role="alert">
         <p>{eventQuery.error.message}</p>
 
-        <Button onClick={() => eventQuery.refetch()}>{t("common.tryAgainOther")}</Button>
+        <Button onClick={() => eventQuery.refetch()}>
+          {t("common.tryAgainOther")}
+        </Button>
       </div>
     );
   }
@@ -97,7 +94,6 @@ export default function CustomizationPage() {
     selectedTag,
     isEditing: saving.isEditing,
     hasChanges: tagForm.hasChanges,
-    hasStaged: staging.count > 0,
     freezeIsValid: tagForm.freezeIsValid,
     isPreparingImage: tagForm.isPreparingImage,
     isSaving: saving.isSaving,
@@ -106,17 +102,17 @@ export default function CustomizationPage() {
   });
 
   /*
-    زر «حفظ» (المسودة ووضع التعديل):
-      القطعة الحالية فيها تعديل → حفظ مؤقت، ويقدر ينتقل لقطعة ثانية
-      ما فيها تعديل            → نافذة تأكيد، ثم حفظ كل القطع في طلب واحد
+    زر «حفظ» يرسل القطعة الحالية:
+      المسودة       مباشرة، بدون حد
+      وضع التعديل   نافذة تأكيد أول، لأنه ينخصم تعديل من التعديلات المتاحة
   */
   function pressSave() {
     if (!can.canSave || can.busy) return;
 
-    if (tagForm.hasChanges) {
-      saving.stageTag({ allowed: true });
+    if (saving.isEditing) {
+      setConfirmation("saveEdit");
     } else {
-      setConfirmation("saveAll");
+      saving.saveTag({ allowed: true });
     }
   }
 
@@ -147,10 +143,8 @@ export default function CustomizationPage() {
     const action = confirmation;
     setConfirmation(null);
 
-    if (action === "saveAll") {
-      saving.saveAllTags({
-        allowed: can.canCustomize && !can.busy && !tagForm.hasChanges,
-      });
+    if (action === "saveEdit") {
+      saving.saveTag({ allowed: can.canSave && !can.busy });
     } else if (action === "cancelEdit") {
       if (!can.busy) saving.cancelEditing();
     } else if (action === "stopRound") {
@@ -170,8 +164,8 @@ export default function CustomizationPage() {
   function cancelEditing() {
     if (can.busy) return;
 
-    // الإلغاء يمسح الحفظ المؤقت وتعديل القطعة الحالية، فنسأل أول (نافذة تأكيد) لو فيه شي بيروح
-    if (staging.count > 0 || tagForm.hasChanges) {
+    // الإلغاء يمسح تعديل القطعة الحالية، فنسأل أول (نافذة تأكيد) لو فيه شي بيروح
+    if (tagForm.hasChanges) {
       setConfirmation("cancelEdit");
       return;
     }
@@ -184,9 +178,7 @@ export default function CustomizationPage() {
     if (tag.tag_id === selectedTag?.tag_id) return;
 
     if (tagForm.hasChanges) {
-      const shouldDiscard = window.confirm(
-        t("customization.discardConfirm"),
-      );
+      const shouldDiscard = window.confirm(t("customization.discardConfirm"));
 
       if (!shouldDiscard) return;
     }
@@ -206,7 +198,6 @@ export default function CustomizationPage() {
 
       <CustomizationConfirm
         action={confirmation}
-        status={event.status}
         editsRemaining={event.edits_remaining}
         onConfirm={confirmAction}
         onCancel={() => setConfirmation(null)}

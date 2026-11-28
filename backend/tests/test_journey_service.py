@@ -348,6 +348,74 @@ def test_boom_trap_cannot_make_score_negative(
     )
     session.commit.assert_called_once()
 
+@pytest.mark.parametrize(
+    ("score_before", "boom", "score_after", "lost"),
+    [(0, 1, 0, 0),   
+     (3, 1, 2, 1),   
+     (2, 5, 0, 2)],  
+)
+def test_boom_reports_points_actually_lost(
+    journey_service, user, tag, event, pack, event_tag, journey_progress,
+    score_before, boom, score_after, lost,
+):
+    event.status = "live"
+    pack.mode = "open"
+    journey_progress.score = score_before
+    event_tag.tag_type = "trap"
+    event_tag.content = {"boom": boom}
+
+    result = journey_service.scan_tag(
+        user=user,
+        tag_hash=tag.static_hash,
+        injected_user_hash=user.user_hash,
+    )
+    response = TagScanResponse.model_validate(result).model_dump()
+
+    assert response["current_score"] == score_after
+    assert response["points_lost"] == lost
+
+
+def test_non_boom_trap_loses_nothing(
+    journey_service, user, tag, event, pack, event_tag, journey_progress
+):
+    event.status = "live"
+    pack.mode = "open"
+    journey_progress.score = 2
+    event_tag.tag_type = "trap"
+    event_tag.content = {"freeze": 30}
+
+    result = journey_service.scan_tag(
+        user=user,
+        tag_hash=tag.static_hash,
+        injected_user_hash=user.user_hash,
+    )
+
+    assert result["points_lost"] == 0
+    assert result["current_score"] == 2
+
+
+def test_scan_responses_include_event_title(
+    journey_service, user, tag, event, journey_progress
+):
+    event.status = "live"
+
+    result = journey_service.scan_tag(
+        user=user,
+        tag_hash=tag.static_hash,
+        injected_user_hash=user.user_hash,
+    )
+    response = TagScanResponse.model_validate(result).model_dump()
+    assert response["event_title"] == "test event"
+
+    with pytest.raises(HTTPException) as exc:
+        journey_service.scan_tag(
+            user=user,
+            tag_hash=tag.static_hash,
+            injected_user_hash=user.user_hash,
+        )
+    assert exc.value.detail["code"] == "already_scanned"
+    assert exc.value.detail["event_title"] == "test event"
+
 
 def test_frozen_player_cannot_scan(
     journey_service, session, user, tag, event, journey_progress

@@ -53,6 +53,7 @@
     "boomPill": "You lost a point · your score is now {{score}}",
     "boomLabel": "Deduction details",
     "boomCardTitle": "Was {{before}} · now {{score}}",
+    "boomNothingTitle": "Your points are zero, nothing was taken",
     "boomCardText": "Points never go below zero",
     "emptyTitle": "Trap piece",
     "emptyPill": "The trap is empty"

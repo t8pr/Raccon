@@ -5,20 +5,17 @@ import {
   saveTagSetup,
   uploadHintImage,
 } from "../../../shared/api/eventsApi";
-import { buildAllTagsConfig, buildTagConfig } from "../utils/tagForm";
+import { buildTagConfig } from "../utils/tagForm";
 import { useTranslation } from "react-i18next";
 
 /*
-  حفظ القطع ووضع التعديل. زر «حفظ» واحد له حالتين (الصفحة تقرر أي وحدة):
+  حفظ القطعة المختارة ووضع التعديل. «حفظ» يرسل القطعة الحالية بس للخادم، مثل ما يشتغل الباك:
 
-  1) القطعة الحالية فيها تعديل → stageTag: تنحفظ مؤقتًا في المتصفح (staging)، بدون أي طلب،
-     عشان يقدر ينتقل ويعدّل باقي القطع.
-  2) ما فيها تعديل → saveAllTags (بعد نافذة تأكيد): كل القطع، المؤقت فوق المحفوظ،
-     في طلب واحد. المسودة (draft) ← /setup بدون حد. وضع التعديل (paused) ← /edit
-     ويُستهلك تعديل واحد، حتى لو ما تعدّلت أي قطعة.
+    المسودة (draft)         /setup  بدون حد، تحفظ كل ما بغيت
+    وضع التعديل (paused)    /edit   قطعة وحدة، وينخصم تعديل من التعديلات المتاحة،
+                                    وبعدها يقفل وضع التعديل (للتعديل الثاني «تعديل الباقة» من جديد)
 
   الصفحة تمرّر allowed (هل الزر مسموح الآن)، والـhook يمنع الحفظ المزدوج بنفسه.
-  staging: ما يرجّعه useStagedEdits.
 */
 export function useTagSaving({
   eventId,
@@ -26,7 +23,6 @@ export function useTagSaving({
   refetch,
   tagForm,
   supportsTraps,
-  staging,
 }) {
   const { t } = useTranslation();
   const [isSaving, setIsSaving] = useState(false);
@@ -47,10 +43,23 @@ export function useTagSaving({
     return () => clearTimeout(timer);
   }, [saveSuccess]);
 
-  // إعداد القطعة المختارة من النموذج. الصورة ممكن تبقى ملف (Blob) لين يجي وقت الرفع.
-  function buildSelectedConfig(imageUrl) {
+  // إعداد القطعة المختارة من النموذج، والصورة الجديدة (ملف) تنرفع أول
+  async function buildSelectedConfig() {
     const { selectedTag, form } = tagForm;
     const isTrap = supportsTraps && form.trap !== "none";
+    let imageUrl = form.image;
+
+    if (!isTrap && imageUrl instanceof Blob) {
+      const uploaded = await uploadHintImage(imageUrl);
+
+      if (typeof uploaded.url !== "string" || !uploaded.url) {
+        throw new Error(t("customization.saving.noImageUrl"));
+      }
+
+      imageUrl = uploaded.url;
+      // انرفعت: لو فشل الحفظ وأعاد المحاولة ما نرفعها مرة ثانية
+      tagForm.setImage(imageUrl);
+    }
 
     return buildTagConfig(selectedTag, {
       trap: isTrap ? form.trap : "none",
@@ -60,40 +69,11 @@ export function useTagSaving({
     });
   }
 
-  // يرفع الصورة لو كانت ملف جديد، ويرجّع الإعداد برابطها
-  async function withUploadedImage(config) {
-    const image = config.content?.image;
-
-    if (!(image instanceof Blob)) return config;
-
-    const uploaded = await uploadHintImage(image);
-
-    if (typeof uploaded.url !== "string" || !uploaded.url) {
-      throw new Error(t("customization.saving.noImageUrl"));
-    }
-
-    return { ...config, content: { ...config.content, image: uploaded.url } };
-  }
-
-  // الحالة 1: حفظ مؤقت للقطعة الحالية (الصورة تبقى ملف لين الحفظ النهائي)
-  function stageTag({ allowed }) {
+  async function saveTag({ allowed }) {
     if (!allowed || savingRef.current) return;
 
-    const tagNumber = String(tagForm.selectedTag.sequence_num).padStart(2, "0");
-
-    staging.stage(buildSelectedConfig(tagForm.form.image));
-    tagForm.reset();
-    setSaveError("");
-    setSaveSuccess(
-      t("customization.saving.staged", { number: tagNumber }),
-    );
-  }
-
-  // الحالة 2: الحفظ النهائي لكل القطع في طلب واحد
-  async function saveAllTags({ allowed }) {
-    if (!allowed || savingRef.current || isSaving) return;
-
     const isEdit = event.status === "paused";
+    const tagNumber = String(tagForm.selectedTag.sequence_num).padStart(2, "0");
 
     savingRef.current = true;
     setIsSaving(true);
@@ -101,42 +81,30 @@ export function useTagSaving({
     setSaveSuccess("");
 
     try {
-      const configs = [];
-
-      for (const config of buildAllTagsConfig(staging.applyTo(event.tags))) {
-        const ready = await withUploadedImage(config);
-
-        if (ready !== config) {
-          // الصورة انرفعت: نحفظ رابطها في المؤقت عشان إعادة المحاولة ما ترفعها مرة ثانية
-          staging.stage(ready);
-        }
-
-        configs.push(ready);
-      }
+      const config = await buildSelectedConfig();
 
       if (isEdit) {
-        await saveTagEdits(eventId, configs);
+        await saveTagEdits(eventId, [config]);
       } else {
-        await saveTagSetup(eventId, configs);
+        await saveTagSetup(eventId, [config]);
       }
 
       setIsEditing(false);
       await refetch();
-      staging.clear();
       tagForm.reset();
 
       setSaveSuccess(
         isEdit
-          ? t("customization.saving.editsSaved")
-          : t("customization.saving.allSaved", { count: configs.length }),
+          ? t("customization.saving.editSaved", { number: tagNumber })
+          : t("customization.saving.tagSaved", { number: tagNumber }),
       );
     } catch (error) {
-      // المؤقت يبقى، فيقدر يعيد المحاولة بدون ما يعيد التعديل
+      // التعديل يبقى في النموذج، فيقدر يعيد المحاولة
       setSaveError(
         error.message ||
           (isEdit
             ? t("customization.saving.editsFailed")
-            : t("customization.saving.allFailed")),
+            : t("customization.saving.tagFailed")),
       );
     } finally {
       savingRef.current = false;
@@ -165,12 +133,11 @@ export function useTagSaving({
     setIsEditing(true);
   }
 
-  // يرجع true إذا أُلغي التعديل فعلًا. يمسح الحفظ المؤقت كذلك.
+  // يرجع true إذا أُلغي التعديل فعلًا (بدون ما ينخصم شي)
   function cancelEditing() {
     if (savingRef.current) return false;
 
     tagForm.reset();
-    staging.clear();
     setSaveError("");
     setSaveSuccess("");
     setIsEditing(false);
@@ -182,8 +149,7 @@ export function useTagSaving({
     saveError,
     saveSuccess,
     isEditing,
-    stageTag,
-    saveAllTags,
+    saveTag,
     startEditing,
     cancelEditing,
   };

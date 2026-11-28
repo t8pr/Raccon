@@ -30,7 +30,9 @@ export default function ScanResultScreen({ shell, scanResult, choose }) {
         title={t("journey.roundEnded")}
         badge={<NumberBadge value={tagNumber} />}
       >
-        <HintCard text={content?.hint} image={content?.image} />
+        {(content?.hint || content?.image) && (
+          <HintCard text={content.hint} image={content.image} />
+        )}
         <ScanNote>
           {scanResult.tag_type === "trap"
             ? t("journey.result.viewOnlyTrap")

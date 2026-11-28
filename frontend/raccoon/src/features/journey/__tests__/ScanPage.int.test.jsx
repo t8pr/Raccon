@@ -176,13 +176,56 @@ describe("مسح ناجح", () => {
   });
 
   test("الجولة انتهت: للعرض فقط", async () => {
-    mockScan({ ...base, status: "view_only", tag_type: "trap" });
+    mockScan({
+      ...base,
+      status: "view_only",
+      tag_type: "trap",
+      content: { boom: 1 },
+    });
     renderScan();
 
     expect(await title("انتهت الجولة")).toBeInTheDocument();
     expect(
       screen.getByText("هذه قطعة فخ. ما راح ينطبق أي تأثير."),
     ).toBeInTheDocument();
+    // الجولة خلصت: ما نقول له «كمّل البحث»
+    expect(
+      screen.queryByText("هالقطعة ما لها تلميح، كمّل البحث!"),
+    ).not.toBeInTheDocument();
+  });
+
+  test("الجولة انتهت وللقطعة تلميح: يعرضه", async () => {
+    mockScan({ ...base, status: "view_only" });
+    renderScan();
+
+    await title("انتهت الجولة");
+    expect(
+      screen.getByRole("region", { name: "تلميح القطعة" }),
+    ).toHaveTextContent("تحت الكرسي");
+  });
+
+  test("اسم الجولة من الخادم في الشريط", async () => {
+    mockScan({ ...base, event_title: "جولة يوم التأسيس" });
+    renderScan();
+
+    await title("حصلتها!");
+    expect(screen.getByText("جولة يوم التأسيس")).toBeInTheDocument();
+    expect(screen.queryByText("جولة راكون")).not.toBeInTheDocument();
+  });
+
+  test("اسم الجولة يطلع حتى مع الأخطاء", async () => {
+    mockScan(
+      scanError({
+        code: "already_scanned",
+        message: "x",
+        mode: "open",
+        event_title: "جولة يوم التأسيس",
+      }),
+    );
+    renderScan();
+
+    await title("حقتك من قبل");
+    expect(screen.getByText("جولة يوم التأسيس")).toBeInTheDocument();
   });
 
   test("رد فاضي: «ما فيه شي»", async () => {
@@ -268,13 +311,33 @@ describe("الفخاخ", () => {
   });
 
   test("بووم: كانت 5 صارت 4", async () => {
-    mockScan(trap({ boom: 1 }, { current_score: 4 }));
+    mockScan(trap({ boom: 1 }, { current_score: 4, points_lost: 1 }));
     renderScan();
 
     expect(await title("بووم!")).toBeInTheDocument();
     expect(
       screen.getByRole("region", { name: "تفاصيل الخصم" }),
     ).toHaveTextContent("كانت 5 · صارت 4");
+  });
+
+  test("بووم أول اللعبة (نقاطه صفر): ما انخصم شي", async () => {
+    mockScan(trap({ boom: 1 }, { current_score: 0, points_lost: 0 }));
+    renderScan();
+
+    expect(await title("بووم!")).toBeInTheDocument();
+    const card = screen.getByRole("region", { name: "تفاصيل الخصم" });
+    expect(card).toHaveTextContent("نقاطك صفر، ما انخصم شي");
+    expect(card).not.toHaveTextContent("كانت 1");
+  });
+
+  test("بووم من خادم قديم (بدون points_lost): نفترض الخصم كامل", async () => {
+    mockScan(trap({ boom: 1 }, { current_score: 2 }));
+    renderScan();
+
+    await title("بووم!");
+    expect(
+      screen.getByRole("region", { name: "تفاصيل الخصم" }),
+    ).toHaveTextContent("كانت 3 · صارت 2");
   });
 
   test("تجميد: عدّاد ثم «انفكّ التجميد!»", async () => {

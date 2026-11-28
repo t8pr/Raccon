@@ -44,7 +44,7 @@ class JourneyService:
         event = self.events.lock_event(event.id)
 
         if not event or event.status != "live":
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail={"message": "This event is not live.", "mode": pack.mode, "remaining_tags": pack.tags_count})
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail={"message": "This event is not live.", "mode": pack.mode, "event_title": event.title if event else None, "remaining_tags": pack.tags_count})
 
         event_tag = self.event_tags.get_exisiting_event_tag(event.id, tag.id)
 
@@ -57,6 +57,7 @@ class JourneyService:
                 "message": "The round has finished.",
                 "event_id": event.id,
                 "mode": pack.mode,
+                "event_title": event.title,
                 "total_tags": pack.tags_count,
                 "tag_sequence": tag.sequence_num,
                 "tag_type": event_tag.tag_type if event_tag else None,
@@ -81,6 +82,7 @@ class JourneyService:
                         "code": "completed",
                         "message": "You have already completed this event!",
                         "mode": pack.mode,
+                        "event_title": event.title,
                         "total_tags": pack.tags_count,
                         "remaining_tags": self.get_remaining_tags(pack, progress),
                         "content": event_tag.content if event_tag else None,
@@ -94,6 +96,7 @@ class JourneyService:
                     "code": "tag_not_configured",
                     "message": "This tag has not been configured for this event.",
                     "mode": pack.mode,
+                    "event_title": event.title,
                     "remaining_tags": self.get_remaining_tags(pack, progress),
                 },
             )
@@ -108,7 +111,8 @@ class JourneyService:
                 "current_score": progress.score,
                 "tag_sequence": tag.sequence_num,
                 "remaining_tags": self.get_remaining_tags(pack, progress),
-                "mode": pack.mode # To make frontend handeling easier
+                "mode": pack.mode, # To make frontend handeling easier
+                "event_title": event.title
                 }
             )
 
@@ -125,7 +129,8 @@ class JourneyService:
                     "content": content,
                     "current_score": progress.score,
                     "remaining_tags": self.get_remaining_tags(pack, progress),
-                    "mode": pack.mode
+                    "mode": pack.mode,
+                    "event_title": event.title,
                     }
                 )
 
@@ -133,9 +138,11 @@ class JourneyService:
                 visited = list(progress.visited_sequences)
                 visited.append(tag.sequence_num)
                 progress.visited_sequences = visited
-            
+
+            points_lost = 0
             if content.get("boom"):
                 new_score = max(0, progress.score - content["boom"])
+                points_lost = progress.score - new_score
                 if new_score != progress.score:
                     progress.score = new_score
                     progress.scanned_at = datetime.now(timezone.utc)
@@ -160,10 +167,12 @@ class JourneyService:
                 "message": message,
                 "event_id": event.id,
                 "mode": pack.mode,
+                "event_title": event.title,
                 "tag_sequence": tag.sequence_num,
                 "tag_type": "trap",
                 "content": content,
                 "current_score": progress.score,
+                "points_lost": points_lost,
                 "remaining_tags": self.get_remaining_tags(pack, progress),
                 "frozen_until": progress.frozen_until
             }
@@ -179,7 +188,8 @@ class JourneyService:
                     "content": event_tag.content,
                     "current_score": progress.score,
                     "remaining_tags": self.get_remaining_tags(pack, progress),
-                    "mode": pack.mode
+                    "mode": pack.mode,
+                    "event_title": event.title,
                     }
                 )
             if tag.sequence_num != progress.current_sequence + 1:
@@ -190,7 +200,8 @@ class JourneyService:
                     "message": f"Skipped tag! You must scan tag {progress.current_sequence + 1} first.",
                     "current_score": progress.score,
                     "remaining_tags": self.get_remaining_tags(pack, progress),
-                    "mode": pack.mode
+                    "mode": pack.mode,
+                    "event_title": event.title,
                     }
                 )
             
@@ -214,7 +225,8 @@ class JourneyService:
                         "message": "You already claimed this tag.",
                         "current_score": progress.score,
                         "remaining_tags": self.get_remaining_tags(pack, progress),
-                        "mode": pack.mode
+                        "mode": pack.mode,
+                        "event_title": event.title,
                         }
                     )
                 
@@ -227,7 +239,8 @@ class JourneyService:
                     "message": f"Sorry, {claimer_name} claimed this tag before you!",
                     "current_score": progress.score,
                     "remaining_tags": self.get_remaining_tags(pack, progress),
-                    "mode": pack.mode
+                    "mode": pack.mode,
+                    "event_title": event.title,
                     }
                 )
                 
@@ -239,7 +252,8 @@ class JourneyService:
                         "message": "You already claimed this tag.",
                         "current_score": progress.score,
                         "remaining_tags": self.get_remaining_tags(pack, progress),
-                        "mode": pack.mode
+                        "mode": pack.mode,
+                        "event_title": event.title,
                         }
                     )
 
@@ -272,6 +286,7 @@ class JourneyService:
             "message": f"Tag {tag.sequence_num} scanned successfully!",
             "event_id": event.id,
             "mode": pack.mode,
+            "event_title": event.title,
             "tag_sequence": tag.sequence_num,
             "tag_type": event_tag.tag_type if event_tag else None,
             "content": event_tag.content if event_tag else None,

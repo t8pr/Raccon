@@ -1,20 +1,8 @@
 /*
-  شاشات المسح اللي تطلع في المعاينة، حسب النمط.
-  المشتركة تطلع في النمطين، والباقي خاص بنمط واحد:
-    مو بالترتيب          تسلسلي بس
-    الفخاخ (5 شاشات)     صيد مفتوح بس
   id = اسم الشاشة في الرابط (?s=...)، والاسم المعروض من الترجمة: customization.preview.screens.<id>
 */
 export const PREVIEW_SCREENS = {
-  seq: [
-    "found",
-    "already",
-    "skipped",
-    "claimed",
-    "notlive",
-    "completed",
-    "notyours",
-  ],
+  seq: ["found", "already", "skipped", "notlive", "completed", "notyours"],
   open: [
     "found",
     "already",

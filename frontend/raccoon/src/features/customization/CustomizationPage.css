@@ -219,16 +219,6 @@
   outline-offset: 2px;
 }
 
-/* محفوظة مؤقتًا في وضع تعديل الباقة: تنتظر «حفظ الجميع» */
-
-.customization-view
-  .class-tag--staged:not(.class-tag--current)
-  .class-tag__circle {
-  border: 1.5px dashed var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
 /* المرور بالماوس على أي قطعة قابلة للضغط */
 
 @media (hover: hover) {

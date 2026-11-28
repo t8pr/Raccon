@@ -162,7 +162,7 @@ describe("مسودة: حفظ القطع", () => {
     ).toBeInTheDocument();
   });
 
-  test("زر واحد «حفظ»، متاح حتى بدون تعديل", async () => {
+  test("زر واحد «حفظ»، متاح للقطعة اللي ما انحفظت حتى بدون كتابة", async () => {
     mockEventServer(makeEvent());
     renderPage();
     await ready();
@@ -176,7 +176,7 @@ describe("مسودة: حفظ القطع", () => {
     expect(screen.getByRole("button", { name: "حفظ" })).toBeEnabled();
   });
 
-  test("تلميح ثم «حفظ» = حفظ مؤقت، و«حفظ» مرة ثانية يسأل ويحفظ كل القطع بطلب واحد", async () => {
+  test("تلميح ثم «حفظ»: يرسل القطعة للخادم على طول بدون سؤال", async () => {
     const { requests } = mockEventServer(makeEvent());
     renderPage();
     await ready();
@@ -185,36 +185,38 @@ describe("مسودة: حفظ القطع", () => {
     expect(screen.getByText("10/255")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
 
-    expect(
-      await screen.findByText(
-        "انحفظت القطعة 01 مؤقتًا. لما تخلص كل القطع اضغط «حفظ» مرة ثانية.",
-      ),
-    ).toBeInTheDocument();
-    expect(requests).toEqual([]);
-
-    await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    const dialog = await screen.findByRole("dialog", {
-      name: "حفظ جميع القطع",
-    });
-    expect(dialog).toHaveTextContent("هل ترغب في المتابعة وحفظ التعديلات؟");
-    await userEvent.click(within(dialog).getByRole("button", { name: "نعم" }));
-
-    expect(
-      await screen.findByText("تم حفظ جميع القطع (3) بنجاح."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("انحفظت القطعة 01.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(requests).toEqual([
       {
         type: "setup",
         body: {
           tags_config: [
             { tag_id: "t1", tag_type: "clue", content: { hint: "تحت الكرسي" } },
-            { tag_id: "t2", tag_type: "clue", content: { hint: "" } },
-            { tag_id: "t3", tag_type: "clue", content: { hint: "" } },
           ],
         },
       },
     ]);
-    expect(await screen.findByText("3 من 3")).toBeInTheDocument();
+    expect(await screen.findByText("1 من 3")).toBeInTheDocument();
+  });
+
+  test("المسودة بدون حد: نفس القطعة تنحفظ كل ما عدّلتها", async () => {
+    const { requests } = mockEventServer(makeEvent());
+    renderPage();
+    await ready();
+    const hint = screen.getByLabelText("نص التلميح");
+
+    for (const text of ["أ", "ب", "ج"]) {
+      await userEvent.type(hint, text);
+      await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "حفظ" })).toBeDisabled(),
+      );
+    }
+
+    expect(requests.map((r) => r.type)).toEqual(["setup", "setup", "setup"]);
+    expect(requests[2].body.tags_config[0].content).toEqual({ hint: "أبج" });
+    expect(screen.getByText("3/3")).toBeInTheDocument();
   });
 
   test("فخ تجميد: مدة غلط تقفل «حفظ»، والمدة الصحيحة تنحفظ", async () => {
@@ -233,21 +235,11 @@ describe("مسودة: حفظ القطع", () => {
     await userEvent.clear(seconds);
     await userEvent.type(seconds, "45");
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    await screen.findByText(/انحفظت القطعة 01 مؤقتًا/);
 
-    await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    await userEvent.click(
-      within(await screen.findByRole("dialog")).getByRole("button", {
-        name: "نعم",
-      }),
-    );
-
-    await screen.findByText("تم حفظ جميع القطع (3) بنجاح.");
-    expect(requests[0].body.tags_config[0]).toEqual({
-      tag_id: "t1",
-      tag_type: "trap",
-      content: { freeze: 45 },
-    });
+    await screen.findByText("انحفظت القطعة 01.");
+    expect(requests[0].body.tags_config).toEqual([
+      { tag_id: "t1", tag_type: "trap", content: { freeze: 45 } },
+    ]);
   });
 
   test("التسلسلي ما فيه فخاخ", async () => {
@@ -260,7 +252,7 @@ describe("مسودة: حفظ القطع", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("صورة التلميح: ما تنرفع إلا في الحفظ النهائي، والقطعة تحفظ رابطها", async () => {
+  test("صورة التلميح: تنرفع وقت «حفظ»، والقطعة تحفظ رابطها", async () => {
     const { requests } = mockEventServer(makeEvent());
     const { container } = renderPage();
     await ready();
@@ -270,19 +262,11 @@ describe("مسودة: حفظ القطع", () => {
     expect(
       await screen.findByRole("img", { name: "تلميح" }),
     ).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    await screen.findByText(/انحفظت القطعة 01 مؤقتًا/);
     expect(requests).toEqual([]);
 
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    await userEvent.click(
-      within(await screen.findByRole("dialog")).getByRole("button", {
-        name: "نعم",
-      }),
-    );
 
-    await screen.findByText("تم حفظ جميع القطع (3) بنجاح.");
+    await screen.findByText("انحفظت القطعة 01.");
     expect(requests.map((r) => r.type)).toEqual(["upload", "setup"]);
     expect(requests[1].body.tags_config[0].content).toEqual({
       hint: "",
@@ -312,35 +296,44 @@ describe("مسودة: حفظ القطع", () => {
     expect(confirm).toHaveBeenCalledTimes(2);
   });
 
-  test("«حفظ» بدون أي تعديل: يسأل ثم يحفظ كل القطع مثل ما هي", async () => {
+  test("قطعة فاضية بدون كتابة: «حفظ» يحفظها بتلميح فاضي", async () => {
     const { requests } = mockEventServer(makeEvent());
     renderPage();
     await ready();
 
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    const dialog = await screen.findByRole("dialog", {
-      name: "حفظ جميع القطع",
-    });
-    await userEvent.click(within(dialog).getByRole("button", { name: "نعم" }));
 
-    expect(
-      await screen.findByText("تم حفظ جميع القطع (3) بنجاح."),
-    ).toBeInTheDocument();
-    expect(requests[0].body.tags_config).toHaveLength(3);
-    expect(await screen.findByText("3 من 3")).toBeInTheDocument();
+    await screen.findByText("انحفظت القطعة 01.");
+    expect(requests[0].body.tags_config).toEqual([
+      { tag_id: "t1", tag_type: "clue", content: { hint: "" } },
+    ]);
+    expect(await screen.findByText("1 من 3")).toBeInTheDocument();
   });
 
-  test("فيه حفظ مؤقت ما انرسل: «ابدأ الجولة» معطّل", async () => {
+  test("قطعة محفوظة بدون تعديل: «حفظ» معطّل", async () => {
+    mockEventServer(makeEvent({ tags: readyTags }));
+    renderPage();
+    await ready();
+
+    expect(screen.getByRole("button", { name: "حفظ" })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText("نص التلميح"), "!");
+    expect(screen.getByRole("button", { name: "حفظ" })).toBeEnabled();
+  });
+
+  test("فيه تعديل ما انحفظ: «ابدأ الجولة» معطّل لين يحفظ", async () => {
     mockEventServer(makeEvent({ tags: readyTags }));
     renderPage();
     await ready();
     expect(screen.getByRole("button", { name: "ابدأ الجولة" })).toBeEnabled();
 
     await userEvent.type(screen.getByLabelText("نص التلميح"), "!");
-    await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-
-    expect(await screen.findByText(/مؤقتًا/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "ابدأ الجولة" })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
+    await screen.findByText("انحفظت القطعة 01.");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "ابدأ الجولة" })).toBeEnabled(),
+    );
   });
 });
 
@@ -378,6 +371,22 @@ describe("شكل الصفحة", () => {
     const stop = screen.getByRole("button", { name: "إنهاء الجولة" });
     expect(stop).toHaveClass("ui-button--outline", "round-stop");
     expect(stop).not.toHaveClass("ui-button--danger");
+  });
+
+  test("«معاينة» يفتح معاينة صفحات السكان على القطعة المختارة", async () => {
+    mockEventServer(makeEvent({ tags: readyTags }));
+    const { location } = renderPage();
+    await ready();
+
+    const preview = screen.getByRole("link", { name: "معاينة" });
+    expect(preview).toHaveAttribute("href", "/customization/e1/preview?tag=t1");
+
+    await userEvent.click(tagButton(2));
+    expect(preview).toHaveAttribute("href", "/customization/e1/preview?tag=t2");
+
+    await userEvent.click(preview);
+    expect(location.current.pathname).toBe("/customization/e1/preview");
+    expect(location.current.search).toBe("?tag=t2");
   });
 
   test("زر القلم بدون إطار", async () => {
@@ -472,7 +481,7 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
     );
   }
 
-  test("الصيد المفتوح: تأكيد وتصفير، حفظ مؤقت لقطعتين، ثم «حفظ» مرة ثانية يرسلها بطلب واحد", async () => {
+  test("الصيد المفتوح: تأكيد وتصفير، تعديل قطعة وحدة، و«حفظ» يسأل ثم يرسلها ويخصم تعديل", async () => {
     const { requests } = mockEventServer(
       makeEvent({ status: "paused", tags: readyTags }),
     );
@@ -482,77 +491,43 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "تعديل الباقة" }));
     const dialog = await screen.findByRole("dialog", { name: "تعديل الباقة" });
+    expect(dialog).toHaveTextContent("تقدر تعدّل قطعة وحدة");
     expect(dialog).toHaveTextContent("عدد التعديلات المتاحة: 3");
     await userEvent.click(within(dialog).getByRole("button", { name: "نعم" }));
     await waitFor(() =>
       expect(screen.getByLabelText("نص التلميح")).toBeEnabled(),
     );
+    expect(requests.map((r) => r.type)).toEqual(["reset"]);
 
-    // القطعة 1: حفظ مؤقت، بدون أي طلب
     await userEvent.type(screen.getByLabelText("نص التلميح"), " جديد");
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    expect(
-      await screen.findByText(
-        "انحفظت القطعة 01 مؤقتًا. لما تخلص كل القطع اضغط «حفظ» مرة ثانية.",
-      ),
-    ).toBeInTheDocument();
-    expect(requests.map((r) => r.type)).toEqual(["reset"]);
-    expect(
-      screen.getByRole("button", { name: /^القطعة 1،.*معدّلة ولم تُحفظ/ }),
-    ).toBeInTheDocument();
 
-    // القطعة 2
-    await userEvent.click(screen.getByRole("button", { name: /^القطعة 2،/ }));
-    await userEvent.type(screen.getByLabelText("نص التلميح"), "!");
-    expect(screen.getByRole("button", { name: "حفظ" })).toBeEnabled();
-    await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-
-    // ما فيه تعديل على الحالية وفيه مؤقت: نفس الزر يفتح تأكيد الحفظ النهائي
-    await userEvent.click(await screen.findByRole("button", { name: "حفظ" }));
     const confirm = await screen.findByRole("dialog", {
       name: "حفظ التعديلات",
     });
-    expect(confirm).toHaveTextContent("هل ترغب في المتابعة وحفظ التعديلات؟");
+    expect(confirm).toHaveTextContent(
+      "بينحسب عليك تعديل من التعديلات المتاحة (3)",
+    );
     await userEvent.click(within(confirm).getByRole("button", { name: "نعم" }));
 
     expect(
-      await screen.findByText("تم حفظ تعديلات الباقة بنجاح."),
+      await screen.findByText("انحفظ تعديل القطعة 01."),
     ).toBeInTheDocument();
     expect(requests.map((r) => r.type)).toEqual(["reset", "edit"]);
-    expect(requests[1].body.tags_config.map((t) => t.tag_id)).toEqual([
-      "t1",
-      "t2",
-      "t3",
+    expect(requests[1].body.tags_config).toEqual([
+      { tag_id: "t1", tag_type: "clue", content: { hint: "تلميح 1 جديد" } },
     ]);
-    expect(requests[1].body.tags_config[2]).toEqual({
-      tag_id: "t3",
-      tag_type: "clue",
-      content: { hint: "تلميح 3" },
-    });
     expect(await screen.findByText("2/3")).toBeInTheDocument();
+
+    // التعديل انتهى: القطعة الثانية تحتاج «تعديل الباقة» من جديد
     expect(
       screen.queryByRole("button", { name: "إلغاء التعديل" }),
     ).not.toBeInTheDocument();
+    expect(screen.getByLabelText("نص التلميح")).toBeDisabled();
+    expect(screen.getByRole("button", { name: "تعديل الباقة" })).toBeEnabled();
   });
 
-  test("الحفظ المؤقت يبقى لما تتنقل بين القطع، والقطعة تعرض تعديلها", async () => {
-    mockEventServer(
-      makeEvent({ status: "paused", mode: "seq", tags: readyTags }),
-    );
-    renderPage();
-    await ready();
-    await startEditing();
-
-    await userEvent.clear(screen.getByLabelText("نص التلميح"));
-    await userEvent.type(screen.getByLabelText("نص التلميح"), "مكان جديد");
-    await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    await userEvent.click(screen.getByRole("button", { name: /^القطعة 2،/ }));
-    await userEvent.click(screen.getByRole("button", { name: /^القطعة 1،/ }));
-
-    expect(screen.getByLabelText("نص التلميح")).toHaveValue("مكان جديد");
-  });
-
-  test("وضع التعديل: زرين «حفظ» و«إلغاء التعديل»، و«حفظ» متاح حتى بدون تعديل", async () => {
+  test("وضع التعديل: زرين «حفظ» و«إلغاء التعديل»، و«حفظ» يحتاج تعديل", async () => {
     mockEventServer(
       makeEvent({ status: "paused", mode: "seq", tags: readyTags }),
     );
@@ -566,51 +541,13 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
         .getAllByRole("button")
         .map((b) => b.textContent),
     ).toEqual(["حفظ", "إلغاء التعديل"]);
+    expect(screen.getByRole("button", { name: "حفظ" })).toBeDisabled();
+
+    await userEvent.type(screen.getByLabelText("نص التلميح"), "!");
     expect(screen.getByRole("button", { name: "حفظ" })).toBeEnabled();
   });
 
-  test("بدون أي تعديل: «حفظ» يسأل، ثم يحفظ القطع مثل ما هي ويخصم تعديل", async () => {
-    const { requests } = mockEventServer(
-      makeEvent({ status: "paused", mode: "seq", tags: readyTags }),
-    );
-    renderPage();
-    await ready();
-    await startEditing();
-
-    await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    const confirm = await screen.findByRole("dialog", {
-      name: "حفظ التعديلات",
-    });
-    expect(confirm).toHaveTextContent("هل ترغب في المتابعة وحفظ التعديلات؟");
-    await userEvent.click(within(confirm).getByRole("button", { name: "نعم" }));
-
-    expect(
-      await screen.findByText("تم حفظ تعديلات الباقة بنجاح."),
-    ).toBeInTheDocument();
-    expect(requests).toHaveLength(1);
-    expect(requests[0].type).toBe("edit");
-    expect(requests[0].body.tags_config).toHaveLength(3);
-    expect(await screen.findByText("2/3")).toBeInTheDocument();
-  });
-
-  test("قطعة فيها تلميح: «حفظ» يحفظ مؤقتًا مباشرة بدون تحذير", async () => {
-    mockEventServer(
-      makeEvent({ status: "paused", mode: "seq", tags: readyTags }),
-    );
-    renderPage();
-    await ready();
-    await startEditing();
-
-    await userEvent.type(screen.getByLabelText("نص التلميح"), "!");
-    await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-
-    expect(
-      await screen.findByText(/انحفظت القطعة 01 مؤقتًا/),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  test("آخر تعديل: نفس سؤال الحفظ", async () => {
+  test("آخر تعديل: نفس السؤال بالعدد الباقي", async () => {
     mockEventServer(
       makeEvent({
         status: "paused",
@@ -625,14 +562,13 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
 
     await userEvent.type(screen.getByLabelText("نص التلميح"), "!");
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    await userEvent.click(await screen.findByRole("button", { name: "حفظ" }));
 
     expect(
       await screen.findByRole("dialog", { name: "حفظ التعديلات" }),
-    ).toHaveTextContent("هل ترغب في المتابعة وحفظ التعديلات؟");
+    ).toHaveTextContent("بينحسب عليك تعديل من التعديلات المتاحة (1)");
   });
 
-  test("تراجع عن الحفظ النهائي ما يرسل شي", async () => {
+  test("تراجع عن حفظ التعديل ما يرسل شي، ويبقى في وضع التعديل بتعديله", async () => {
     const { requests } = mockEventServer(
       makeEvent({ status: "paused", mode: "seq", tags: readyTags }),
     );
@@ -642,7 +578,6 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
 
     await userEvent.type(screen.getByLabelText("نص التلميح"), "!");
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    await userEvent.click(await screen.findByRole("button", { name: "حفظ" }));
     await userEvent.click(
       within(await screen.findByRole("dialog")).getByRole("button", {
         name: "إلغاء",
@@ -650,10 +585,13 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
     );
 
     expect(requests).toEqual([]);
-    expect(screen.getByRole("button", { name: "حفظ" })).toBeInTheDocument();
+    expect(screen.getByLabelText("نص التلميح")).toHaveValue("تلميح 1!");
+    expect(
+      screen.getByRole("button", { name: "إلغاء التعديل" }),
+    ).toBeInTheDocument();
   });
 
-  test("«إلغاء التعديل» مع حفظ مؤقت يفتح نافذة تأكيد (مو alert)، والموافقة تمسحه", async () => {
+  test("«إلغاء التعديل» مع تعديل يفتح نافذة تأكيد (مو alert)، والموافقة ترجع المحفوظ بدون ما ينخصم شي", async () => {
     const { requests } = mockEventServer(
       makeEvent({ status: "paused", mode: "seq", tags: readyTags }),
     );
@@ -662,15 +600,14 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
     await ready();
     await startEditing();
     await userEvent.type(screen.getByLabelText("نص التلميح"), "!");
-    await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
 
     // تراجع: يبقى في وضع التعديل
     await userEvent.click(
-      await screen.findByRole("button", { name: "إلغاء التعديل" }),
+      screen.getByRole("button", { name: "إلغاء التعديل" }),
     );
     let dialog = await screen.findByRole("dialog", { name: "إلغاء التعديل" });
     expect(dialog).toHaveTextContent(
-      "هل ترغب في إلغاء التعديل؟ التعديلات اللي ما انحفظت بتروح.",
+      "هل ترغب في إلغاء التعديل؟ تعديل القطعة بيروح، وما ينخصم عليك شي.",
     );
     await userEvent.click(
       within(dialog).getByRole("button", { name: "إلغاء" }),
@@ -688,26 +625,9 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
       expect(screen.getByLabelText("نص التلميح")).toBeDisabled(),
     );
     expect(screen.getByLabelText("نص التلميح")).toHaveValue("تلميح 1");
+    expect(screen.getByText("3/3")).toBeInTheDocument();
     expect(alertConfirm).not.toHaveBeenCalled();
     expect(requests).toEqual([]);
-  });
-
-  test("«إلغاء التعديل» مع تعديل ما انحفظ على القطعة الحالية يسأل كذلك", async () => {
-    mockEventServer(
-      makeEvent({ status: "paused", mode: "seq", tags: readyTags }),
-    );
-    renderPage();
-    await ready();
-    await startEditing();
-    await userEvent.type(screen.getByLabelText("نص التلميح"), "!");
-
-    await userEvent.click(
-      screen.getByRole("button", { name: "إلغاء التعديل" }),
-    );
-
-    expect(
-      await screen.findByRole("dialog", { name: "إلغاء التعديل" }),
-    ).toBeInTheDocument();
   });
 
   test("«إلغاء التعديل» بدون أي تعديل: يطلع مباشرة بدون سؤال", async () => {

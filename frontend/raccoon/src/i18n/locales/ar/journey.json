@@ -53,6 +53,7 @@
     "boomPill": "خسرت نقطة · صارت نقاطك {{score}}",
     "boomLabel": "تفاصيل الخصم",
     "boomCardTitle": "كانت {{before}} · صارت {{score}}",
+    "boomNothingTitle": "نقاطك صفر، ما انخصم شي",
     "boomCardText": "النقاط ما تنزل تحت الصفر",
     "emptyTitle": "قطعة فخ",
     "emptyPill": "الفخ فاضي"

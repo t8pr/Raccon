@@ -46,6 +46,8 @@ export default function ScanPage() {
     // لون الدائرة وخلفيتها: تسلسلي بنفسجي، صيد مفتوح أخضر.
     // النمط يجي من رد المسح، أو من رد الخطأ (حقتك من قبل، مو بالترتيب، استعد...)
     mode: scan.scanResult?.mode ?? scan.scanError?.mode,
+    // اسم الجولة في الشريط فوق (وإلا «جولة راكون»)
+    eventTitle: scan.scanResult?.event_title ?? scan.scanError?.event_title,
   };
 
   if (scan.isLoading) {

@@ -12,7 +12,6 @@ export function getPermissions({
   selectedTag,
   isEditing,
   hasChanges,
-  hasStaged = false,
   freezeIsValid,
   isPreparingImage,
   isSaving,
@@ -32,17 +31,21 @@ export function getPermissions({
   const allTagsReady =
     event.tags.length > 0 && configuredCount === event.tags.length;
 
-  // زر «حفظ» متاح دائمًا وقت التخصيص: بتعديل يحفظ مؤقتًا، وبدونه يحفظ الكل (بعد تأكيد)
+  // «حفظ» يرسل القطعة الحالية: يحتاج تعديل عليها، أو تكون ما انحفظت أبد
+  // (القطعة الفاضية تنحفظ بتلميح فاضي، لأن البدء يحتاج كل القطع محفوظة)
   const canSave =
-    Boolean(selectedTag) && canCustomize && freezeIsValid && !isPreparingImage;
+    Boolean(selectedTag) &&
+    canCustomize &&
+    (hasChanges || !selectedTag.is_configured) &&
+    freezeIsValid &&
+    !isPreparingImage;
 
-  // البدء يحتاج كل القطع محفوظة وبلا تعديلات معلّقة (ولا حفظ مؤقت ما انرسل)
+  // البدء يحتاج كل القطع محفوظة وبلا تعديلات معلّقة
   const canStartRound =
     (event.status === "draft" || event.status === "paused") &&
     allTagsReady &&
     !isFetching &&
     !hasChanges &&
-    !hasStaged &&
     !isEditing &&
     !isSaving &&
     !isStarting &&

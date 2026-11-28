@@ -12,13 +12,12 @@
   },
   "confirm": {
     "saveEditsTitle": "Save changes",
-    "saveAllTitle": "Save all pieces",
-    "saveText": "Do you want to continue and save the changes?",
+    "saveEditText": "This uses one of your remaining edits ({{count}}). Save the piece change?",
     "cancelEditTitle": "Cancel editing",
-    "cancelEditText": "Do you want to cancel editing? Unsaved changes will be lost.",
+    "cancelEditText": "Do you want to cancel editing? The piece change will be lost, and no edit is used.",
     "stopTitle": "Stop round",
     "stopText": "Are you sure you want to stop the round?",
-    "editText": "Are you sure you want to edit the package? Edits remaining: {{count}}. An edit is counted when you save."
+    "editText": "You can edit one piece, and the edit counts when you save. Edits remaining: {{count}}"
   },
   "traps": {
     "none": "No trap",
@@ -48,11 +47,10 @@
   },
   "saving": {
     "noImageUrl": "The server didn't return the image URL. Please try again.",
-    "staged": "Piece {{number}} was saved temporarily. When you're done with all pieces, press “Save” again.",
-    "editsSaved": "Package changes saved successfully.",
-    "allSaved": "All pieces ({{count}}) saved successfully.",
-    "editsFailed": "Couldn't save the changes.",
-    "allFailed": "Couldn't save all pieces."
+    "tagSaved": "Piece {{number}} saved.",
+    "editSaved": "Piece {{number}} change saved.",
+    "editsFailed": "Couldn't save the change.",
+    "tagFailed": "Couldn't save the piece."
   },
   "rename": {
     "lengthError": "Enter a name of 1 to 20 characters.",
@@ -84,9 +82,7 @@
   "editsLeft": "Edits left",
   "tag": {
     "hasTrap": "has a trap",
-    "stagedLong": "changed, not saved",
-    "editing": "Editing",
-    "staged": "Changed"
+    "editing": "Editing"
   },
   "preview": {
     "open": "Preview",

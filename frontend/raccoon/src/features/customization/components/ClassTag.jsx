@@ -12,7 +12,6 @@ export default function ClassTag({
   configured = false,
   selected = false,
   editing = false,
-  staged = false,
   trapType = "none",
   disabled = false,
   onClick,
@@ -24,7 +23,6 @@ export default function ClassTag({
     "class-tag",
     configured ? "class-tag--configured" : "",
     selected ? "class-tag--current" : "",
-    staged ? "class-tag--staged" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -39,11 +37,9 @@ export default function ClassTag({
       aria-label={[
         t("customization.pieceNumber", { number }),
         TrapIcon && t("customization.tag.hasTrap"),
-        staged
-          ? t("customization.tag.stagedLong")
-          : configured
-            ? t("customization.legend.ready")
-            : t("customization.legend.unsaved"),
+        configured
+          ? t("customization.legend.ready")
+          : t("customization.legend.unsaved"),
       ]
         .filter(Boolean)
         .join(t("common.listSeparator"))}
@@ -59,11 +55,7 @@ export default function ClassTag({
       </span>
 
       <span className="class-tag__label">
-        {editing
-          ? t("customization.tag.editing")
-          : staged
-            ? t("customization.tag.staged")
-            : ""}
+        {editing ? t("customization.tag.editing") : ""}
       </span>
     </button>
   );

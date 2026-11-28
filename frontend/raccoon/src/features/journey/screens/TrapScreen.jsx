@@ -58,24 +58,31 @@ export default function TrapScreen({ shell, scanResult, stats, choose }) {
   }
 
   if (content?.boom) {
+    // الخادم يرسل كم انخصم فعلًا (صفر لو نقاطه صفر). الخوادم القديمة ما ترسله، فنفترض الخصم كامل
+    const lost = scanResult.points_lost ?? content.boom;
+    const lostLabel = lost > 0 ? `−${lost}` : "0";
+
     return (
       <ScanLayout
         {...shell}
         mode="open"
         {...stats}
         title={t("journey.trap.boomTitle")}
-        badge={<BoomBadge value={`−${content.boom}`} />}
+        badge={<BoomBadge value={lostLabel} />}
       >
         <InfoCard
           variant="stat"
           label={t("journey.trap.boomLabel")}
-          // النقاط ما تنزل تحت الصفر، فاللي قبل = اللي بعد + الخصم (تقريبًا لو وصل صفر)
-          title={t("journey.trap.boomCardTitle", {
-            before: stats.score + content.boom,
-            score: stats.score,
-          })}
+          title={
+            lost > 0
+              ? t("journey.trap.boomCardTitle", {
+                  before: stats.score + lost,
+                  score: stats.score,
+                })
+              : t("journey.trap.boomNothingTitle")
+          }
           text={t("journey.trap.boomCardText")}
-          aside={`−${content.boom}`}
+          aside={lostLabel}
         />
       </ScanLayout>
     );
