@@ -1,5 +1,5 @@
 import uuid
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, field_validator, model_validator, Field
 from typing import List, Dict, Any, Optional, Literal
 
 class EventCreateRequest(BaseModel):
@@ -94,3 +94,49 @@ class MyEventResponse(BaseModel):
 
 class EventRebuildRequest(BaseModel):
     code: str
+
+class EventGenerateRequest(BaseModel):
+    theme: str = Field(min_length=1, max_length=500)
+    tone: str = Field(min_length=1, max_length=150)
+    difficulty: Literal["easy", "medium", "hard"]
+    expected_players: int = Field(gt=0, strict=True)
+    language: Literal["AR", "EN"]
+    include_traps: bool = False
+
+    # if we are using free form text fileds
+    @field_validator("theme", "tone", mode="before")
+    @classmethod
+    def trim_brief_text(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+class GeneratedTag(BaseModel):
+    slot: int = Field(ge=1)
+    tag_type: Literal["clue", "trap"]
+    hint: str | None = None
+    trap: Literal["boom", "freeze", "choose"] | None = None
+    freeze_seconds: int | None = Field(default=None, ge=1, le=180)
+
+    @model_validator(mode="after")
+    def validate_content(self):
+        if self.hint is not None:
+            self.hint = self.hint.strip()
+            if not 1 <= len(self.hint) <= 255:
+                raise ValueError("A hint must be 1–255 characters.")
+
+        if self.tag_type == "clue":
+            if self.hint is None:
+                raise ValueError("A clue must contain a hint.")
+            if self.trap is not None or self.freeze_seconds is not None:
+                raise ValueError("Clues cannot have traps.")
+        else:
+            if self.trap is None:
+                raise ValueError("A trap tag needs a trap configuration.")
+            if self.trap == "freeze" and self.freeze_seconds is None:
+                raise ValueError("A freeze trap needs a duration.")
+            if self.trap != "freeze" and self.freeze_seconds is not None:
+                raise ValueError("Only freeze traps can have a duration.")
+
+        return self
+
+class GeneratedDraft(BaseModel):
+    tags: list[GeneratedTag]

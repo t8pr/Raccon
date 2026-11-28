@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     R2_BUCKET_NAME: str = ""
     R2_PUBLIC_URL: str = ""
     REDIS_URL: str = ""
+    ANTHROPIC_API_KEY: str = ""
+    ANTHROPIC_MODEL: str = "claude-haiku-4-5"
     ENVIRONMENT: str = "development"
     model_config = SettingsConfigDict(env_file=".env", env_ignore_empty=True, extra="ignore")
 

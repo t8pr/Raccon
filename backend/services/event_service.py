@@ -1,7 +1,8 @@
 from sqlmodel import Session, delete
 from fastapi import Depends, HTTPException, status
 from core.database import get_session
-from api.events.schemas import MyEventResponse
+from api.events.schemas import EventGenerateRequest, GeneratedTag, MyEventResponse
+from services.ai_service import generate_draft
 from repositories.pack_repo import PackRepository
 from repositories.event_repo import EventRepository
 from repositories.tag_repo import TagRepository
@@ -345,4 +346,97 @@ class EventService:
                 )
             )
         return results
+
+    def generate_content(self, request: EventGenerateRequest, user: User, event_id: uuid.UUID) -> dict:
+        user_id = user.id
+        event = self.events.get_event(event_id)
+        if not event:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Event not found."
+            )
+
+        pack = self.packs.get_pack(event.pack_id)
+        if not pack or pack.owner_id != user_id:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Event not found."
+            )
+
+        if event.status != "draft":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Event is not in draft.",
+            )
+
+        if request.include_traps and pack.mode != "open":
+            raise HTTPException(status_code=400, detail="Only open events can have traps.")
+
+        pack_id, pack_mode = pack.id, pack.mode
+        slots = self._generation_slots(pack_id)
+        if not slots:
+            raise HTTPException(status_code=400, detail="The pack has no tags.")
+        previous_config = self._generation_snapshot(event_id)
+        self.session.rollback()
+
+        # I will add rate limiting for users -admins can go wild- but just for testing im keeping it simple
+
+        draft = generate_draft(request, pack_mode, list(slots))
+        entries = {entry.slot: entry for entry in draft.tags}
+        if len(entries) != len(draft.tags) or entries.keys() != slots.keys():
+            raise HTTPException(status_code=500, detail="The generated draft must cover each tag once.")
+        if not request.include_traps and any(entry.tag_type == "trap" for entry in draft.tags):
+            raise HTTPException(status_code=500, detail="The generated draft contains traps when traps are disabled.")
+
+        event = self.events.lock_event(event_id)
+        pack = self.packs.lock_pack(pack_id) if event else None
+        if not pack or pack.owner_id != user_id:
+            raise HTTPException(status_code=404, detail="Event not found.")
+        if (
+            event.status != "draft"
+            or event.pack_id != pack_id
+            or pack.mode != pack_mode
+            or self._generation_slots(pack_id) != slots
+            or self._generation_snapshot(event_id) != previous_config
+        ):
+            raise HTTPException(status_code=400, detail="The draft changed during generation.")
+
+        self._save_generated_tags(event_id, slots, entries)
+        return self.get_event_details(user, event_id)
+
+    def _save_generated_tags(
+        self, event_id: uuid.UUID, slots: dict[int, uuid.UUID], entries: dict[int, GeneratedTag],
+    ) -> None:
+        old_images = set()
+        for slot, tag_id in slots.items():
+            entry = entries[slot]
+            content = {}
+            if entry.hint is not None:
+                content["hint"] = entry.hint
+            if entry.trap == "boom":
+                content["boom"] = 1
+            elif entry.trap == "freeze":
+                content["freeze"] = entry.freeze_seconds
+            elif entry.trap == "choose":
+                content["choose"] = True
+
+            event_tag = self.event_tags.get_exisiting_event_tag(event_id, tag_id)
+            if event_tag is None:
+                event_tag = EventTag(event_id=event_id, tag_id=tag_id)
+            old_image = (event_tag.content or {}).get("image")
+            if old_image:
+                old_images.add(old_image)
+            event_tag.tag_type = entry.tag_type
+            event_tag.content = content
+            self.event_tags.add_event_tag(event_tag)
+        self.session.commit()
+        for image in old_images:
+            self.storage_service.delete_image(image)
+
+    def _generation_slots(self, pack_id: uuid.UUID) -> dict[int, uuid.UUID]:
+        return {tag.sequence_num: tag.id for tag in self.tags.get_by_pack_id(pack_id)}
+
+    def _generation_snapshot(self, event_id: uuid.UUID) -> dict:
+        return {
+            tag.tag_id: (tag.tag_type, tag.content)
+            for tag in self.event_tags.get_all_by_event_id(event_id)
+        }
 
