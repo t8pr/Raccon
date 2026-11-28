@@ -352,23 +352,53 @@
   display: none;
 }
 
-/* زري الجولة جنب بعض في كل المقاسات: عمودين بنفس العرض */
+/* «ابدأ / إنهاء الجولة» بعرض كامل فوق */
+.customization-view .Round-settings .round-main {
+  width: 100%;
+}
+
+/* «تعديل الباقة» و«شحن التعديلات» جنب بعض: عمودين بنفس العرض */
 .customization-view .Round-settings__actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
-.customization-view .Round-settings__actions .ui-button {
+.customization-view .Round-settings__actions .ui-button,
+.customization-view .Round-settings__danger .ui-button {
   width: 100%;
-  /* العمود الجانبي ضيق: حشو أصغر عشان «تعديل الباقة» يبقى سطر واحد */
+  /* العمود الجانبي ضيق: حشو أصغر عشان النص يبقى سطر واحد */
   padding-inline: 12px;
 }
 
-/* «إنهاء الجولة»: إطار ونص أحمر بدل خلفية حمراء، مثل «احذف حسابي» */
-.customization-view .Round-settings__actions .round-stop {
+/* زرين في سطر واحد بعمود ضيق: خط أصغر شوي عشان «شحن التعديلات» ما ينكسر */
+.customization-view .Round-settings__actions .ui-button {
+  padding-inline: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* «إنهاء الجولة» و«إعادة ضبط الجولة»: إطار ونص أحمر بدل خلفية حمراء، مثل «احذف حسابي» */
+.customization-view .Round-settings .round-stop,
+.customization-view .Round-settings .round-reset {
   border-color: var(--danger);
   color: var(--danger);
+}
+
+/* إعادة الضبط تحت خط فاصل، بعيد عن باقي الأزرار */
+.customization-view .Round-settings__danger {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+}
+
+.customization-view .Round-settings__hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .customization-view .customization-note {
@@ -613,7 +643,9 @@
   outline-offset: 3px;
 }
 
-.customization-view .trap-field:disabled {
+/* المعطّل يبهت الخيارات بس، والعنوان يبقى واضح مثل «صورة التلميح» */
+.customization-view .trap-field:disabled .trap-field__options,
+.customization-view .trap-field:disabled .trap-field__details {
   opacity: 0.6;
 }
 

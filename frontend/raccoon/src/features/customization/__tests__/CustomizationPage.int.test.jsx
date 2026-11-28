@@ -67,7 +67,22 @@ function mockEventServer(initial) {
     }),
     http.post(`${API}/events/e1/reset`, () => {
       requests.push({ type: "reset" });
+      state.event.status = "paused";
       return HttpResponse.json({});
+    }),
+    // الكود الصحيح RBLD-ABCD-EF23؛ الباقي «غير صحيح أو مستخدم»، مثل الباك
+    http.post(`${API}/events/e1/rebuild`, async ({ request }) => {
+      const body = await request.json();
+      requests.push({ type: "rebuild", body });
+      if (body.code !== "RBLD-ABCD-EF23") {
+        return HttpResponse.json(
+          { detail: "Invalid or already used rebuild code." },
+          { status: 400 },
+        );
+      }
+      state.event.status = "draft";
+      state.event.edits_remaining = state.event.max_edits;
+      return HttpResponse.json({ status: "success", event_status: "draft" });
     }),
     http.post(`${API}/events/upload-image`, () => {
       requests.push({ type: "upload" });
@@ -491,7 +506,10 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "تعديل الباقة" }));
     const dialog = await screen.findByRole("dialog", { name: "تعديل الباقة" });
-    expect(dialog).toHaveTextContent("تقدر تعدّل قطعة وحدة");
+    // الصيد المفتوح: تنبيه إن التعديل يعيد ضبط الجولة الحين
+    expect(dialog).toHaveTextContent("التعديل يعيد ضبط الجولة الحين");
+    expect(dialog).toHaveTextContent("وما يرجع حتى لو لغيت التعديل");
+    expect(dialog).toHaveTextContent("تعدّل قطعة وحدة");
     expect(dialog).toHaveTextContent("عدد التعديلات المتاحة: 3");
     await userEvent.click(within(dialog).getByRole("button", { name: "نعم" }));
     await waitFor(() =>
@@ -660,6 +678,202 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
     await ready();
 
     expect(screen.getByRole("button", { name: "تعديل الباقة" })).toBeDisabled();
+  });
+});
+
+describe("دليل حالات القطع", () => {
+  const legendItems = () =>
+    screen.getByLabelText("دليل حالات القطع").textContent;
+
+  test("التسلسلي: غير محفوظة ← الحالية ← جاهزة، وبدون «فيها فخ»", async () => {
+    mockEventServer(makeEvent({ mode: "seq" }));
+    renderPage();
+    await ready();
+
+    expect(legendItems()).toBe("غير محفوظةالحاليةجاهزة");
+  });
+
+  test("الصيد المفتوح: غير محفوظة ← الحالية ← جاهزة ← فيها فخ", async () => {
+    mockEventServer(makeEvent({ mode: "open" }));
+    renderPage();
+    await ready();
+
+    expect(legendItems()).toBe("غير محفوظةالحاليةجاهزةفيها فخ");
+  });
+});
+
+describe("إعادة ضبط الجولة وشحن التعديلات", () => {
+  const pausedEvent = (overrides) =>
+    makeEvent({ status: "paused", tags: readyTags, ...overrides });
+
+  test("التسلسلي: «تعديل الباقة» بدون تنبيه إعادة الضبط", async () => {
+    mockEventServer(pausedEvent({ mode: "seq" }));
+    renderPage();
+    await ready();
+
+    await userEvent.click(screen.getByRole("button", { name: "تعديل الباقة" }));
+    const dialog = await screen.findByRole("dialog", { name: "تعديل الباقة" });
+    expect(dialog).toHaveTextContent("تقدر تعدّل قطعة وحدة");
+    expect(dialog).not.toHaveTextContent("يعيد ضبط الجولة");
+  });
+
+  test("المسودة: الأزرار الثلاثة ظاهرة بس معطّلة لين تبدأ الجولة", async () => {
+    mockEventServer(makeEvent());
+    renderPage();
+    await ready();
+
+    expect(screen.getByRole("button", { name: "تعديل الباقة" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "شحن التعديلات" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "إعادة ضبط الجولة" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText(/يشتغلون بعد ما تبدأ الجولة وتوقفها/),
+    ).toBeInTheDocument();
+  });
+
+  test("الجولة الشغّالة: الزرين يطلعون معطّلين مع «أوقف الجولة أول»", async () => {
+    mockEventServer(pausedEvent({ status: "live" }));
+    renderPage();
+    await ready();
+
+    expect(
+      screen.getByRole("button", { name: "شحن التعديلات" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "إعادة ضبط الجولة" }),
+    ).toBeDisabled();
+    expect(screen.getByText(/أوقف الجولة أول/)).toBeInTheDocument();
+  });
+
+  test("«إعادة ضبط الجولة» يسأل، والتراجع ما يرسل شي", async () => {
+    const { requests } = mockEventServer(pausedEvent());
+    renderPage();
+    await ready();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "إعادة ضبط الجولة" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "إعادة ضبط الجولة",
+    });
+    expect(dialog).toHaveTextContent("بينمسح تقدّم كل اللاعبين ونقاطهم");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "إلغاء" }),
+    );
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(requests).toEqual([]);
+  });
+
+  test("«إعادة ضبط الجولة» بعد «نعم»: يرسل reset وتطلع رسالة", async () => {
+    const { requests } = mockEventServer(pausedEvent());
+    renderPage();
+    await ready();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "إعادة ضبط الجولة" }),
+    );
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "نعم",
+      }),
+    );
+
+    expect(await screen.findByText("انعاد ضبط الجولة.")).toBeInTheDocument();
+    expect(requests.map((r) => r.type)).toEqual(["reset"]);
+  });
+
+  test("شحن التعديلات: الكود يتنسّق وهو يكتب، و«شحن» ما يشتغل لين يكمل", async () => {
+    const { requests } = mockEventServer(pausedEvent());
+    renderPage();
+    await ready();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "شحن التعديلات" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "شحن التعديلات" });
+    expect(dialog).toHaveTextContent("الكود يرجّع الجولة مسودة");
+    expect(dialog).toHaveTextContent("3 من 3");
+
+    const input = within(dialog).getByLabelText("كود الشحن");
+    const submit = within(dialog).getByRole("button", { name: "شحن" });
+    expect(input).toHaveFocus();
+    expect(submit).toBeDisabled();
+
+    // حروف صغيرة ومسافات، وحرف O الممنوع ينشال
+    await userEvent.type(input, "abcd o");
+    expect(input).toHaveValue("RBLD-ABCD");
+    expect(submit).toBeDisabled();
+
+    await userEvent.type(input, "ef2");
+    expect(input).toHaveValue("RBLD-ABCD-EF2");
+    await userEvent.tab();
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("الكود ناقص");
+
+    await userEvent.type(input, "3");
+    expect(input).toHaveValue("RBLD-ABCD-EF23");
+    expect(submit).toBeEnabled();
+    expect(requests).toEqual([]);
+  });
+
+  test("شحن بكود صحيح: يرسله، الجولة ترجع مسودة، والزرين يتعطّلون", async () => {
+    const { requests } = mockEventServer(pausedEvent({ edits_remaining: 0 }));
+    renderPage();
+    await ready();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "شحن التعديلات" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "شحن التعديلات" });
+    // اللصق بالشكل الكامل يشتغل
+    await userEvent.click(within(dialog).getByLabelText("كود الشحن"));
+    await userEvent.paste(" rbld-abcd-ef23 ");
+    await userEvent.click(within(dialog).getByRole("button", { name: "شحن" }));
+
+    expect(
+      await screen.findByText("انشحنت التعديلات، والجولة رجعت مسودة."),
+    ).toBeInTheDocument();
+    expect(requests).toEqual([
+      { type: "rebuild", body: { code: "RBLD-ABCD-EF23" } },
+    ]);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "شحن التعديلات" }),
+      ).toBeDisabled(),
+    );
+    expect(
+      screen.getByRole("button", { name: "إعادة ضبط الجولة" }),
+    ).toBeDisabled();
+    expect(screen.getByLabelText("نص التلميح")).toBeEnabled();
+  });
+
+  test("كود غلط أو مستخدم: رسالة الباك بالعربي داخل النافذة، وتختفي لما يعدّل", async () => {
+    mockEventServer(pausedEvent());
+    renderPage();
+    await ready();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "شحن التعديلات" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "شحن التعديلات" });
+    const input = within(dialog).getByLabelText("كود الشحن");
+    await userEvent.type(input, "ZZZZZZZZ{Enter}");
+
+    expect(
+      await within(dialog).findByText("الكود غير صحيح أو مستخدم من قبل."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "شحن التعديلات" }),
+    ).toBeInTheDocument();
+
+    await userEvent.type(input, "{Backspace}");
+    expect(
+      within(dialog).queryByText("الكود غير صحيح أو مستخدم من قبل."),
+    ).not.toBeInTheDocument();
   });
 });
 

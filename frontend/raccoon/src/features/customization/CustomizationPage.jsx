@@ -11,12 +11,14 @@ import TagSelector from "./components/TagSelector";
 import RoundSettings from "./components/RoundSettings";
 import CustomizationConfirm from "./components/CustomizationConfirm/CustomizationConfirm";
 import EventNameEditor from "./components/EventNameEditor";
+import RebuildDialog from "./components/RebuildDialog/RebuildDialog";
 
 import { useEventDetails } from "./hooks/useEventDetails";
 import { useTagForm } from "./hooks/useTagForm";
 import { useTagSaving } from "./hooks/useTagSaving";
 import { useRoundStatus } from "./hooks/useRoundStatus";
 import { useEventRename } from "./hooks/useEventRename";
+import { useRoundMaintenance } from "./hooks/useRoundMaintenance";
 import { getPermissions } from "./utils/permissions";
 import { useTranslation } from "react-i18next";
 
@@ -29,6 +31,7 @@ import { useTranslation } from "react-i18next";
     useTagSaving     حفظ القطعة المختارة، ووضع التعديل
     useRoundStatus   بدء الجولة وإيقافها
     useEventRename   تعديل اسم الجولة من العنوان
+    useRoundMaintenance  إعادة ضبط الجولة وشحن التعديلات (بكود)
     getPermissions   ما المسموح الآن
   الصفحة نفسها تربطها ببعض فقط.
 */
@@ -46,6 +49,10 @@ export default function CustomizationPage() {
   const tagForm = useTagForm(tags, supportsTraps);
   const round = useRoundStatus({ eventId, refetch: eventQuery.refetch });
   const rename = useEventRename(eventId);
+  const maintenance = useRoundMaintenance({
+    eventId,
+    refetch: eventQuery.refetch,
+  });
   const saving = useTagSaving({
     eventId,
     event,
@@ -54,8 +61,9 @@ export default function CustomizationPage() {
     supportsTraps,
   });
 
-  // نافذة التأكيد المفتوحة: null | "saveEdit" | "cancelEdit" | "stopRound" | "edit"
+  // نافذة التأكيد المفتوحة: null | "saveEdit" | "cancelEdit" | "stopRound" | "reset" | "edit"
   const [confirmation, setConfirmation] = useState(null);
+  const [rebuildOpen, setRebuildOpen] = useState(false);
 
   let content;
 
@@ -99,6 +107,7 @@ export default function CustomizationPage() {
     isSaving: saving.isSaving,
     isStarting: round.isStarting,
     isFetching: eventQuery.isFetching,
+    isMaintaining: maintenance.isBusy,
   });
 
   /*
@@ -139,6 +148,18 @@ export default function CustomizationPage() {
     setConfirmation("edit");
   }
 
+  function requestReset() {
+    if (!can.canMaintainRound) return;
+
+    setConfirmation("reset");
+  }
+
+  function requestRebuild() {
+    if (!can.canMaintainRound) return;
+
+    setRebuildOpen(true);
+  }
+
   function confirmAction() {
     const action = confirmation;
     setConfirmation(null);
@@ -149,6 +170,8 @@ export default function CustomizationPage() {
       if (!can.busy) saving.cancelEditing();
     } else if (action === "stopRound") {
       changeRoundStatus();
+    } else if (action === "reset") {
+      if (can.canMaintainRound) maintenance.reset();
     } else if (action === "edit") {
       saving.startEditing({
         allowed:
@@ -190,17 +213,28 @@ export default function CustomizationPage() {
     <div className="customization-view">
       <AppNavbar />
 
-      {saving.saveSuccess && (
+      {(saving.saveSuccess || maintenance.success) && (
         <div className="customization-toast" role="status">
-          <span>{saving.saveSuccess}</span>
+          <span>{saving.saveSuccess || maintenance.success}</span>
         </div>
       )}
 
       <CustomizationConfirm
         action={confirmation}
         editsRemaining={event.edits_remaining}
+        mode={event.mode}
         onConfirm={confirmAction}
         onCancel={() => setConfirmation(null)}
+      />
+
+      <RebuildDialog
+        open={rebuildOpen}
+        maxEdits={event.max_edits}
+        isSubmitting={maintenance.isRebuilding}
+        serverError={maintenance.rebuildError}
+        onClearServerError={maintenance.clearRebuildError}
+        onSubmit={maintenance.rebuild}
+        onClose={() => setRebuildOpen(false)}
       />
 
       <div className="customization-space">
@@ -233,18 +267,25 @@ export default function CustomizationPage() {
           selectedTagId={selectedTag.tag_id}
           configuredCount={can.configuredCount}
           canCustomize={can.canCustomize}
+          supportsTraps={supportsTraps}
           disabled={can.busy}
           onSelect={selectTag}
         >
           <RoundSettings
+            status={event.status}
             isLive={can.isLive}
             isStarting={round.isStarting}
             canChangeRoundStatus={can.canChangeRoundStatus}
             canRequestEdit={can.canRequestEdit}
+            canMaintainRound={can.canMaintainRound}
+            isResetting={maintenance.isResetting}
             allTagsReady={can.allTagsReady}
             startError={round.startError}
+            resetError={maintenance.resetError}
             onToggleRound={toggleRound}
             onRequestEdit={requestEdit}
+            onRequestRebuild={requestRebuild}
+            onRequestReset={requestReset}
           />
         </TagSelector>
       </div>

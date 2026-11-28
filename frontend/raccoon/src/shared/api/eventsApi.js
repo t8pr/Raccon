@@ -5,7 +5,11 @@ const eventPath = (eventId, suffix = "") =>
   `/events/${encodeURIComponent(eventId)}${suffix}`;
 
 export function getMyEvents({ signal } = {}) {
-  return authRequest("/events", { method: "GET", signal }, "api.loadEventsFailed");
+  return authRequest(
+    "/events",
+    { method: "GET", signal },
+    "api.loadEventsFailed",
+  );
 }
 
 export function renameEvent(eventId, title) {
@@ -55,6 +59,15 @@ export function resetEvent(eventId) {
     eventPath(eventId, "/reset"),
     { method: "POST", detailAsMessage: true },
     "api.resetRoundFailed",
+  );
+}
+
+// شحن التعديلات بكود: الجولة ترجع مسودة والتعديلات تتصفّر (ويُمسح تقدّم اللاعبين)
+export function rebuildEvent(eventId, code) {
+  return authRequest(
+    eventPath(eventId, "/rebuild"),
+    { method: "POST", json: { code } },
+    "api.rebuildRoundFailed",
   );
 }
 

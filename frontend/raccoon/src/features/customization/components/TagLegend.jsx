@@ -1,39 +1,25 @@
 import { useTranslation } from "react-i18next";
-export default function TagLegend() {
+
+const ITEMS = [
+  { key: "unsaved", dot: "empty" },
+  { key: "current", dot: "current" },
+  { key: "ready", dot: "saved" },
+  { key: "trapped", dot: "trap", trapsOnly: true },
+];
+
+export default function TagLegend({ supportsTraps = false }) {
   const { t } = useTranslation();
   return (
     <div className="tag-legend" aria-label={t("customization.legend.label")}>
-      <span>
-        <i
-          className="tag-legend__dot tag-legend__dot--saved"
-          aria-hidden="true"
-        />
-        {t("customization.legend.ready")}
-      </span>
-
-      <span>
-        <i
-          className="tag-legend__dot tag-legend__dot--current"
-          aria-hidden="true"
-        />
-        {t("customization.legend.current")}
-      </span>
-
-      <span>
-        <i
-          className="tag-legend__dot tag-legend__dot--empty"
-          aria-hidden="true"
-        />
-        {t("customization.legend.unsaved")}
-      </span>
-
-      <span>
-        <i
-          className="tag-legend__dot tag-legend__dot--trap"
-          aria-hidden="true"
-        />
-        {t("customization.legend.trapped")}
-      </span>
+      {ITEMS.filter((item) => supportsTraps || !item.trapsOnly).map((item) => (
+        <span key={item.key}>
+          <i
+            className={`tag-legend__dot tag-legend__dot--${item.dot}`}
+            aria-hidden="true"
+          />
+          {t(`customization.legend.${item.key}`)}
+        </span>
+      ))}
     </div>
   );
 }

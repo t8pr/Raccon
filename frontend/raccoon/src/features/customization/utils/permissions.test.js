@@ -143,3 +143,43 @@ test("busy أثناء الحفظ أو البدء أو تجهيز الصورة", 
   expect(permissions({ isStarting: true }).busy).toBe(true);
   expect(permissions({ isPreparingImage: true }).busy).toBe(true);
 });
+
+describe("شحن التعديلات وإعادة ضبط الجولة", () => {
+  const maintenance = (status, extra = {}) =>
+    getPermissions({
+      event: { status, edits_remaining: 3, tags: [] },
+      selectedTag: null,
+      isEditing: false,
+      hasChanges: false,
+      freezeIsValid: true,
+      isPreparingImage: false,
+      isSaving: false,
+      isStarting: false,
+      isFetching: false,
+      ...extra,
+    });
+
+  test.each([
+    ["draft", false],
+    ["live", false],
+    ["paused", true],
+  ])("%s: يشتغل=%s", (status, can) => {
+    expect(maintenance(status).canMaintainRound).toBe(can);
+  });
+
+  test("ما يشتغلون في وضع التعديل أو وقت الحفظ", () => {
+    expect(maintenance("paused", { isEditing: true }).canMaintainRound).toBe(
+      false,
+    );
+    expect(maintenance("paused", { isSaving: true }).canMaintainRound).toBe(
+      false,
+    );
+  });
+
+  test("وقت الشحن أو إعادة الضبط: كل شي ثاني يتقفل", () => {
+    const result = maintenance("paused", { isMaintaining: true });
+    expect(result.busy).toBe(true);
+    expect(result.canRequestEdit).toBe(false);
+    expect(result.canMaintainRound).toBe(false);
+  });
+});
