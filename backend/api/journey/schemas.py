@@ -23,6 +23,8 @@ class TagScanResponse(BaseModel):
     event_finished: bool = False
     code: Literal["completed"] | None = None
     total_tags: int | None = None
+    event_title: str | None = None
+    points_lost: int | None = None
 
 class SetTrapRequest(BaseModel):
     tag_hash: str

@@ -2,20 +2,19 @@ import ConfirmDialog from "../../../../shared/ui/ConfirmDialog/ConfirmDialog";
 import { useTranslation } from "react-i18next";
 
 // نافذة تأكيد واحدة لكل إجراءات صفحة التخصيص.
-// action: null (مغلقة) | "saveAll" | "cancelEdit" | "stopRound" | "edit"
-function getCopy(action, { status, editsRemaining }, t) {
-  // الحفظ النهائي (زر «حفظ» بدون تعديل على القطعة الحالية): نفس السؤال في كل الحالات
-  if (action === "saveAll") {
+// action: null (مغلقة) | "saveEdit" | "cancelEdit" | "stopRound" | "edit"
+function getCopy(action, { editsRemaining }, t) {
+  // حفظ القطعة في وضع التعديل: ينخصم تعديل
+  if (action === "saveEdit") {
     return {
-      title:
-        status === "paused"
-          ? t("customization.confirm.saveEditsTitle")
-          : t("customization.confirm.saveAllTitle"),
-      description: t("customization.confirm.saveText"),
+      title: t("customization.confirm.saveEditsTitle"),
+      description: t("customization.confirm.saveEditText", {
+        count: editsRemaining,
+      }),
     };
   }
 
-  // «إلغاء التعديل» وفيه تعديلات ما انرسلت
+  // «إلغاء التعديل» وفيه تعديل ما انحفظ
   if (action === "cancelEdit") {
     return {
       title: t("customization.confirm.cancelEditTitle"),
@@ -38,13 +37,12 @@ function getCopy(action, { status, editsRemaining }, t) {
 
 export default function CustomizationConfirm({
   action,
-  status,
   editsRemaining,
   onConfirm,
   onCancel,
 }) {
   const { t } = useTranslation();
-  const { title, description } = getCopy(action, { status, editsRemaining }, t);
+  const { title, description } = getCopy(action, { editsRemaining }, t);
 
   return (
     <ConfirmDialog

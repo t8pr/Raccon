@@ -87,9 +87,15 @@ describe("عدّ القطع", () => {
 });
 
 describe("canSave", () => {
-  test("متاح دائمًا وقت التخصيص، حتى بدون تعديل وللقطعة المحفوظة", () => {
+  test("القطعة اللي ما انحفظت: متاح حتى بدون كتابة (تنحفظ فاضية)", () => {
     expect(permissions().canSave).toBe(true);
-    expect(permissions({ selectedTag: configured }).canSave).toBe(true);
+  });
+
+  test("القطعة المحفوظة: يحتاج تعديل", () => {
+    expect(permissions({ selectedTag: configured }).canSave).toBe(false);
+    expect(
+      permissions({ selectedTag: configured, hasChanges: true }).canSave,
+    ).toBe(true);
   });
 
   test.each([
@@ -119,7 +125,6 @@ describe("بدء الجولة (canChangeRoundStatus لغير الشغّالة)",
 
   test.each([
     ["تعديلات معلّقة", { hasChanges: true }],
-    ["حفظ مؤقت ما انرسل", { hasStaged: true }],
     ["وضع التعديل", { isEditing: true }],
     ["أثناء الحفظ", { isSaving: true }],
     ["أثناء البدء", { isStarting: true }],
