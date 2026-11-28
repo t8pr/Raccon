@@ -17,6 +17,7 @@ export function getPermissions({
   isSaving,
   isStarting,
   isFetching,
+  isMaintaining = false,
 }) {
   const isLive = event.status === "live";
 
@@ -53,12 +54,17 @@ export function getPermissions({
 
   const canChangeRoundStatus = isLive
     ? !isSaving && !isStarting
-    : canStartRound;
+    : canStartRound && !isMaintaining;
 
   const canRequestEdit =
-    canStartEditing && !isEditing && !isSaving && !isStarting;
+    canStartEditing && !isEditing && !isSaving && !isStarting && !isMaintaining;
 
-  const busy = isSaving || isStarting || isPreparingImage;
+  const busy = isSaving || isStarting || isPreparingImage || isMaintaining;
+
+  // «شحن التعديلات» و«إعادة ضبط الجولة»: يشتغلون بس والجولة متوقفة
+  // (الباك ما يتحقق من الحالة في /reset، ولو انضغط في المسودة يحوّلها متوقفة)
+  const canMaintainRound =
+    event.status === "paused" && !isEditing && !busy && !isFetching;
 
   return {
     isLive,
@@ -69,6 +75,7 @@ export function getPermissions({
     canSave,
     canChangeRoundStatus,
     canRequestEdit,
+    canMaintainRound,
     busy,
   };
 }

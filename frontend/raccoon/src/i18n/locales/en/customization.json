@@ -8,7 +8,12 @@
     "end": "End round",
     "start": "Start round",
     "editPackage": "Edit package",
-    "saveAllFirst": "Save all pieces to be able to start the round, even the empty ones"
+    "saveAllFirst": "Save all pieces to be able to start the round, even the empty ones",
+    "rebuild": "Recharge edits",
+    "reset": "Reset round",
+    "resetHint": "Clears players' progress and points. The pieces stay as they are.",
+    "startFirst": "Recharging edits and resetting work once the round has started and been paused.",
+    "pauseFirst": "Pause the round first to recharge edits or reset it."
   },
   "confirm": {
     "saveEditsTitle": "Save changes",
@@ -17,7 +22,27 @@
     "cancelEditText": "Do you want to cancel editing? The piece change will be lost, and no edit is used.",
     "stopTitle": "Stop round",
     "stopText": "Are you sure you want to stop the round?",
-    "editText": "You can edit one piece, and the edit counts when you save. Edits remaining: {{count}}"
+    "editText": "You can edit one piece, and the edit counts when you save. Edits remaining: {{count}}",
+    "editOpenText": "Heads up: in an open hunt, editing resets the round now. Players' progress and points are cleared and traps go back to choosing, even if you cancel the edit. Then you can edit one piece, and the edit counts when you save. Edits remaining: {{count}}",
+    "resetTitle": "Reset round",
+    "resetText": "All players' progress and points will be cleared, and traps go back to choosing. Your pieces and remaining edits stay as they are. This can't be undone."
+  },
+  "reset": {
+    "done": "The round was reset."
+  },
+  "rebuild": {
+    "title": "Recharge edits",
+    "text": "The code turns the round back into a draft: you can save pieces without limit, and edits go back to {{max}} of {{max}}. Players' progress and points will be cleared.",
+    "codeLabel": "Recharge code",
+    "codeHelper": "The code looks like RBLD-XXXX-XXXX",
+    "incomplete": "The code is incomplete. It should look like RBLD-XXXX-XXXX",
+    "submit": "Recharge",
+    "done": "Edits recharged, and the round is a draft again.",
+    "errors": {
+      "invalidCode": "The code is invalid or already used.",
+      "mustPause": "Pause the round first, then recharge.",
+      "alreadyDraft": "The round is already a draft, so you can save without limit."
+    }
   },
   "traps": {
     "none": "No trap",
@@ -29,7 +54,7 @@
     "choose": "Choose a trap",
     "chooseText": "Pick freeze or boom during the round",
     "title": "Trap",
-    "hint": "Optional · one trap per piece",
+    "hint": "Optional: one trap per piece",
     "freezeDuration": "Freeze duration",
     "freezeHelp": "The player who scans this piece can't scan any other piece until the time runs out."
   },

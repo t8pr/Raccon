@@ -1,0 +1,10 @@
+/* مسافة بين وصف النافذة وحقل الكود */
+.rebuild-dialog__form {
+  margin-block-start: 20px;
+}
+
+/* الكود حروف وأرقام: خط متساوي العرض أوضح للقراءة */
+.rebuild-dialog__form input {
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}

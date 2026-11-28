@@ -3,11 +3,12 @@ import { expect, test } from "vitest";
 
 import CustomizationConfirm from "./CustomizationConfirm";
 
-const renderConfirm = (action, editsRemaining = 3) =>
+const renderConfirm = (action, editsRemaining = 3, mode = "seq") =>
   render(
     <CustomizationConfirm
       action={action}
       editsRemaining={editsRemaining}
+      mode={mode}
       onConfirm={() => {}}
       onCancel={() => {}}
     />,
@@ -28,6 +29,22 @@ test("«تعديل الباقة»: قطعة وحدة وعدد التعديلات
   const dialog = screen.getByRole("dialog", { name: "تعديل الباقة" });
   expect(dialog).toHaveTextContent("تقدر تعدّل قطعة وحدة");
   expect(dialog).toHaveTextContent("3");
+});
+
+test("«تعديل الباقة» في الصيد المفتوح: ينبّه إن الجولة تنعاد الحين", () => {
+  renderConfirm("edit", 2, "open");
+
+  const dialog = screen.getByRole("dialog", { name: "تعديل الباقة" });
+  expect(dialog).toHaveTextContent("التعديل يعيد ضبط الجولة الحين");
+  expect(dialog).toHaveTextContent("عدد التعديلات المتاحة: 2");
+});
+
+test("«إعادة ضبط الجولة»: يمسح التقدّم والقطع تبقى", () => {
+  renderConfirm("reset");
+
+  const dialog = screen.getByRole("dialog", { name: "إعادة ضبط الجولة" });
+  expect(dialog).toHaveTextContent("بينمسح تقدّم كل اللاعبين ونقاطهم");
+  expect(dialog).toHaveTextContent("القطع وتعديلاتك المتبقية تبقى");
 });
 
 test("مغلقة لما action = null", () => {

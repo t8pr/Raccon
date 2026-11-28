@@ -2,8 +2,8 @@ import ConfirmDialog from "../../../../shared/ui/ConfirmDialog/ConfirmDialog";
 import { useTranslation } from "react-i18next";
 
 // نافذة تأكيد واحدة لكل إجراءات صفحة التخصيص.
-// action: null (مغلقة) | "saveEdit" | "cancelEdit" | "stopRound" | "edit"
-function getCopy(action, { editsRemaining }, t) {
+// action: null (مغلقة) | "saveEdit" | "cancelEdit" | "stopRound" | "reset" | "edit"
+function getCopy(action, { editsRemaining, mode }, t) {
   // حفظ القطعة في وضع التعديل: ينخصم تعديل
   if (action === "saveEdit") {
     return {
@@ -29,20 +29,35 @@ function getCopy(action, { editsRemaining }, t) {
     };
   }
 
+  // «إعادة ضبط الجولة»: يمسح تقدّم اللاعبين، والقطع تبقى
+  if (action === "reset") {
+    return {
+      title: t("customization.confirm.resetTitle"),
+      description: t("customization.confirm.resetText"),
+    };
+  }
+
+  // «تعديل الباقة»: في الصيد المفتوح الباك يطلب إعادة ضبط قبل التعديل، فننبّه إنه يصير الحين
   return {
     title: t("customization.round.editPackage"),
-    description: t("customization.confirm.editText", { count: editsRemaining }),
+    description: t(
+      mode === "open"
+        ? "customization.confirm.editOpenText"
+        : "customization.confirm.editText",
+      { count: editsRemaining },
+    ),
   };
 }
 
 export default function CustomizationConfirm({
   action,
   editsRemaining,
+  mode,
   onConfirm,
   onCancel,
 }) {
   const { t } = useTranslation();
-  const { title, description } = getCopy(action, { editsRemaining }, t);
+  const { title, description } = getCopy(action, { editsRemaining, mode }, t);
 
   return (
     <ConfirmDialog

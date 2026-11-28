@@ -16,6 +16,7 @@ export default function TagSelector({
   configuredCount,
   canCustomize,
   hasChanges,
+  supportsTraps,
   disabled,
   onSelect,
   children,
@@ -56,7 +57,7 @@ export default function TagSelector({
         ))}
       </div>
 
-      <TagLegend />
+      <TagLegend supportsTraps={supportsTraps} />
 
       {children}
     </section>

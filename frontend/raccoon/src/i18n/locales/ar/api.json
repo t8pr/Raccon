@@ -15,6 +15,7 @@
   "editTagsFailed": "تعذر حفظ تعديلات الباقة.",
   "updateRoundFailed": "تعذر تحديث حالة الجولة.",
   "resetRoundFailed": "تعذر إعادة تعيين الجولة.",
+  "rebuildRoundFailed": "تعذر شحن التعديلات.",
   "uploadImageFailed": "تعذر رفع الصورة.",
   "loadExperiencesFailed": "تعذر تحميل التجارب.",
   "createExperienceFailed": "تعذر إنشاء التجربة.",
