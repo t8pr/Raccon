@@ -155,7 +155,7 @@ export default function CustomizationPage() {
   }
 
   function requestRebuild() {
-    if (!can.canMaintainRound) return;
+    if (!can.canRebuild) return;
 
     setRebuildOpen(true);
   }
@@ -278,6 +278,8 @@ export default function CustomizationPage() {
             canChangeRoundStatus={can.canChangeRoundStatus}
             canRequestEdit={can.canRequestEdit}
             canMaintainRound={can.canMaintainRound}
+            canRebuild={can.canRebuild}
+            hasEditsLeft={event.edits_remaining > 0}
             isResetting={maintenance.isResetting}
             allTagsReady={can.allTagsReady}
             startError={round.startError}

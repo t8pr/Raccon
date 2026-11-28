@@ -13,6 +13,7 @@
     "reset": "Reset round",
     "resetHint": "Clears players' progress and points. The pieces stay as they are.",
     "startFirst": "Recharging edits and resetting work once the round has started and been paused.",
+    "rebuildWhenEmpty": "\"Recharge edits\" turns on once you've used all your edits.",
     "pauseFirst": "Pause the round first to recharge edits or reset it."
   },
   "confirm": {

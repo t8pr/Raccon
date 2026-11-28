@@ -703,11 +703,44 @@ describe("دليل حالات القطع", () => {
 });
 
 describe("إعادة ضبط الجولة وشحن التعديلات", () => {
+  // موقفة وخلصت التعديلات: الحالة اللي يشتغل فيها الزرين
   const pausedEvent = (overrides) =>
-    makeEvent({ status: "paused", tags: readyTags, ...overrides });
+    makeEvent({
+      status: "paused",
+      edits_remaining: 0,
+      tags: readyTags,
+      ...overrides,
+    });
+
+  test("موقفة وباقي تعديلات: «شحن التعديلات» معطّل مع السبب، و«إعادة ضبط الجولة» شغّال", async () => {
+    mockEventServer(pausedEvent({ edits_remaining: 2 }));
+    renderPage();
+    await ready();
+
+    expect(
+      screen.getByRole("button", { name: "شحن التعديلات" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText("«شحن التعديلات» يتفعّل لما تخلص تعديلاتك."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "إعادة ضبط الجولة" }),
+    ).toBeEnabled();
+  });
+
+  test("موقفة والتعديلات 0: «شحن التعديلات» يشتغل وبدون سطر السبب", async () => {
+    mockEventServer(pausedEvent());
+    renderPage();
+    await ready();
+
+    expect(screen.getByRole("button", { name: "شحن التعديلات" })).toBeEnabled();
+    expect(
+      screen.queryByText("«شحن التعديلات» يتفعّل لما تخلص تعديلاتك."),
+    ).not.toBeInTheDocument();
+  });
 
   test("التسلسلي: «تعديل الباقة» بدون تنبيه إعادة الضبط", async () => {
-    mockEventServer(pausedEvent({ mode: "seq" }));
+    mockEventServer(pausedEvent({ mode: "seq", edits_remaining: 3 }));
     renderPage();
     await ready();
 

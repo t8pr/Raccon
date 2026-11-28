@@ -176,10 +176,49 @@ describe("شحن التعديلات وإعادة ضبط الجولة", () => {
     );
   });
 
+  test.each([
+    [3, false],
+    [1, false],
+    [0, true],
+  ])("«شحن التعديلات» والتعديلات المتبقية %s: يشتغل=%s", (left, can) => {
+    const result = getPermissions({
+      event: { status: "paused", edits_remaining: left, tags: [] },
+      selectedTag: null,
+      isEditing: false,
+      hasChanges: false,
+      freezeIsValid: true,
+      isPreparingImage: false,
+      isSaving: false,
+      isStarting: false,
+      isFetching: false,
+    });
+    expect(result.canRebuild).toBe(can);
+    // إعادة الضبط ما تعتمد على التعديلات
+    expect(result.canMaintainRound).toBe(true);
+  });
+
+  test("«شحن التعديلات» ما يشتغل في المسودة أو الجولة الشغّالة حتى لو التعديلات 0", () => {
+    for (const status of ["draft", "live"]) {
+      const result = getPermissions({
+        event: { status, edits_remaining: 0, tags: [] },
+        selectedTag: null,
+        isEditing: false,
+        hasChanges: false,
+        freezeIsValid: true,
+        isPreparingImage: false,
+        isSaving: false,
+        isStarting: false,
+        isFetching: false,
+      });
+      expect(result.canRebuild).toBe(false);
+    }
+  });
+
   test("وقت الشحن أو إعادة الضبط: كل شي ثاني يتقفل", () => {
     const result = maintenance("paused", { isMaintaining: true });
     expect(result.busy).toBe(true);
     expect(result.canRequestEdit).toBe(false);
     expect(result.canMaintainRound).toBe(false);
+    expect(result.canRebuild).toBe(false);
   });
 });

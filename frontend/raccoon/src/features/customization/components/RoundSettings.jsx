@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
     إعادة ضبط الجولة               أحمر، تحت خط فاصل
 
   الأزرار تطلع دايمًا. «شحن التعديلات» و«إعادة ضبط الجولة» يشتغلون بس والجولة متوقفة،
+  و«شحن التعديلات» كمان لازم التعديلات تكون خلصت (0)، وإلا يطلع سطر «يتفعّل لما تخلص تعديلاتك».
   وسطر تحتهم يوضح ليش هم معطّلين:
     مسودة    «يشتغلون بعد ما تبدأ الجولة وتوقفها»
     شغّالة   «أوقف الجولة أول»
@@ -29,6 +30,8 @@ export default function RoundSettings({
   canChangeRoundStatus,
   canRequestEdit,
   canMaintainRound,
+  canRebuild,
+  hasEditsLeft,
   isResetting,
   allTagsReady,
   startError,
@@ -67,11 +70,17 @@ export default function RoundSettings({
         <Button
           variant="secondary"
           onClick={onRequestRebuild}
-          disabled={!canMaintainRound}
+          disabled={!canRebuild}
         >
           {t("customization.round.rebuild")}
         </Button>
       </div>
+
+      {status === "paused" && hasEditsLeft && (
+        <p className="Round-settings__hint">
+          {t("customization.round.rebuildWhenEmpty")}
+        </p>
+      )}
 
       {!isLive && !allTagsReady && (
         <p className="customization-note">

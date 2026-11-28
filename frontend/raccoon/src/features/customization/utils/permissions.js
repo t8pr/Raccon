@@ -66,6 +66,9 @@ export function getPermissions({
   const canMaintainRound =
     event.status === "paused" && !isEditing && !busy && !isFetching;
 
+  // «شحن التعديلات» زيادة على ذلك: بس لما تخلص التعديلات (0)، لأن الشحن يرجّعها من جديد
+  const canRebuild = canMaintainRound && event.edits_remaining <= 0;
+
   return {
     isLive,
     canStartEditing,
@@ -76,6 +79,7 @@ export function getPermissions({
     canChangeRoundStatus,
     canRequestEdit,
     canMaintainRound,
+    canRebuild,
     busy,
   };
 }
