@@ -26,8 +26,118 @@
 
 .customization-view .ai-section {
   grid-area: ai;
+  padding: 24px;
 }
 
+.ai-banner h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 900;
+}
+
+.ai-banner p {
+  margin: 6px 0 16px;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+
+.ai-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-setup {
+  margin-block-start: 24px;
+  padding-block-start: 24px;
+  border-block-start: 1px solid var(--line);
+}
+
+.ai-idea-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.ai-idea-field label {
+  font-weight: 700;
+}
+
+.ai-idea-field input {
+  min-block-size: 48px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.ai-idea-field input:placeholder-shown {
+  direction: rtl;
+  text-align: right;
+}
+
+.ai-idea-field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ai-options {
+  border: 0;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.ai-options legend {
+  margin-block-end: 8px;
+  font-weight: 700;
+}
+
+.ai-options label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-inline-end: 8px;
+  margin-block-end: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.ai-options input[type="radio"] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.ai-options label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.ai-options label:has(input:focus-visible) {
+  outline: 2px solid var(--focus-strong);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .ai-options input[type="radio"] {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    margin-inline-end: 6px;
+    opacity: 1;
+  }
+}
 
 /* عنوان الباقة خارج الصناديق */
 
@@ -48,6 +158,7 @@
 
 /* صناديق الصفحة */
 
+.customization-view .ai-section,
 .customization-view .customization-editor,
 .customization-view .Tag-Selector {
   min-width: 0;

@@ -6,6 +6,7 @@ import AppNavbar from "../../shared/layout/AppNavbar/AppNavbar";
 import Button from "../../shared/ui/Button/Button";
 import { useAuth } from "../../shared/auth/AuthContext";
 
+import AiHuntSection from "./components/AiHuntSection";
 import TagEditor from "./components/TagEditor";
 import TagSelector from "./components/TagSelector";
 import RoundSettings from "./components/RoundSettings";
@@ -206,12 +207,7 @@ export default function CustomizationPage() {
       <div className="customization-space">
         <EventNameEditor title={event.title} rename={rename} />
 
-        <div className="ai-section">
-          <h2>اصنع التجربة بالذكاء الاصطناعي</h2>
-          <p>قل له فكرتك ووين بتخبّي القطع، ويكتب لك ألغاز على مقاسها.</p>
-          <Button>ابدأ</Button>
-          <Button>بصنعها بنفسي</Button>
-        </div>
+        <AiHuntSection />
 
         <TagEditor
           eventId={eventId}

@@ -117,7 +117,6 @@ export default function UserManagementPage() {
                 <th scope="col">{t("admin.users.email")}</th>
                 <th scope="col">{t("admin.users.phone")}</th>
                 <th scope="col">{t("admin.users.role")}</th>
-                <th scope="col">{t("admin.users.actions")}</th>
             </tr>
             </thead>
             <tbody>
