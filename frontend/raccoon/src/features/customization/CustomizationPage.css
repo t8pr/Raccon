@@ -18,10 +18,16 @@
   grid-template-columns: minmax(0, 1fr) 320px;
   grid-template-areas:
     "heading heading"
+    "ai ai"
     "editor tags";
   align-items: start;
   gap: 24px;
 }
+
+.customization-view .ai-section {
+  grid-area: ai;
+}
+
 
 /* عنوان الباقة خارج الصناديق */
 
@@ -779,6 +785,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "heading"
+      "ai"
       "tags"
       "editor";
   }

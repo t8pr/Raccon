@@ -206,6 +206,13 @@ export default function CustomizationPage() {
       <div className="customization-space">
         <EventNameEditor title={event.title} rename={rename} />
 
+        <div className="ai-section">
+          <h2>اصنع التجربة بالذكاء الاصطناعي</h2>
+          <p>قل له فكرتك ووين بتخبّي القطع، ويكتب لك ألغاز على مقاسها.</p>
+          <Button>ابدأ</Button>
+          <Button>بصنعها بنفسي</Button>
+        </div>
+
         <TagEditor
           eventId={eventId}
           tag={selectedTag}
