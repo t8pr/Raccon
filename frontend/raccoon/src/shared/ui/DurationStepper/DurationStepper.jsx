@@ -3,8 +3,6 @@ import { Minus, Plus } from "lucide-react";
 import {
   FREEZE_MIN_SECONDS,
   FREEZE_MAX_SECONDS,
-  clampFreezeSeconds,
-  isValidFreezeSeconds,
 } from "../../utils/trapRules";
 import styles from "./DurationStepper.module.css";
 import { useTranslation } from "react-i18next";
@@ -16,17 +14,21 @@ export default function DurationStepper({
   value,
   onChange,
   disabled = false,
+  min = FREEZE_MIN_SECONDS,
+  max = FREEZE_MAX_SECONDS,
+  labelPrefix = "common.freeze",
+  showUnit = true,
   size = "md", // "md" لصفحة التخصيص · "lg" لشاشة اللاعب على الجوال
   describedBy,
 }) {
   const { t } = useTranslation();
   const errorId = useId();
-  const valid = isValidFreezeSeconds(value);
-  const seconds = Number(value);
+  const number = Number(value);
+  const valid = Number.isSafeInteger(number) && number >= min && number <= max;
 
   function step(amount) {
-    const current = valid ? seconds : FREEZE_MIN_SECONDS;
-    onChange(clampFreezeSeconds(current + amount));
+    const current = valid ? number : min;
+    onChange(Math.min(max, Math.max(min, current + amount)));
   }
 
   const describedByIds = [describedBy, valid ? null : errorId]
@@ -41,8 +43,8 @@ export default function DurationStepper({
           <button
             type="button"
             className={styles.button}
-            aria-label={t("common.freeze.decrease")}
-            disabled={disabled || (valid && seconds <= FREEZE_MIN_SECONDS)}
+            aria-label={t(`${labelPrefix}.decrease`)}
+            disabled={disabled || (valid && number <= min)}
             onClick={() => step(-1)}
           >
             <Minus size={18} aria-hidden="true" />
@@ -52,13 +54,13 @@ export default function DurationStepper({
             className={styles.input}
             type="number"
             inputMode="numeric"
-            min={FREEZE_MIN_SECONDS}
-            max={FREEZE_MAX_SECONDS}
+            min={min}
+            max={max}
             step="1"
             value={value ?? ""}
             disabled={disabled}
             onChange={(event) => onChange(event.target.value)}
-            aria-label={t("common.freeze.inputLabel")}
+            aria-label={t(`${labelPrefix}.inputLabel`)}
             aria-invalid={!valid}
             aria-describedby={describedByIds || undefined}
           />
@@ -66,22 +68,24 @@ export default function DurationStepper({
           <button
             type="button"
             className={styles.button}
-            aria-label={t("common.freeze.increase")}
-            disabled={disabled || (valid && seconds >= FREEZE_MAX_SECONDS)}
+            aria-label={t(`${labelPrefix}.increase`)}
+            disabled={disabled || (valid && number >= max)}
             onClick={() => step(1)}
           >
             <Plus size={18} aria-hidden="true" />
           </button>
         </div>
 
-        <span className={styles.unit}>{t("common.freeze.unit")}</span>
+        {showUnit && (
+          <span className={styles.unit}>{t(`${labelPrefix}.unit`)}</span>
+        )}
       </div>
 
       {!valid && (
         <p id={errorId} role="alert" className={styles.error}>
-          {t("common.freeze.rangeError", {
-            min: FREEZE_MIN_SECONDS,
-            max: FREEZE_MAX_SECONDS,
+          {t(`${labelPrefix}.rangeError`, {
+            min,
+            max,
           })}
         </p>
       )}

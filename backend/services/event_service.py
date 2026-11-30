@@ -374,7 +374,11 @@ class EventService:
         slots = self._generation_slots(pack_id)
         if not slots:
             raise HTTPException(status_code=400, detail="The pack has no tags.")
+        if request.hiding_places.keys() - slots.keys():
+            raise HTTPException(status_code=400, detail="Hiding places must refer to tags in this pack.")
         previous_config = self._generation_snapshot(event_id)
+        if previous_config.keys() & set(slots.values()) and not request.confirm_overwrite:
+            raise HTTPException(status_code=409, detail={"code": "overwrite_confirmation_required"})
         self.session.rollback()
 
         # I will add rate limiting for users -admins can go wild- but just for testing im keeping it simple

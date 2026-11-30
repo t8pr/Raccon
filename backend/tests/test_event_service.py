@@ -1,3 +1,5 @@
+import json
+
 import pytest
 import httpx
 from unittest.mock import Mock, patch
@@ -116,6 +118,7 @@ def test_generate_content_endpoint(
     brief = {
         "theme": "Museum", "tone": "Playful", "difficulty": "easy",
         "expected_players": 3, "language": "EN", "include_traps": True,
+        "player_types": ["family", "friends"], "hiding_places": {"2": "By the door"},
     }
     claude_response = httpx.Response(
         200,
@@ -130,9 +133,18 @@ def test_generate_content_endpoint(
             patch("services.ai_service.settings.ANTHROPIC_API_KEY", "test-key"),
             patch("services.ai_service.httpx.post", return_value=claude_response) as generate,
         ):
-            response = client.post(f"/events/{event.id}/generate-content", json=brief)
+            path = f"/events/{event.id}/generate-content"
+            unconfirmed = client.post(path, json=brief)
+            assert unconfirmed.status_code == 409
+            assert unconfirmed.json()["detail"]["code"] == "overwrite_confirmation_required"
+            generate.assert_not_called()
+            response = client.post(path, json={**brief, "confirm_overwrite": True})
             generate.assert_called_once()
             assert "1-255 characters" in generate.call_args.kwargs["json"]["system"]
+            provider_brief = json.loads(generate.call_args.kwargs["json"]["messages"][0]["content"])["brief"]
+            assert provider_brief["player_types"] == brief["player_types"]
+            assert provider_brief["hiding_places"] == brief["hiding_places"]
+            assert "confirm_overwrite" not in provider_brief
         readback = client.get(f"/events/{event.id}")
 
     assert readback.status_code == 200

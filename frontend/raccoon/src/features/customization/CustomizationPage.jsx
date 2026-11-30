@@ -6,7 +6,10 @@ import AppNavbar from "../../shared/layout/AppNavbar/AppNavbar";
 import Button from "../../shared/ui/Button/Button";
 import { useAuth } from "../../shared/auth/AuthContext";
 
-import AiHuntSection from "./components/AiHuntSection";
+import AIEventSection from "./components/AIEventSection";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { generateEventContent } from "../../shared/api/eventsApi";
+import { queryKeys } from "../../shared/constants/queryKeys";
 import TagEditor from "./components/TagEditor";
 import TagSelector from "./components/TagSelector";
 import RoundSettings from "./components/RoundSettings";
@@ -40,6 +43,13 @@ export default function CustomizationPage() {
   const eventQuery = useEventDetails(eventId);
   const { t } = useTranslation();
   const event = eventQuery.data;
+  const queryClient = useQueryClient();
+  const generation = useMutation({
+    mutationFn: ({ eventId, brief }) => generateEventContent(eventId, brief),
+    onSuccess: (updatedEvent, request) => {
+      queryClient.setQueryData(queryKeys.event(request.eventId, request.accessToken), updatedEvent);
+    },
+  });
   const supportsTraps = event?.mode === "open";
 
   const tags = event?.tags ?? [];
@@ -97,7 +107,7 @@ export default function CustomizationPage() {
     hasChanges: tagForm.hasChanges,
     freezeIsValid: tagForm.freezeIsValid,
     isPreparingImage: tagForm.isPreparingImage,
-    isSaving: saving.isSaving,
+    isSaving: saving.isSaving || generation.isPending,
     isStarting: round.isStarting,
     isFetching: eventQuery.isFetching,
   });
@@ -207,7 +217,17 @@ export default function CustomizationPage() {
       <div className="customization-space">
         <EventNameEditor title={event.title} rename={rename} />
 
-        <AiHuntSection />
+        {event.status === "draft" && (
+          <AIEventSection
+            key={eventId}
+            tags={tags}
+            generate={(brief) => generation.mutateAsync({ eventId, accessToken, brief })}
+            mode={event.mode}
+            pending={generation.isPending}
+            disabled={can.busy || tagForm.hasChanges}
+            hasUnsavedChanges={tagForm.hasChanges}
+          />
+        )}
 
         <TagEditor
           eventId={eventId}

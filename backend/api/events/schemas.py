@@ -96,18 +96,31 @@ class EventRebuildRequest(BaseModel):
     code: str
 
 class EventGenerateRequest(BaseModel):
-    theme: str = Field(min_length=1, max_length=500)
-    tone: str = Field(min_length=1, max_length=150)
+    theme: str = Field(default="", max_length=500)
+    tone: str = Field(default="", max_length=150)
     difficulty: Literal["easy", "medium", "hard"]
-    expected_players: int = Field(gt=0, strict=True)
+    expected_players: int = Field(ge=1, le=100, strict=True)
     language: Literal["AR", "EN"]
     include_traps: bool = False
+    player_types: list[Literal["family", "kids", "friends", "coworkers"]] = Field(
+        default_factory=list, max_length=4
+    )
+    hiding_places: dict[int, str] = Field(default_factory=dict)
+    confirm_overwrite: bool = False
 
     # if we are using free form text fileds
     @field_validator("theme", "tone", mode="before")
     @classmethod
     def trim_brief_text(cls, value):
         return value.strip() if isinstance(value, str) else value
+
+    @field_validator("hiding_places")
+    @classmethod
+    def validate_hiding_places(cls, places: dict[int, str]) -> dict[int, str]:
+        trimmed = {slot: place.strip() for slot, place in places.items()}
+        if any(slot < 1 or not 1 <= len(place) <= 255 for slot, place in trimmed.items()):
+            raise ValueError("Each hiding place needs a positive slot and 1–255 characters.")
+        return trimmed
 
 class GeneratedTag(BaseModel):
     slot: int = Field(ge=1)
