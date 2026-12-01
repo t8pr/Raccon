@@ -7,7 +7,7 @@
     "generate": "Generate clues",
     "saveBeforeGenerate": "Save or discard your tag edits before generating.",
     "generated": "Clues generated. You can review them in the tag editor.",
-    "rateLimited": "Too many generation attempts. Try again later.",
+    "rateLimited": "Daily generation limit reached. Try again tomorrow.",
     "generateFailed": "Couldn’t generate clues. Try again.",
     "overwriteTitle": "Replace saved tag settings?",
     "overwriteDescription": "Generating will replace saved tag settings and remove their hint images.",

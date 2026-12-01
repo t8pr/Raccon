@@ -83,11 +83,23 @@ def event_service(session, event, pack, tag):
     return service
 
 
-@pytest.mark.parametrize("draft_type", ["mixed", "all_traps", "incomplete"])
+@pytest.mark.parametrize(
+    ("draft_type", "role", "quota_available"),
+    [
+        ("mixed", "user", True),
+        ("all_traps", "admin", False),
+        ("incomplete", "user", True),
+        ("mixed", "user", False),
+    ],
+)
 def test_generate_content_endpoint(
-    event_service, session, user, event, pack, tag, draft_type,
+    event_service, session, user, event, pack, tag, draft_type, role, quota_available,
 ):
     pack.mode = "open"
+    user.role = role
+    event_service.users = Mock(spec=["reserve_ai_attempt"])
+    event_service.users.reserve_ai_attempt.return_value = quota_available
+    quota_commits = int(role != "admin" and quota_available)
     second_tag = Tag(pack_id=pack.id, static_hash="second", sequence_num=2)
     event_service.tags.get_by_pack_id.return_value = [tag, second_tag]
     event_service.events = Mock(get_event=Mock(return_value=event), lock_event=Mock(return_value=event))
@@ -100,7 +112,10 @@ def test_generate_content_endpoint(
     event_service.event_tags.get_all_by_event_id.side_effect = lambda _: list(saved.values())
     event_service.event_tags.get_exisiting_event_tag.side_effect = lambda _, tag_id: saved.get(tag_id)
     event_service.event_tags.add_event_tag.side_effect = lambda config: saved.update({config.tag_id: config})
-    event_service.storage_service.delete_image.side_effect = lambda _: session.commit.assert_called_once()
+    def check_save_committed(_):
+        assert session.commit.call_count == quota_commits + 1
+
+    event_service.storage_service.delete_image.side_effect = check_save_committed
 
     entries = [{"slot": 1, "tag_type": "clue", "hint": "New hint"}]
     if draft_type == "all_traps":
@@ -138,7 +153,20 @@ def test_generate_content_endpoint(
             assert unconfirmed.status_code == 409
             assert unconfirmed.json()["detail"]["code"] == "overwrite_confirmation_required"
             generate.assert_not_called()
+            event_service.users.reserve_ai_attempt.assert_not_called()
             response = client.post(path, json={**brief, "confirm_overwrite": True})
+            if role == "admin":
+                event_service.users.reserve_ai_attempt.assert_not_called()
+            else:
+                event_service.users.reserve_ai_attempt.assert_called_once()
+                assert event_service.users.reserve_ai_attempt.call_args.args[0] == user.id
+            if role != "admin" and not quota_available:
+                assert response.status_code == 429
+                assert 1 <= int(response.headers["Retry-After"]) <= 86400
+                generate.assert_not_called()
+                session.commit.assert_not_called()
+                assert existing.content == {"hint": "Old hint", "image": "old-image"}
+                return
             generate.assert_called_once()
             assert "1-255 characters" in generate.call_args.kwargs["json"]["system"]
             provider_brief = json.loads(generate.call_args.kwargs["json"]["messages"][0]["content"])["brief"]
@@ -160,7 +188,7 @@ def test_generate_content_endpoint(
     else:
         assert response.status_code == 500
         assert existing.content == {"hint": "Old hint", "image": "old-image"}
-        session.commit.assert_not_called()
+        assert session.commit.call_count == quota_commits
         event_service.storage_service.delete_image.assert_not_called()
 
 

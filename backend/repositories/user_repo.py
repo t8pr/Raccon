@@ -1,8 +1,9 @@
 from sqlmodel import Session, select, delete, update
+from sqlalchemy import case, or_
 from fastapi_pagination.ext.sqlmodel import paginate
 from models import User
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 
 
 class UserRepository:
@@ -22,6 +23,25 @@ class UserRepository:
 
     def get_by_id(self, user_id: str | uuid.UUID) -> User | None:
         return self.session.get(User, user_id)
+
+    def reserve_ai_attempt(self, user_id: uuid.UUID, today: date) -> bool:
+        new_day = or_(User.ai_attempt_date.is_(None), User.ai_attempt_date < today)
+        statement = (
+            update(User)
+            .where(
+                User.id == user_id,
+                or_(
+                    new_day,
+                    (User.ai_attempt_date == today) & (User.ai_attempt_count < 3),
+                ),
+            )
+            .values(
+                ai_attempt_date=today,
+                ai_attempt_count=case((new_day, 1), else_=User.ai_attempt_count + 1),
+            )
+            .returning(User.id)
+        )
+        return self.session.execute(statement).scalar_one_or_none() is not None
 
     def get_by_user_hash(self, user_hash: str) -> User | None:
         return self.session.exec(select(User).where(User.user_hash == user_hash)).first()

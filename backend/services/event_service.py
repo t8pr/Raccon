@@ -7,6 +7,7 @@ from repositories.pack_repo import PackRepository
 from repositories.event_repo import EventRepository
 from repositories.tag_repo import TagRepository
 from repositories.event_tag_repo import EventTagRepository
+from repositories.user_repo import UserRepository
 from models import User, Event, EventTag, Pack
 import uuid
 from typing import List
@@ -14,11 +15,14 @@ from core.config import settings
 from models.journey_progress import JourneyProgress
 from repositories.journey_progress_repo import JourneyProgressRepository
 from services.storage_service import StorageService
-from datetime import datetime, timezone
+from datetime import datetime, time, timedelta, timezone
+from math import ceil
+from zoneinfo import ZoneInfo
 from repositories.rebuild_code_repo import RebuildCodeRepository
 class EventService:
     def __init__(self, session: Session = Depends(get_session)):
         self.session = session
+        self.users = UserRepository(session)
         self.events = EventRepository(session)
         self.packs = PackRepository(session)
         self.tags = TagRepository(session)
@@ -349,6 +353,8 @@ class EventService:
 
     def generate_content(self, request: EventGenerateRequest, user: User, event_id: uuid.UUID) -> dict:
         user_id = user.id
+        is_admin = user.role == "admin"
+
         event = self.events.get_event(event_id)
         if not event:
             raise HTTPException(
@@ -381,7 +387,19 @@ class EventService:
             raise HTTPException(status_code=409, detail={"code": "overwrite_confirmation_required"})
         self.session.rollback()
 
-        # I will add rate limiting for users -admins can go wild- but just for testing im keeping it simple
+        if not is_admin:
+            now = datetime.now(ZoneInfo("Asia/Riyadh"))
+            if not self.users.reserve_ai_attempt(user_id, now.date()):
+                self.session.rollback()
+                midnight = datetime.combine(
+                    now.date() + timedelta(days=1), time.min, tzinfo=now.tzinfo
+                )
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail="You have used all 3 AI generation attempts for today.",
+                    headers={"Retry-After": str(ceil((midnight - now).total_seconds()))},
+                )
+            self.session.commit()
 
         draft = generate_draft(request, pack_mode, list(slots))
         entries = {entry.slot: entry for entry in draft.tags}

@@ -239,7 +239,7 @@ export default function AIEventSection({ tags, generate, mode, pending, disabled
             {hasUnsavedChanges && <p>{t("customization.aiEvent.saveBeforeGenerate")}</p>}
             {feedback && (
               <p
-                className={feedback === "generated" ? "ai-generate__success" : undefined}
+                className={feedback === "generated" ? "ai-generate__success" : "ai-generate__error"}
                 role={feedback === "generated" ? "status" : "alert"}
               >
                 {t(`customization.aiEvent.${feedback}`)}

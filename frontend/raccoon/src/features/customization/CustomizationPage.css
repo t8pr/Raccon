@@ -59,9 +59,17 @@
   margin-block-start: 16px;
 }
 
-.ai-generate__success {
+.ai-generate__success,
+.ai-generate__error {
   margin: 12px 0 0;
+}
+
+.ai-generate__success {
   color: #216748;
+}
+
+.ai-generate__error {
+  color: var(--danger);
 }
 
 .ai-idea-field {
