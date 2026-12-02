@@ -2,7 +2,7 @@
 // ملفات الـAPI تستخدم دالتين فقط:
 //   apiRequest  → طلب عام بلا توكن (تسجيل، دخول، معاينة باكج)
 //   authRequest → طلب يحتاج دخول؛ يضيف التوكن تلقائيًا من tokenStore
-import { getToken } from "../auth/tokenStore";
+import { clearToken, getToken, setToken } from "../auth/tokenStore";
 import i18n from "../../i18n";
 
 // مُصدَّر لأن البث المباشر (SSE) يبني رابطه بنفسه
@@ -22,7 +22,11 @@ export async function apiRequest(
     throw new Error(i18n.t("api.missingApiUrl"));
   }
 
-  const request = { ...options, headers: { ...headers } };
+  const request = {
+    credentials: "include",
+    ...options,
+    headers: { ...headers },
+  };
 
   if (json !== undefined) {
     request.headers["Content-Type"] = "application/json";
@@ -49,21 +53,65 @@ export async function apiRequest(
 
 // نفس apiRequest لكن يضيف توكن المستخدم الحالي.
 // token اختياري: يُمرَّر فقط قبل حفظ الجلسة (مثل جلب الحساب مباشرة بعد الدخول).
-export function authRequest(
+let refreshPromise = null;
+
+export async function refreshAccessToken() {
+  if (!refreshPromise) {
+    refreshPromise = apiRequest(
+      "/auth/refresh",
+      { method: "POST" },
+      "api.sessionExpired",
+    )
+      .then((data) => {
+        if (!data?.access_token) {
+          throw new Error("Missing access_token");
+        }
+        setToken(data.access_token);
+        return data.access_token;
+      })
+      .catch((err) => {
+        clearToken();
+        throw err;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
+export async function authRequest(
   path,
-  { token, headers, ...options } = {},
+  { token, headers, _retried = false, ...options } = {},
   errorMessage,
 ) {
   const accessToken = token ?? getToken();
 
-  return apiRequest(
-    path,
-    {
-      ...options,
-      headers: accessToken
-        ? { ...headers, Authorization: `Bearer ${accessToken}` }
-        : headers,
-    },
-    errorMessage,
-  );
+  try {
+    return await apiRequest(
+      path,
+      {
+        ...options,
+        headers: accessToken
+          ? { ...headers, Authorization: `Bearer ${accessToken}` }
+          : headers,
+      },
+      errorMessage,
+    );
+  } catch (error) {
+    if (error?.status === 401 && !token && !_retried) {
+      const newToken = await refreshAccessToken();
+      return authRequest(
+        path,
+        {
+          ...options,
+          headers,
+          token: newToken,
+          _retried: true,
+        },
+        errorMessage,
+      );
+    }
+    throw error;
+  }
 }
