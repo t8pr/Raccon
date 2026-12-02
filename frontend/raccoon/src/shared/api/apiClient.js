@@ -70,7 +70,9 @@ export async function refreshAccessToken() {
         return data.access_token;
       })
       .catch((err) => {
-        clearToken();
+        if (err?.status === 401 || err?.status === 403) {
+          clearToken();
+        }
         throw err;
       })
       .finally(() => {
