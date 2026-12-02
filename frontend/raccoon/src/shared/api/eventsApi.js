@@ -28,6 +28,14 @@ export function getEventDetails(eventId) {
   );
 }
 
+export function generateEventContent(eventId, brief) {
+  return authRequest(
+    eventPath(eventId, "/generate-content"),
+    { method: "POST", json: brief },
+    "customization.aiEvent.generateFailed",
+  );
+}
+
 // أول حفظ لإعدادات القطع
 export function saveTagSetup(eventId, tagsConfig) {
   return authRequest(

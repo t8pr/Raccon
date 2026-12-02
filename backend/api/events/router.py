@@ -3,7 +3,7 @@ from services.event_service import EventService
 from core.leaderboard_broadcast import broadcast_latest_leaderboard
 from models.user import User
 from api.auth.dependencies import get_current_user
-from api.events.schemas import EventBase, EventDetailResponse, EventTagConfigView, EventUpdateRequest, EventCreateRequest, EventResponse, EventSetupRequest, MyEventResponse, EventRebuildRequest 
+from api.events.schemas import EventBase, EventDetailResponse, EventTagConfigView, EventUpdateRequest, EventCreateRequest, EventResponse, EventSetupRequest, MyEventResponse, EventRebuildRequest, EventGenerateRequest
 import uuid
 from typing import List
 from services.storage_service import StorageService
@@ -98,3 +98,12 @@ def upload_hint_image(
 ):
     image_url = service.upload_image(file)
     return {"status": "success", "url": image_url}
+
+@router.post("/{event_id}/generate-content", response_model=EventDetailResponse)
+def generate_content(
+    event_id: uuid.UUID,
+    request: EventGenerateRequest,
+    service: EventService = Depends(),
+    current_user: User = Depends(get_current_user),
+):
+    return service.generate_content(request, current_user, event_id)

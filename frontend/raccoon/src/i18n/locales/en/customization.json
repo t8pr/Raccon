@@ -3,6 +3,65 @@
   "pleaseLogin": "Please log in.",
   "loading": "Loading the package...",
   "discardConfirm": "You have unsaved changes. Discard them and move to another piece?",
+  "aiEvent": {
+    "generate": "Generate clues",
+    "saveBeforeGenerate": "Save or discard your tag edits before generating.",
+    "generated": "Clues generated. You can review them in the tag editor.",
+    "rateLimited": "Daily generation limit reached. Try again tomorrow.",
+    "generateFailed": "Couldn’t generate clues. Try again.",
+    "overwriteTitle": "Replace saved tag settings?",
+    "overwriteDescription": "Generating will replace saved tag settings and remove their hint images.",
+    "title": "Create an event with AI",
+    "description": "Share your idea and where you’ll hide the pieces. AI will write clues to fit your event.",
+    "start": "Get started",
+    "hide": "Hide",
+    "ideaLabel": "Event idea (optional)",
+    "ideaPlaceholder": "Example: Exploring the Tuwaiq Academy premises",
+    "playersLabel": "Who will play?",
+    "players": {
+      "family": "Family",
+      "kids": "Kids",
+      "friends": "Friends",
+      "coworkers": "Coworkers"
+    },
+    "difficultyLabel": "Difficulty",
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "languageLabel": "Clue language",
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "hidingLabel": "Where will you hide the pieces?",
+    "hidingIntro": "Clues work better when we know the hiding spots.",
+    "hiding": {
+      "known": {
+        "title": "I know the hiding spots",
+        "description": "Enter a spot for each piece to get clues tailored to those locations."
+      },
+      "unknown": {
+        "title": "I haven’t hidden the pieces yet",
+        "description": "Get clues that work anywhere and edit them once you’ve hidden the pieces."
+      }
+    },
+    "locations": {
+      "title": "Hiding spots in play order",
+      "progress": "{{filled}} of {{total}} filled in",
+      "instructions": "Each piece’s clue leads to the next piece, so enter the spots in the order players will visit them.",
+      "inputLabel": "Hiding spot for piece {{number}}",
+      "placeholder": "Example: Outside the bedroom door",
+      "help": "Describe each spot in a few words and AI will turn it into a clue. Players only see the clue."
+    }
+  },
+  "participants": {
+    "inputLabel": "Number of participants",
+    "decrease": "Decrease participant count",
+    "increase": "Increase participant count",
+    "rangeError": "Enter a whole number of participants from {{min}} to {{max}}."
+  },
   "round": {
     "title": "Round settings",
     "end": "End round",

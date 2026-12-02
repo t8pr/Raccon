@@ -1,8 +1,14 @@
+import json
+
 import pytest
+import httpx
 from unittest.mock import Mock, patch
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
 import uuid
 from models import Event, EventTag, JourneyProgress, Pack, Tag, User
+from api.auth.dependencies import get_current_user
+from api.events.router import router
 from api.events.schemas import EventSetupRequest, TagConfig, TagContent
 from services.event_service import EventService
 
@@ -75,6 +81,115 @@ def event_service(session, event, pack, tag):
     service.journey_progress_repo.has_participants.return_value = False
 
     return service
+
+
+@pytest.mark.parametrize(
+    ("draft_type", "role", "quota_available"),
+    [
+        ("mixed", "user", True),
+        ("all_traps", "admin", False),
+        ("incomplete", "user", True),
+        ("mixed", "user", False),
+    ],
+)
+def test_generate_content_endpoint(
+    event_service, session, user, event, pack, tag, draft_type, role, quota_available,
+):
+    pack.mode = "open"
+    user.role = role
+    event_service.users = Mock(spec=["reserve_ai_attempt"])
+    event_service.users.reserve_ai_attempt.return_value = quota_available
+    quota_commits = int(role != "admin" and quota_available)
+    second_tag = Tag(pack_id=pack.id, static_hash="second", sequence_num=2)
+    event_service.tags.get_by_pack_id.return_value = [tag, second_tag]
+    event_service.events = Mock(get_event=Mock(return_value=event), lock_event=Mock(return_value=event))
+    event_service.packs.lock_pack = Mock(return_value=pack)
+    existing = EventTag(
+        event_id=event.id, tag_id=tag.id, tag_type="clue",
+        content={"hint": "Old hint", "image": "old-image"},
+    )
+    saved = {tag.id: existing}
+    event_service.event_tags.get_all_by_event_id.side_effect = lambda _: list(saved.values())
+    event_service.event_tags.get_exisiting_event_tag.side_effect = lambda _, tag_id: saved.get(tag_id)
+    event_service.event_tags.add_event_tag.side_effect = lambda config: saved.update({config.tag_id: config})
+    def check_save_committed(_):
+        assert session.commit.call_count == quota_commits + 1
+
+    event_service.storage_service.delete_image.side_effect = check_save_committed
+
+    entries = [{"slot": 1, "tag_type": "clue", "hint": "New hint"}]
+    if draft_type == "all_traps":
+        entries[0].update(tag_type="trap", trap="boom")
+    if draft_type != "incomplete":
+        entries.append({
+            "slot": 2, "tag_type": "trap", "trap": "freeze",
+            "freeze_seconds": 20, "hint": "Trap hint",
+        })
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_current_user] = lambda: user
+    app.dependency_overrides[EventService] = lambda: event_service
+
+    brief = {
+        "theme": "Museum", "tone": "Playful", "difficulty": "easy",
+        "expected_players": 3, "language": "EN", "include_traps": True,
+        "player_types": ["family", "friends"], "hiding_places": {"2": "By the door"},
+    }
+    claude_response = httpx.Response(
+        200,
+        request=httpx.Request("POST", "https://api.anthropic.com/v1/messages"),
+        json={
+            "stop_reason": "tool_use",
+            "content": [{"type": "tool_use", "name": "submit_generated_draft", "input": {"tags": entries}}],
+        },
+    )
+    with TestClient(app, raise_server_exceptions=False) as client:
+        with (
+            patch("services.ai_service.settings.ANTHROPIC_API_KEY", "test-key"),
+            patch("services.ai_service.httpx.post", return_value=claude_response) as generate,
+        ):
+            path = f"/events/{event.id}/generate-content"
+            unconfirmed = client.post(path, json=brief)
+            assert unconfirmed.status_code == 409
+            assert unconfirmed.json()["detail"]["code"] == "overwrite_confirmation_required"
+            generate.assert_not_called()
+            event_service.users.reserve_ai_attempt.assert_not_called()
+            response = client.post(path, json={**brief, "confirm_overwrite": True})
+            if role == "admin":
+                event_service.users.reserve_ai_attempt.assert_not_called()
+            else:
+                event_service.users.reserve_ai_attempt.assert_called_once()
+                assert event_service.users.reserve_ai_attempt.call_args.args[0] == user.id
+            if role != "admin" and not quota_available:
+                assert response.status_code == 429
+                assert 1 <= int(response.headers["Retry-After"]) <= 86400
+                generate.assert_not_called()
+                session.commit.assert_not_called()
+                assert existing.content == {"hint": "Old hint", "image": "old-image"}
+                return
+            generate.assert_called_once()
+            assert "1-255 characters" in generate.call_args.kwargs["json"]["system"]
+            provider_brief = json.loads(generate.call_args.kwargs["json"]["messages"][0]["content"])["brief"]
+            assert provider_brief["player_types"] == brief["player_types"]
+            assert provider_brief["hiding_places"] == brief["hiding_places"]
+            assert "confirm_overwrite" not in provider_brief
+        readback = client.get(f"/events/{event.id}")
+
+    assert readback.status_code == 200
+    if draft_type != "incomplete":
+        assert response.status_code == 200
+        assert response.json() == readback.json()
+        expected_content = {"hint": "New hint"}
+        if draft_type == "all_traps":
+            expected_content["boom"] = 1
+        assert saved[tag.id].content == expected_content
+        assert saved[second_tag.id].content == {"hint": "Trap hint", "freeze": 20}
+        event_service.storage_service.delete_image.assert_called_once_with("old-image")
+    else:
+        assert response.status_code == 500
+        assert existing.content == {"hint": "Old hint", "image": "old-image"}
+        assert session.commit.call_count == quota_commits
+        event_service.storage_service.delete_image.assert_not_called()
 
 
 def test_sequential_pack_rejects_traps(
