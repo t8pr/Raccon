@@ -1,0 +1,455 @@
+.analytics h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.analytics h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.analytics .muted {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.analytics .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.analytics button:focus-visible {
+  outline: 2px solid var(--focus-strong);
+  outline-offset: 2px;
+}
+
+.analytics .empty-note {
+  margin: 0;
+  padding: var(--space-8) 0;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.analytics .load-error {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-8) 0;
+}
+
+.analytics .mono-id {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.analytics .section-block {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.analytics .section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.analytics .page-section {
+  gap: var(--space-6);
+}
+
+.analytics .page-section + .page-section {
+  margin-top: var(--space-8);
+}
+
+.analytics .box {
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+.analytics .two-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.analytics .summary-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.analytics .summary-chart {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding-inline-start: var(--space-6);
+  border-inline-start: 1px solid var(--line);
+}
+
+.analytics .stat-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.analytics .stat-row {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.analytics .stat-list li.no-icon {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.analytics .stat-list li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.analytics .stat-icon {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.analytics .stat-list strong {
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.analytics .chip-toggle {
+  display: inline-flex;
+  justify-self: start;
+  gap: var(--space-1);
+}
+
+.analytics .chip-toggle button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.analytics .chip-toggle button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.analytics .donut {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  width: 100%;
+}
+
+.analytics .donut-ring {
+  position: relative;
+  flex-shrink: 0;
+  width: 140px;
+  height: 140px;
+}
+
+.analytics .donut-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.analytics .donut-track {
+  stroke: var(--canvas);
+}
+
+.analytics .donut-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.analytics .donut-center strong {
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.analytics .donut-legend {
+  display: grid;
+  flex: 1;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.analytics .donut-legend li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+}
+
+.analytics .donut-legend strong {
+  font-weight: 600;
+}
+
+.analytics .legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.analytics .bar-chart {
+  margin: 0;
+  direction: ltr;
+}
+
+.analytics .bar-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.analytics .bar-chart .grid-line {
+  stroke: var(--line);
+  stroke-dasharray: 3 4;
+}
+
+.analytics .bar-chart .axis-line {
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+}
+
+.analytics .bar-chart rect {
+  fill: var(--accent-hover);
+}
+
+.analytics .bar-chart text {
+  fill: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.analytics .bar-chart .bar-value {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.analytics .bar-chart .axis-title {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.analytics .users-table-wrap {
+  position: relative;
+}
+
+.analytics .data-table th:last-child,
+.analytics .data-table td:last-child {
+  width: auto;
+  text-align: start;
+}
+
+.analytics .metric-table {
+  table-layout: fixed;
+}
+
+.analytics .metric-table th:nth-child(1) {
+  width: 35%;
+}
+
+.analytics .metric-table th:nth-child(2) {
+  width: 20%;
+}
+
+.analytics .wide-table {
+  min-width: 56rem;
+}
+
+.analytics .players-table {
+  min-width: 64rem;
+}
+
+.analytics .cell-value {
+  font-weight: 700;
+}
+
+.analytics .flag-row {
+  background: var(--danger-soft);
+}
+
+.analytics .avatar-img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  object-fit: cover;
+}
+
+.analytics .open-button {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--accent-hover);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.analytics .open-button:hover {
+  background: var(--accent-soft);
+}
+
+.analytics .tabs .filter-bar__options {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.analytics .tabs .filter-bar__button {
+  min-width: 136px;
+  min-height: 56px;
+  padding: 0 var(--space-6);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 18px;
+}
+
+.analytics .tabs .filter-bar__button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--surface);
+}
+
+/* ========== نافذة تحليل الجولة ========== */
+.analytics.round-dialog {
+  inset-inline-start: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: var(--space-6);
+  width: min(1240px, calc(100vw - 32px));
+  padding: var(--space-6) var(--space-8) var(--space-8);
+  background: var(--canvas);
+}
+
+.analytics .dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.analytics .dialog-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.3;
+}
+
+.analytics .dialog-close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.analytics .dialog-close:hover {
+  background: var(--hover-subtle);
+}
+
+@media (max-width: 1023px) {
+  .analytics .two-cols,
+  .analytics .summary-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .analytics .summary-chart {
+    padding: var(--space-4) 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 767px) {
+  .analytics.admin-exp {
+    padding-inline: 16px;
+  }
+
+  .analytics .tabs .filter-bar__button {
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 var(--space-4);
+    font-size: 15px;
+  }
+
+  .analytics .stat-list strong {
+    font-size: 26px;
+  }
+
+  .analytics .stat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics .donut {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .analytics .donut-ring {
+    align-self: center;
+  }
+
+  .analytics.round-dialog {
+    width: calc(100vw - 16px);
+    padding: var(--space-4);
+  }
+
+  .analytics .dialog-title {
+    font-size: 22px;
+  }
+}

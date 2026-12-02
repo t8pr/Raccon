@@ -8,6 +8,7 @@
     "store": "Store",
     "adminExperiences": "Manage experiences",
     "adminUsers": "Manage users",
+    "adminAnalytics": "Analytics",
     "logoutError": "Couldn't log out. Please try again."
   },
   "profileMenu": {
