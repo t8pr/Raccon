@@ -16,9 +16,6 @@ import {
   ChartColumn,
 } from "lucide-react";
 
-// Each role sees its own pages
-// "disabled" = page not built yet → shown as «قريبًا» instead of a dead link (cheated from Laila)
-// labelKey = مفتاح الترجمة، يتترجم داخل المكون حسب اللغة الحالية
 const userPages = [
   { labelKey: "nav.home", to: "/home", end: true, icon: House },
   { labelKey: "nav.packages", to: "/packages", icon: FlaskConical },
@@ -27,24 +24,37 @@ const userPages = [
 
 const navigationByRole = {
   user: userPages,
-  // admin = everything a user has (incl. their own packages to claim and play) + the admin pages
   admin: [
     ...userPages,
     {
       labelKey: "nav.adminExperiences",
       to: "/admin/experiences",
       icon: SlidersHorizontal,
+<<<<<<< Updated upstream
     },
     { labelKey: "nav.adminUsers", to: "/admin/users", icon: Users },
+=======
+      admin: true,
+    },
+    {
+      labelKey: "nav.adminUsers",
+      to: "/admin/users",
+      icon: Users,
+      admin: true,
+    },
+>>>>>>> Stashed changes
     {
       labelKey: "nav.adminAnalytics",
       to: "/admin/analytics",
       icon: ChartColumn,
+<<<<<<< Updated upstream
+=======
+      admin: true,
+>>>>>>> Stashed changes
     },
   ],
 };
 
-// title اختياري: شاشات المسح تمرّر اسم الجولة فيظهر بدل روابط التنقل
 export default function AppNavbar({ title }) {
   const { t } = useTranslation();
   const { user, clearSession } = useAuth();
