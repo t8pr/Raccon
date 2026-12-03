@@ -30,10 +30,6 @@ const navigationByRole = {
       labelKey: "nav.adminExperiences",
       to: "/admin/experiences",
       icon: SlidersHorizontal,
-<<<<<<< Updated upstream
-    },
-    { labelKey: "nav.adminUsers", to: "/admin/users", icon: Users },
-=======
       admin: true,
     },
     {
@@ -42,15 +38,11 @@ const navigationByRole = {
       icon: Users,
       admin: true,
     },
->>>>>>> Stashed changes
     {
       labelKey: "nav.adminAnalytics",
       to: "/admin/analytics",
       icon: ChartColumn,
-<<<<<<< Updated upstream
-=======
       admin: true,
->>>>>>> Stashed changes
     },
   ],
 };
