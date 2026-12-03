@@ -44,7 +44,7 @@ class JourneyService:
         event = self.events.lock_event(event.id)
 
         if not event or event.status != "live":
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail={"message": "This event is not live.", "mode": pack.mode, "event_title": event.title if event else None, "remaining_tags": pack.tags_count})
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail={"message": "This event is not live.", "mode": pack.mode, "event_id": str(event.id) if event else None, "event_title": event.title if event else None, "remaining_tags": pack.tags_count})
 
         event_tag = self.event_tags.get_exisiting_event_tag(event.id, tag.id)
 
@@ -82,6 +82,7 @@ class JourneyService:
                         "code": "completed",
                         "message": "You have already completed this event!",
                         "mode": pack.mode,
+                        "event_id": str(event.id),
                         "event_title": event.title,
                         "total_tags": pack.tags_count,
                         "remaining_tags": self.get_remaining_tags(pack, progress),
@@ -96,6 +97,7 @@ class JourneyService:
                     "code": "tag_not_configured",
                     "message": "This tag has not been configured for this event.",
                     "mode": pack.mode,
+                    "event_id": str(event.id),
                     "event_title": event.title,
                     "remaining_tags": self.get_remaining_tags(pack, progress),
                 },
@@ -112,6 +114,7 @@ class JourneyService:
                 "tag_sequence": tag.sequence_num,
                 "remaining_tags": self.get_remaining_tags(pack, progress),
                 "mode": pack.mode, # To make frontend handeling easier
+                "event_id": str(event.id),
                 "event_title": event.title
                 }
             )
@@ -130,6 +133,7 @@ class JourneyService:
                     "current_score": progress.score,
                     "remaining_tags": self.get_remaining_tags(pack, progress),
                     "mode": pack.mode,
+                    "event_id": str(event.id),
                     "event_title": event.title,
                     }
                 )
@@ -189,6 +193,7 @@ class JourneyService:
                     "current_score": progress.score,
                     "remaining_tags": self.get_remaining_tags(pack, progress),
                     "mode": pack.mode,
+                    "event_id": str(event.id),
                     "event_title": event.title,
                     }
                 )
@@ -201,6 +206,7 @@ class JourneyService:
                     "current_score": progress.score,
                     "remaining_tags": self.get_remaining_tags(pack, progress),
                     "mode": pack.mode,
+                    "event_id": str(event.id),
                     "event_title": event.title,
                     }
                 )
@@ -226,6 +232,7 @@ class JourneyService:
                         "current_score": progress.score,
                         "remaining_tags": self.get_remaining_tags(pack, progress),
                         "mode": pack.mode,
+                        "event_id": str(event.id),
                         "event_title": event.title,
                         }
                     )
@@ -240,6 +247,7 @@ class JourneyService:
                     "current_score": progress.score,
                     "remaining_tags": self.get_remaining_tags(pack, progress),
                     "mode": pack.mode,
+                    "event_id": str(event.id),
                     "event_title": event.title,
                     }
                 )
@@ -253,6 +261,7 @@ class JourneyService:
                         "current_score": progress.score,
                         "remaining_tags": self.get_remaining_tags(pack, progress),
                         "mode": pack.mode,
+                        "event_id": str(event.id),
                         "event_title": event.title,
                         }
                     )
