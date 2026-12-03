@@ -113,7 +113,7 @@ describe("قائمة الحساب", () => {
     await userEvent.click(screen.getByRole("button", { name: "قائمة الحساب" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "تسجيل الخروج" }));
 
-    expect(await screen.findByText("تعذر تسجيل الخروج. حاول مرة أخرى.")).toBeInTheDocument();
+    expect(await screen.findByText("تعذر تسجيل الخروج، حاول مرة أخرى")).toBeInTheDocument();
     expect(getToken()).not.toBeNull();
   });
 
@@ -130,6 +130,6 @@ describe("قائمة الحساب", () => {
 
     expect(
       await screen.findByRole("alert", {}, { timeout: 500 }),
-    ).toHaveTextContent("تعذر تسجيل الخروج. حاول مرة أخرى.");
+    ).toHaveTextContent("تعذر تسجيل الخروج، حاول مرة أخرى");
   });
 });

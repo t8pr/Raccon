@@ -63,7 +63,7 @@ describe("قيمة غلط", () => {
     render(<Stepper initial={value} />);
 
     const alert = screen.getByRole("alert");
-    expect(alert).toHaveTextContent("أدخل عددًا صحيحًا من 1 إلى 180 ثانية.");
+    expect(alert).toHaveTextContent("أدخل عددًا صحيحًا من 1 إلى 180 ثانية");
     expect(input()).toHaveAttribute("aria-invalid", "true");
     expect(input().getAttribute("aria-describedby")).toContain(alert.id);
   });

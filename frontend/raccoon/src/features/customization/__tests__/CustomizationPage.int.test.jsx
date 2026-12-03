@@ -118,21 +118,21 @@ describe("حالات التحميل", () => {
     renderPage("/customization");
 
     expect(
-      await screen.findByText("اختر جولة من صفحة باقاتي."),
+      await screen.findByText("اختر تجربة من صفحة تجاربي"),
     ).toBeInTheDocument();
   });
 
   test("بدون دخول", () => {
     renderPage("/customization/e1", { token: null });
 
-    expect(screen.getByText("يرجى تسجيل الدخول.")).toBeInTheDocument();
+    expect(screen.getByText("يرجى تسجيل الدخول")).toBeInTheDocument();
   });
 
   test("أثناء التحميل", async () => {
     server.use(http.get(`${API}/events/e1`, async () => delay("infinite")));
     renderPage();
 
-    expect(await screen.findByText("جاري تحميل الباقة...")).toBeInTheDocument();
+    expect(await screen.findByText("جاري تحميل التجربة...")).toBeInTheDocument();
   });
 
   test("فشل التحميل ثم «حاول مرة أخرى»", async () => {
@@ -148,7 +148,7 @@ describe("حالات التحميل", () => {
     renderPage();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "حدث خطأ عند استرجاع معلومات الباقه.",
+      "حدث خطأ عند استرجاع معلومات التجربة",
     );
     await userEvent.click(
       screen.getByRole("button", { name: "حاول مرة أخرى" }),
@@ -200,7 +200,7 @@ describe("مسودة: حفظ القطع", () => {
     expect(screen.getByText("10/255")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
 
-    expect(await screen.findByText("انحفظت القطعة 01.")).toBeInTheDocument();
+    expect(await screen.findByText("انحفظت القطعة 01")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(requests).toEqual([
       {
@@ -251,7 +251,7 @@ describe("مسودة: حفظ القطع", () => {
     await userEvent.type(seconds, "45");
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
 
-    await screen.findByText("انحفظت القطعة 01.");
+    await screen.findByText("انحفظت القطعة 01");
     expect(requests[0].body.tags_config).toEqual([
       { tag_id: "t1", tag_type: "trap", content: { freeze: 45 } },
     ]);
@@ -281,7 +281,7 @@ describe("مسودة: حفظ القطع", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
 
-    await screen.findByText("انحفظت القطعة 01.");
+    await screen.findByText("انحفظت القطعة 01");
     expect(requests.map((r) => r.type)).toEqual(["upload", "setup"]);
     expect(requests[1].body.tags_config[0].content).toEqual({
       hint: "",
@@ -318,7 +318,7 @@ describe("مسودة: حفظ القطع", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
 
-    await screen.findByText("انحفظت القطعة 01.");
+    await screen.findByText("انحفظت القطعة 01");
     expect(requests[0].body.tags_config).toEqual([
       { tag_id: "t1", tag_type: "clue", content: { hint: "" } },
     ]);
@@ -345,7 +345,7 @@ describe("مسودة: حفظ القطع", () => {
     expect(screen.getByRole("button", { name: "ابدأ الجولة" })).toBeDisabled();
 
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    await screen.findByText("انحفظت القطعة 01.");
+    await screen.findByText("انحفظت القطعة 01");
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "ابدأ الجولة" })).toBeEnabled(),
     );
@@ -477,7 +477,7 @@ describe("الجولة", () => {
     await userEvent.click(screen.getByRole("button", { name: "ابدأ الجولة" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "تعذر تحديث حالة الجولة.",
+      "تعذر تحديث حالة الجولة",
     );
   });
 });
@@ -485,7 +485,7 @@ describe("الجولة", () => {
 describe("الجولة المتوقفة: تعديل الباقة", () => {
   // يدخل وضع تعديل الباقة: «تعديل الباقة» ثم «نعم»
   async function startEditing() {
-    await userEvent.click(screen.getByRole("button", { name: "تعديل الباقة" }));
+    await userEvent.click(screen.getByRole("button", { name: "تعديل التجربة" }));
     await userEvent.click(
       within(await screen.findByRole("dialog")).getByRole("button", {
         name: "نعم",
@@ -504,8 +504,8 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
     await ready();
     expect(screen.getByLabelText("نص التلميح")).toBeDisabled();
 
-    await userEvent.click(screen.getByRole("button", { name: "تعديل الباقة" }));
-    const dialog = await screen.findByRole("dialog", { name: "تعديل الباقة" });
+    await userEvent.click(screen.getByRole("button", { name: "تعديل التجربة" }));
+    const dialog = await screen.findByRole("dialog", { name: "تعديل التجربة" });
     // الصيد المفتوح: تنبيه إن التعديل يعيد ضبط الجولة الحين
     expect(dialog).toHaveTextContent("التعديل يعيد ضبط الجولة الحين");
     expect(dialog).toHaveTextContent("وما يرجع حتى لو لغيت التعديل");
@@ -529,7 +529,7 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
     await userEvent.click(within(confirm).getByRole("button", { name: "نعم" }));
 
     expect(
-      await screen.findByText("انحفظ تعديل القطعة 01."),
+      await screen.findByText("انحفظ تعديل القطعة 01"),
     ).toBeInTheDocument();
     expect(requests.map((r) => r.type)).toEqual(["reset", "edit"]);
     expect(requests[1].body.tags_config).toEqual([
@@ -542,7 +542,7 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
       screen.queryByRole("button", { name: "إلغاء التعديل" }),
     ).not.toBeInTheDocument();
     expect(screen.getByLabelText("نص التلميح")).toBeDisabled();
-    expect(screen.getByRole("button", { name: "تعديل الباقة" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "تعديل التجربة" })).toBeEnabled();
   });
 
   test("وضع التعديل: زرين «حفظ» و«إلغاء التعديل»، و«حفظ» يحتاج تعديل", async () => {
@@ -625,7 +625,7 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
     );
     let dialog = await screen.findByRole("dialog", { name: "إلغاء التعديل" });
     expect(dialog).toHaveTextContent(
-      "هل ترغب في إلغاء التعديل؟ تعديل القطعة بيروح، وما ينخصم عليك شي.",
+      "تبي تلغي التعديل؟ ما بنحفظ تغييراتك، وما بنحسبه من تعديلاتك",
     );
     await userEvent.click(
       within(dialog).getByRole("button", { name: "إلغاء" }),
@@ -655,7 +655,7 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
     renderPage();
     await ready();
 
-    await userEvent.click(screen.getByRole("button", { name: "تعديل الباقة" }));
+    await userEvent.click(screen.getByRole("button", { name: "تعديل التجربة" }));
     await userEvent.click(
       within(await screen.findByRole("dialog")).getByRole("button", {
         name: "نعم",
@@ -677,7 +677,7 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
     renderPage();
     await ready();
 
-    expect(screen.getByRole("button", { name: "تعديل الباقة" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "تعديل التجربة" })).toBeDisabled();
   });
 });
 
@@ -721,7 +721,7 @@ describe("إعادة ضبط الجولة وشحن التعديلات", () => {
       screen.getByRole("button", { name: "شحن التعديلات" }),
     ).toBeDisabled();
     expect(
-      screen.getByText("«شحن التعديلات» يتفعّل لما تخلص تعديلاتك."),
+      screen.getByText("«شحن التعديلات» يتفعّل لما تخلص تعديلاتك"),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "إعادة ضبط الجولة" }),
@@ -735,7 +735,7 @@ describe("إعادة ضبط الجولة وشحن التعديلات", () => {
 
     expect(screen.getByRole("button", { name: "شحن التعديلات" })).toBeEnabled();
     expect(
-      screen.queryByText("«شحن التعديلات» يتفعّل لما تخلص تعديلاتك."),
+      screen.queryByText("«شحن التعديلات» يتفعّل لما تخلص تعديلاتك"),
     ).not.toBeInTheDocument();
   });
 
@@ -744,8 +744,8 @@ describe("إعادة ضبط الجولة وشحن التعديلات", () => {
     renderPage();
     await ready();
 
-    await userEvent.click(screen.getByRole("button", { name: "تعديل الباقة" }));
-    const dialog = await screen.findByRole("dialog", { name: "تعديل الباقة" });
+    await userEvent.click(screen.getByRole("button", { name: "تعديل التجربة" }));
+    const dialog = await screen.findByRole("dialog", { name: "تعديل التجربة" });
     expect(dialog).toHaveTextContent("تقدر تعدّل قطعة وحدة");
     expect(dialog).not.toHaveTextContent("يعيد ضبط الجولة");
   });
@@ -755,7 +755,7 @@ describe("إعادة ضبط الجولة وشحن التعديلات", () => {
     renderPage();
     await ready();
 
-    expect(screen.getByRole("button", { name: "تعديل الباقة" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "تعديل التجربة" })).toBeDisabled();
     expect(
       screen.getByRole("button", { name: "شحن التعديلات" }),
     ).toBeDisabled();
@@ -815,7 +815,7 @@ describe("إعادة ضبط الجولة وشحن التعديلات", () => {
       }),
     );
 
-    expect(await screen.findByText("انعاد ضبط الجولة.")).toBeInTheDocument();
+    expect(await screen.findByText("انعاد ضبط الجولة")).toBeInTheDocument();
     expect(requests.map((r) => r.type)).toEqual(["reset"]);
   });
 
@@ -867,7 +867,7 @@ describe("إعادة ضبط الجولة وشحن التعديلات", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "شحن" }));
 
     expect(
-      await screen.findByText("انشحنت التعديلات، والجولة رجعت مسودة."),
+      await screen.findByText("انشحنت التعديلات، والجولة رجعت مسودة"),
     ).toBeInTheDocument();
     expect(requests).toEqual([
       { type: "rebuild", body: { code: "RBLD-ABCD-EF23" } },
@@ -897,7 +897,7 @@ describe("إعادة ضبط الجولة وشحن التعديلات", () => {
     await userEvent.type(input, "ZZZZZZZZ{Enter}");
 
     expect(
-      await within(dialog).findByText("الكود غير صحيح أو مستخدم من قبل."),
+      await within(dialog).findByText("الكود غير صحيح أو مستخدم من قبل"),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("dialog", { name: "شحن التعديلات" }),
@@ -905,7 +905,7 @@ describe("إعادة ضبط الجولة وشحن التعديلات", () => {
 
     await userEvent.type(input, "{Backspace}");
     expect(
-      within(dialog).queryByText("الكود غير صحيح أو مستخدم من قبل."),
+      within(dialog).queryByText("الكود غير صحيح أو مستخدم من قبل"),
     ).not.toBeInTheDocument();
   });
 });

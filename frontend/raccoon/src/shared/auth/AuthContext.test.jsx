@@ -70,7 +70,7 @@ describe("استعادة الجلسة", () => {
 
     await waitFor(() =>
       expect(result.current.restoreError).toBe(
-        "تعذر التحقق من جلسة الدخول. حاول مرة أخرى.",
+        "تعذر التحقق من جلسة الدخول، حاول مرة أخرى",
       ),
     );
     expect(result.current.accessToken).toBe(TEST_TOKEN);

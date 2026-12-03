@@ -44,7 +44,7 @@ test("رابط بصيغة غلط", async () => {
 
   expect(await heading()).toHaveTextContent("رابط الاستلام غير صالح");
   expect(screen.getByRole("alert")).toHaveTextContent(
-    "تأكد من فتح الرابط الكامل الذي وصلك في الإيميل.",
+    "تأكد من فتح الرابط الكامل الذي وصلك في الإيميل",
   );
 });
 
@@ -53,7 +53,7 @@ test("أثناء التحقق", async () => {
   renderClaim();
 
   expect(
-    await screen.findByText("جارٍ التحقق من الباكج والحساب..."),
+    await screen.findByText("جارٍ التحقق من الحزمة والحساب..."),
   ).toBeInTheDocument();
 });
 
@@ -65,7 +65,7 @@ describe("زائر", () => {
     // «استلم باكجك» نفس عنوان حالة التحقق، فننتظر تفاصيل الباكج نفسها
     expect(await screen.findByText("صيد مفتوح")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "استلم باكجك" }),
+      screen.getByRole("heading", { name: "استلم حزمتك" }),
     ).toBeInTheDocument();
     expect(screen.getByText("6")).toBeInTheDocument();
 
@@ -104,14 +104,14 @@ describe("مستخدم داخل", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/أنت داخل باسم عبدالرحمن/)).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "اربطه بحسابي" }));
+    await userEvent.click(screen.getByRole("button", { name: "اربطها بحسابي" }));
 
     expect(
       await screen.findByRole("heading", {
-        name: "ألف مبروك، تم ربط الحزمة بك!",
+        name: "ألف مبروك، رُبطت الحزمة بك!",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText("تم ربطه بحسابك")).toBeInTheDocument();
+    expect(screen.getByText("ربطت الحزمة بحسابك")).toBeInTheDocument();
 
     const customize = screen.getByRole("button", { name: "جهّزها الحين" });
     await screen.findByRole("button", { name: "جهّزها الحين" });
@@ -124,11 +124,11 @@ describe("مستخدم داخل", () => {
     renderClaim();
 
     await userEvent.click(
-      await screen.findByRole("button", { name: "اربطه بحسابي" }),
+      await screen.findByRole("button", { name: "اربطها بحسابي" }),
     );
 
     expect(
-      await screen.findByText("تعذر ربط الباكج. حاول مرة أخرى."),
+      await screen.findByText("تعذر ربط الحزمة، حاول مرة أخرى"),
     ).toBeInTheDocument();
   });
 
@@ -137,11 +137,11 @@ describe("مستخدم داخل", () => {
     const { location } = renderClaim();
 
     await userEvent.click(
-      await screen.findByRole("button", { name: "اربطه بحسابي" }),
+      await screen.findByRole("button", { name: "اربطها بحسابي" }),
     );
 
     expect(
-      await screen.findByText("انتهت جلسة الدخول. سجّل دخولك لإكمال الربط."),
+      await screen.findByText("انتهت جلسة الدخول، سجّل دخولك لإكمال الربط"),
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "تسجيل الدخول" }));
     expect(location.current.pathname).toBe("/login");
@@ -156,11 +156,11 @@ describe("باكج مربوط من قبل", () => {
     renderClaim();
 
     expect(
-      await screen.findByRole("heading", { name: "تم ربط الحزمة بمستخدم آخر" }),
+      await screen.findByRole("heading", { name: "رُبطت الحزمة بمستخدم آخر" }),
     ).toBeInTheDocument();
     expect(screen.getByText("مربوط بحساب آخر")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "اربطه بحسابي" }),
+      screen.queryByRole("button", { name: "اربطها بحسابي" }),
     ).not.toBeInTheDocument();
   });
 
@@ -171,7 +171,7 @@ describe("باكج مربوط من قبل", () => {
     renderClaim();
 
     expect(
-      await screen.findByText("حدث التخصيص لم يظهر بعد. حدّث البيانات."),
+      await screen.findByText("حدث التخصيص لم يظهر بعد، حدّث البيانات"),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "جهّزها الحين" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "تحديث" })).toBeInTheDocument();
@@ -189,10 +189,10 @@ describe("باكج مربوط من قبل", () => {
 
     expect(
       await screen.findByText(
-        "يوجد أكثر من حدث لهذا الباكج. اختره من صفحة باقاتي.",
+        "يوجد أكثر من تجربة للحزمة، اخترها من صفحة تجاربي",
       ),
     ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "باقاتي" }));
+    await userEvent.click(screen.getByRole("button", { name: "حزماتي" }));
     expect(location.current.pathname).toBe("/packages");
   });
 
@@ -207,7 +207,7 @@ describe("باكج مربوط من قبل", () => {
 
     expect(
       await screen.findByText(
-        "الباكج مرتبط بحسابك، لكن تعذر تحميل رابط التخصيص.",
+        "الحزمة مرتبطة بحسابك، لكن تعذر تحميل رابط التخصيص",
       ),
     ).toBeInTheDocument();
     expect(
@@ -222,7 +222,7 @@ describe("أخطاء المعاينة", () => {
     renderClaim();
 
     expect(
-      await screen.findByText("الباكج غير موجود. تأكد من رابط الاستلام."),
+      await screen.findByText("الحزمة غير موجودة، تأكد من رابط الاستلام"),
     ).toBeInTheDocument();
   });
 
@@ -239,7 +239,7 @@ describe("أخطاء المعاينة", () => {
     renderClaim({ token: null });
 
     expect(
-      await screen.findByText("تعذر الاتصال بالخادم. حاول مرة أخرى."),
+      await screen.findByText("تعذر الاتصال بالخادم، حاول مرة أخرى"),
     ).toBeInTheDocument();
     await userEvent.click(
       screen.getByRole("button", { name: "إعادة المحاولة" }),

@@ -83,7 +83,7 @@ test("فشل الجلب: رسالة خطأ", async () => {
   const { result } = renderHookWithProviders(() => useLeaderboard("e1", ME));
 
   await waitFor(() =>
-    expect(result.current.error).toBe("تعذر تحميل المتصدرين."),
+    expect(result.current.error).toBe("تعذر تحميل المتصدرين"),
   );
   expect(result.current.top).toEqual([]);
   expect(result.current.me).toBeNull();

@@ -53,7 +53,7 @@ describe("apiRequest", () => {
   test("بدون رسالة يستخدم الرسالة الافتراضية", async () => {
     capture("get", "/bad", HttpResponse.json({}, { status: 500 }));
 
-    await expect(apiRequest("/bad")).rejects.toThrow("تعذر تنفيذ الطلب.");
+    await expect(apiRequest("/bad")).rejects.toThrow("تعذر تنفيذ الطلب");
   });
 
   test("detailAsMessage يعرض detail النصي فقط", async () => {

@@ -62,7 +62,7 @@ test("بيانات غلط: أول رسالة بدون طلب", async () => {
 
   openAndSave(result, "phone_number", { phone_number: "0512" });
 
-  expect(result.current.error).toBe("أدخل رقم جوال سعودي صحيحًا من 9 أرقام يبدأ بـ 5.");
+  expect(result.current.error).toBe("أدخل رقم جوال سعودي صحيحًا من 9 أرقام يبدأ بـ 5");
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(requested).toBe(false);
 });
@@ -81,7 +81,7 @@ describe("الحفظ الناجح", () => {
 
     openAndSave(result, "username", { username: "new_name" });
 
-    await waitFor(() => expect(result.current.notice).toBe("تم حفظ التغييرات."));
+    await waitFor(() => expect(result.current.notice).toBe("حفظنا التغييرات بنجاح"));
     expect(body).toEqual({ username: "new_name" });
     expect(queryClient.getQueryData(queryKeys.profile(TEST_TOKEN))).toEqual(updated);
     expect(result.current.editing).toBeNull();
@@ -104,7 +104,7 @@ describe("الحفظ الناجح", () => {
       confirmation: "newpass123",
     });
 
-    await waitFor(() => expect(result.current.notice).toBe("تم تغيير كلمة المرور."));
+    await waitFor(() => expect(result.current.notice).toBe("غيرنا كلمة المرور بنجاح"));
     expect(body).toEqual({ old_password: "oldpass12", new_password: "newpass123" });
   });
 });
@@ -121,7 +121,7 @@ describe("رسائل الخطأ حسب نوع التعديل", () => {
     openAndSave(result, "username", { username: "taken_name" });
 
     await waitFor(() =>
-      expect(result.current.error).toBe("اسم المستخدم مستخدم من قبل. اختر اسمًا آخر."),
+      expect(result.current.error).toBe("اسم المستخدم مستخدم من قبل، اختر اسمًا آخر"),
     );
     expect(result.current.editing).toBe("username");
   });
@@ -140,7 +140,7 @@ describe("رسائل الخطأ حسب نوع التعديل", () => {
       confirmation: "newpass123",
     });
 
-    await waitFor(() => expect(result.current.error).toBe("كلمة المرور الحالية غير صحيحة."));
+    await waitFor(() => expect(result.current.error).toBe("كلمة المرور الحالية غير صحيحة"));
   });
 
   test("400 في الاسم رسالة عامة", async () => {
@@ -149,7 +149,7 @@ describe("رسائل الخطأ حسب نوع التعديل", () => {
 
     openAndSave(result, "name", { name: "نورة" });
 
-    await waitFor(() => expect(result.current.error).toBe("تعذر تنفيذ الطلب. حاول مرة أخرى."));
+    await waitFor(() => expect(result.current.error).toBe("تعذر تنفيذ الطلب، حاول مرة أخرى"));
   });
 });
 
@@ -159,7 +159,7 @@ describe("حذف الحساب", () => {
 
     openAndSave(result, "delete", { confirmation: "other" });
 
-    expect(result.current.error).toBe("اسم المستخدم غير مطابق.");
+    expect(result.current.error).toBe("اسم المستخدم غير مطابق");
   });
 
   test("بعد الحذف: deleted، والإغلاق يمسح الجلسة ويرجع للبداية", async () => {

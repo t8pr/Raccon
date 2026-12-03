@@ -40,7 +40,7 @@ describe("الفلاتر والترتيب", () => {
     renderStore();
 
     expect(screen.queryByRole("combobox", { name: "الحجم والسعر" })).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "ترتيب الباكجات" })).toHaveTextContent(
+    expect(screen.getByRole("combobox", { name: "ترتيب الحزم" })).toHaveTextContent(
       "ترتيب: الحجم والسعر",
     );
 
@@ -55,7 +55,7 @@ describe("الفلاتر والترتيب", () => {
   test("الترتيب من الأغلى", async () => {
     renderStore();
 
-    await userEvent.click(screen.getByRole("combobox", { name: "ترتيب الباكجات" }));
+    await userEvent.click(screen.getByRole("combobox", { name: "ترتيب الحزم" }));
     await userEvent.click(await screen.findByRole("option", { name: "السعر: الأعلى أولًا" }));
 
     expect(cards().slice(0, 2)).toEqual([

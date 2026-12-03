@@ -65,7 +65,7 @@ describe("التحقق قبل الإرسال", () => {
 
     await act(() => result.current.save(submit));
 
-    expect(result.current.error).toBe("اكتب اسمًا من حرف إلى 20 حرفًا.");
+    expect(result.current.error).toBe("اكتب اسمًا من حرف إلى 20 حرفًا");
     expect(result.current.editing).toBe(true);
     expect(bodies).toEqual([]);
   });
@@ -110,7 +110,7 @@ test("فشل الحفظ: رسالة ويبقى الحقل مفتوح", async () 
 
   await act(() => result.current.save(submit));
 
-  expect(result.current.error).toBe("تعذر حفظ الاسم. حاول مرة أخرى.");
+  expect(result.current.error).toBe("تعذر حفظ الاسم، حاول مرة أخرى");
   expect(result.current.editing).toBe(true);
   expect(queryClient.getQueryData(queryKeys.event("e1", TEST_TOKEN)).title).toBe("جولة يوم التأسيس");
 });
