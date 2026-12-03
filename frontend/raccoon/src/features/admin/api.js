@@ -43,28 +43,35 @@ GET /admin/users
 export function getUsers({ page = 1, size = 10 }) {
   const query = new URLSearchParams({ page, size });
 
-  return authRequest(
-    `/admin/users?${query}`,
-    { method: "GET"}
-  )
+  return authRequest(`/admin/users?${query}`, { method: "GET" });
 }
 
 /*
 DELETE /admin/delete-user/{user_id}
 */
 export function deleteUser({ user_id }) {
-  return authRequest(
-    `/admin/delete-user/${user_id}`,
-    { method: "DELETE"}
-  )
+  return authRequest(`/admin/delete-user/${user_id}`, { method: "DELETE" });
 }
 
 /*
 DELETE /admin/delete-pack/{pack_id}
 */
 export function deletePack({ pack_id }) {
+  return authRequest(`/admin/delete-pack/${pack_id}`, { method: "DELETE" });
+}
+
+export function getPlatformAnalytics({ signal } = {}) {
   return authRequest(
-    `/admin/delete-pack/${pack_id}`,
-    { method: "DELETE"}
-  )
+    "/admin/analytics/platform",
+    { method: "GET", signal },
+    "admin.analytics.loadFailed",
+  );
+}
+
+export function getEventAnalytics({ eventId, signal }) {
+  return authRequest(
+    `/admin/analytics/events/${eventId}`,
+    { method: "GET", signal },
+    "admin.analytics.loadFailed",
+  );
 }

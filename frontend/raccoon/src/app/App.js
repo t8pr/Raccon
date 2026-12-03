@@ -27,6 +27,7 @@ import AdminRoute from "../shared/auth/AdminRoute";
 import AdminExperiencesPage from "../features/admin/AdminExperiencesPage";
 import CreateExperiencePage from "../features/admin/CreateExperiencePage";
 import UserManagementPage from "../features/admin/UserManagementPage";
+import AnalyticsPage from "../features/admin/analytics/AnalyticsPage";
 
 // Profile Page
 import ProfilePage from "../features/profile/ProfilePage";
@@ -165,6 +166,15 @@ function AppContent() {
             element={
               <AdminRoute>
                 <UserManagementPage />
+              </AdminRoute>
+            }
+          />
+
+          <Route
+            path="/admin/analytics"
+            element={
+              <AdminRoute>
+                <AnalyticsPage />
               </AdminRoute>
             }
           />

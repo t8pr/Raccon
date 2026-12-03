@@ -24,6 +24,7 @@ const navigationByRole = {
     ...userPages,
     { labelKey: "nav.adminExperiences", to: "/admin/experiences" },
     { labelKey: "nav.adminUsers", to: "/admin/users" },
+    { labelKey: "nav.adminAnalytics", to: "/admin/analytics" },
   ],
 };
 

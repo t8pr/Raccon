@@ -33,4 +33,8 @@ export const queryKeys = {
 
   adminUsers: (page, perPage) =>
     page === undefined ? ["admin-users"] : ["admin-users", page, perPage],
+
+  adminPlatformAnalytics: () => ["admin-analytics", "platform"],
+  adminEventAnalytics: (eventId) => ["admin-analytics", "event", eventId],
+  adminPackAnalytics: (packId) => ["admin-analytics", "pack", packId],
 };
