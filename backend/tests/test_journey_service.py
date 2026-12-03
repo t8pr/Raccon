@@ -145,6 +145,8 @@ def test_scan_error_when_lookup_returns_none(
         assert exc.value.detail["remaining_tags"] == (
             pack.tags_count if repository == "events" else None
         )
+    if lookup == "lock_event":
+        assert exc.value.detail["event_id"] is None
     session.commit.assert_not_called()
 
 
@@ -163,6 +165,7 @@ def test_completed_sequential_scan_reports_zero_remaining(
         "code": "completed",
         "message": "You have already completed this event!",
         "mode": "seq",
+        "event_id": str(event.id),
         "event_title": event.title,
         "total_tags": pack.tags_count,
         "remaining_tags": 0,
@@ -233,6 +236,7 @@ def test_non_live_event_scan_rejection(
     assert exc.value.detail == {
         "message": "This event is not live.",
         "mode": pack.mode,
+        "event_id": str(event.id),
         "event_title": event.title,
         "remaining_tags": pack.tags_count,
     }
@@ -269,6 +273,7 @@ def test_invalid_sequence_scan_order(
 
     assert exc.value.status_code == 400
     assert exc.value.detail["code"] == error_code
+    assert exc.value.detail["event_id"] == str(event.id)
     assert journey_progress.score == current_sequence
     assert journey_progress.current_sequence == current_sequence
     session.commit.assert_not_called()
@@ -318,6 +323,7 @@ def test_open_scan_rejects_claimed_clue(
 
     assert exc.value.status_code == 400
     assert exc.value.detail["code"] == error_code
+    assert exc.value.detail["event_id"] == str(event.id)
     assert event_tag.content == {"claimed_by": claimed_user}
     assert journey_progress.score == 0
     assert journey_progress.visited_sequences == []
