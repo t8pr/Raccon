@@ -13,6 +13,7 @@ psycopg2-binary
 bcrypt
 PyJWT
 alembic
+tzdata
 axiom-py
 pydantic-settings
 scalar-fastapi
