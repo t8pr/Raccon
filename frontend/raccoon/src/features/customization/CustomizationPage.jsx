@@ -61,7 +61,7 @@ export default function CustomizationPage() {
     supportsTraps,
   });
 
-  // نافذة التأكيد المفتوحة: null | "saveEdit" | "cancelEdit" | "stopRound" | "reset" | "edit"
+  // نافذة التأكيد المفتوحة: null | "saveEdit" | "saveAll" | "cancelEdit" | "stopRound" | "reset" | "edit"
   const [confirmation, setConfirmation] = useState(null);
   const [rebuildOpen, setRebuildOpen] = useState(false);
 
@@ -125,6 +125,13 @@ export default function CustomizationPage() {
     }
   }
 
+  // «حفظ كل القطع»: نافذة تأكيد أول، لأن القطع الفاضية بتنحفظ فاضية
+  function requestSaveAll() {
+    if (!can.canSaveAll) return;
+
+    setConfirmation("saveAll");
+  }
+
   function changeRoundStatus() {
     if (!can.canChangeRoundStatus) return;
 
@@ -166,6 +173,8 @@ export default function CustomizationPage() {
 
     if (action === "saveEdit") {
       saving.saveTag({ allowed: can.canSave && !can.busy });
+    } else if (action === "saveAll") {
+      saving.saveAllTags({ allowed: can.canSaveAll });
     } else if (action === "cancelEdit") {
       if (!can.busy) saving.cancelEditing();
     } else if (action === "stopRound") {
@@ -223,6 +232,7 @@ export default function CustomizationPage() {
         action={confirmation}
         editsRemaining={event.edits_remaining}
         mode={event.mode}
+        emptyCount={tags.length - can.configuredCount}
         onConfirm={confirmAction}
         onCancel={() => setConfirmation(null)}
       />
@@ -282,9 +292,11 @@ export default function CustomizationPage() {
             hasEditsLeft={event.edits_remaining > 0}
             isResetting={maintenance.isResetting}
             allTagsReady={can.allTagsReady}
+            canSaveAll={can.canSaveAll}
             startError={round.startError}
             resetError={maintenance.resetError}
             onToggleRound={toggleRound}
+            onRequestSaveAll={requestSaveAll}
             onRequestEdit={requestEdit}
             onRequestRebuild={requestRebuild}
             onRequestReset={requestReset}

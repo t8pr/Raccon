@@ -220,17 +220,8 @@
       "axisTag": "Tag number",
       "axisPlayers": "Players"
     },
-    "pack": {
-      "label": "pack id",
-      "placeholder": "Enter a pack id",
-      "submit": "View",
-      "invalid": "A pack id looks like 8-4-4-4-12 (English letters and digits).",
-      "notFound": "No pack with that id.",
-      "noEvent": "This pack isn't claimed yet, so it has no round."
-    },
     "dialog": {
       "title": "Round analytics",
-      "packId": "pack id:",
       "close": "Close"
     }
   }

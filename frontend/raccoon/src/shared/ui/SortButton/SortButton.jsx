@@ -1,5 +1,5 @@
 import { Select } from "radix-ui";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, ListFilter } from "lucide-react";
 import "./SortButton.css";
 import { useTranslation } from "react-i18next";
 
@@ -10,13 +10,9 @@ import { useTranslation } from "react-i18next";
 
   options: [{ value, label }]   value: الخيار الحالي   onChange(value): الخيار الجديد
   label: اسم الزر لقارئ الشاشة
+  أيقونة الفلتر مخفية؛ الصفحة تقدر تظهرها بدل النص (مثل المتجر في الجوال)
 */
-export default function SortButton({
-  options,
-  value,
-  onChange,
-  label,
-}) {
+export default function SortButton({ options, value, onChange, label }) {
   const { t, i18n } = useTranslation();
   label = label ?? t("common.sortPackages");
   const current = options.find((option) => option.value === value);
@@ -24,7 +20,16 @@ export default function SortButton({
   return (
     <Select.Root dir={i18n.dir()} value={value} onValueChange={onChange}>
       <Select.Trigger className="sort-button" aria-label={label}>
-        <Select.Value>{t("common.sortBy", { label: current?.label })}</Select.Value>
+        <ListFilter
+          className="sort-button__filter-icon"
+          size={22}
+          aria-hidden="true"
+        />
+        <span className="sort-button__label">
+          <Select.Value>
+            {t("common.sortBy", { label: current?.label })}
+          </Select.Value>
+        </span>
         <Select.Icon className="sort-button__icon">
           <ChevronDown size={20} aria-hidden="true" />
         </Select.Icon>

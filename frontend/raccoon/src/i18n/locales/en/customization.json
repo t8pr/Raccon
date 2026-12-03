@@ -14,7 +14,8 @@
     "resetHint": "Clears players' progress and points. The pieces stay as they are.",
     "startFirst": "Recharging edits and resetting work once the round has started and been paused.",
     "rebuildWhenEmpty": "\"Recharge edits\" turns on once you've used all your edits.",
-    "pauseFirst": "Pause the round first to recharge edits or reset it."
+    "pauseFirst": "Pause the round first to recharge edits or reset it.",
+    "saveAll": "Save all pieces"
   },
   "confirm": {
     "saveEditsTitle": "Save changes",
@@ -26,7 +27,9 @@
     "editText": "You can edit one piece, and the edit counts when you save. Edits remaining: {{count}}",
     "editOpenText": "Heads up: in an open hunt, editing resets the round now. Players' progress and points are cleared and traps go back to choosing, even if you cancel the edit. Then you can edit one piece, and the edit counts when you save. Edits remaining: {{count}}",
     "resetTitle": "Reset round",
-    "resetText": "All players' progress and points will be cleared, and traps go back to choosing. Your pieces and remaining edits stay as they are. This can't be undone."
+    "resetText": "All players' progress and points will be cleared, and traps go back to choosing. Your pieces and remaining edits stay as they are. This can't be undone.",
+    "saveAllTitle": "Save all pieces",
+    "saveAllText": "All pieces will be saved at once. The unsaved pieces ({{count}}) will be saved empty, without a hint, and you can still edit them before starting the round. Continue?"
   },
   "reset": {
     "done": "The round was reset."
@@ -76,7 +79,9 @@
     "tagSaved": "Piece {{number}} saved.",
     "editSaved": "Piece {{number}} change saved.",
     "editsFailed": "Couldn't save the change.",
-    "tagFailed": "Couldn't save the piece."
+    "tagFailed": "Couldn't save the piece.",
+    "allSaved": "All pieces saved ({{count}}).",
+    "allFailed": "Couldn't save the pieces."
   },
   "rename": {
     "lengthError": "Enter a name of 1 to 20 characters.",
@@ -112,30 +117,26 @@
   },
   "preview": {
     "open": "Preview",
-    "title": "Preview scan pages",
-    "back": "Back",
-    "modeLabel": "Mode",
-    "modes": {
-      "seq": "Sequential",
-      "open": "Open hunt"
-    },
     "screenLabel": "Screen",
     "frameTitle": "Scan screen as the player sees it",
     "sampleHint": "Look near the fountain. There is a piece under the green bench.",
     "sampleName": "Noura",
     "screens": {
-      "found": "Found it",
-      "already": "Already yours",
+      "found": "Successful scan",
+      "already": "Already scanned",
       "skipped": "Out of order",
-      "claimed": "Someone beat you",
-      "notlive": "Get ready",
-      "completed": "All done",
-      "notyours": "Not your link",
+      "claimed": "Claimed by another player",
+      "notlive": "Round not started",
+      "completed": "Round completed",
+      "notyours": "Invalid link",
       "choose": "Choose a trap",
       "planted": "Trap planted",
-      "boom": "Boom",
-      "frozen": "Frozen",
-      "unfrozen": "Unfrozen"
-    }
+      "boom": "Boom trap",
+      "frozen": "Freeze trap",
+      "unfrozen": "Freeze ended"
+    },
+    "close": "Close",
+    "prev": "Previous screen",
+    "next": "Next screen"
   }
 }

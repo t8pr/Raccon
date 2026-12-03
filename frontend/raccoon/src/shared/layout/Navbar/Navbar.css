@@ -63,34 +63,186 @@
 
 @media (max-width: 1199px) {
   .rac-navbar {
-      margin-inline: 24px;
+    margin-inline: 24px;
   }
+}
+
+/* الجوال: الشعار وزر ☰ بس، والروابط والحساب داخل القائمة الجانبية (MobileMenu) */
+.mobile-menu__burger {
+  display: none;
 }
 
 @media (max-width: 600px) {
   .rac-navbar {
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 16px 16px 0;
-      padding: 12px 16px;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    margin: 16px 16px 0;
+    padding: 12px 16px;
   }
 
-  .rac-navbar__account {
-      grid-column: 2;
-      grid-row: 1;
+  .rac-navbar:not(.rac-navbar--titled) .rac-navbar__links,
+  .rac-navbar:not(.rac-navbar--titled) .rac-navbar__account {
+    display: none;
   }
 
-  .rac-navbar__links {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-content: space-between;
-      gap: 12px;
-      overflow-x: auto;
+  .mobile-menu__burger {
+    display: grid;
+    grid-column: 3;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--on-panel);
+    cursor: pointer;
   }
+}
 
-  .rac-navbar__link {
-      font-size: 14px;
-  }
+/* ---------- القائمة الجانبية (الخلفية المعتمة من ConfirmDialog) ---------- */
+/* تطلع من جهة زر ☰ (يسار بالعربي، يمين بالإنجليزي) */
+.mobile-menu {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  width: min(72vw, 340px);
+  padding: 80px 16px 24px;
+  overflow-y: auto;
+  background: var(--night);
+  color: var(--on-panel);
+  font-family: var(--font-sans);
+}
+
+.mobile-menu__close {
+  position: absolute;
+  top: 20px;
+  inset-inline-start: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-panel);
+  cursor: pointer;
+}
+
+.mobile-menu__profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mobile-menu__profile img {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--mint);
+  object-fit: cover;
+}
+
+.mobile-menu__profile span {
+  display: grid;
+  min-width: 0;
+}
+
+.mobile-menu__profile strong {
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-menu__profile small {
+  color: var(--mint);
+  font-size: 15px;
+}
+
+.mobile-menu__divider {
+  margin: 20px 8px;
+  border: 0;
+  border-top: 1px solid var(--panel-raised);
+}
+
+.mobile-menu__links,
+.mobile-menu__footer {
+  display: grid;
+  gap: 4px;
+}
+
+/* اللغة وتسجيل الخروج تحت */
+.mobile-menu__footer {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.mobile-menu__link {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--on-panel);
+  font: inherit;
+  font-size: 20px;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* زر اللغة (LanguageSwitcher) جنب تسجيل الخروج بنفس الترتيب */
+.mobile-menu__footer .lang-switch {
+  justify-self: start;
+  gap: 20px;
+  padding: 0 16px;
+}
+
+.mobile-menu__footer .mobile-menu__link {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.mobile-menu__link:hover {
+  background: var(--panel-raised);
+}
+
+/* الصفحة الحالية */
+.mobile-menu__link--active,
+.mobile-menu__link--active:hover {
+  background: var(--mint);
+  color: var(--night);
+  font-weight: 700;
+}
+
+.mobile-menu__link--danger {
+  color: var(--toast-error-icon);
+}
+
+.mobile-menu__link:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.mobile-menu__burger:focus-visible,
+.mobile-menu__close:focus-visible,
+.mobile-menu__profile:focus-visible,
+.mobile-menu__link:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
 }
 
 /* rac-navbar — وضع العنوان (شاشات المسح): الشعار، اسم الجولة، الحساب في صف واحد */
@@ -108,12 +260,12 @@
 
 @media (max-width: 600px) {
   .rac-navbar--titled {
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      gap: 12px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
   }
 
   .rac-navbar--titled .rac-navbar__account {
-      grid-column: auto;
-      grid-row: auto;
+    grid-column: auto;
+    grid-row: auto;
   }
 }

@@ -34,9 +34,11 @@ export default function RoundSettings({
   hasEditsLeft,
   isResetting,
   allTagsReady,
+  canSaveAll,
   startError,
   resetError,
   onToggleRound,
+  onRequestSaveAll,
   onRequestEdit,
   onRequestRebuild,
   onRequestReset,
@@ -86,6 +88,18 @@ export default function RoundSettings({
         <p className="customization-note">
           {t("customization.round.saveAllFirst")}
         </p>
+      )}
+
+      {/* «حفظ كل القطع»: في المسودة لما يكون فيه قطع ما انحفظت */}
+      {status === "draft" && !allTagsReady && (
+        <Button
+          variant="outline"
+          className="round-main"
+          onClick={onRequestSaveAll}
+          disabled={!canSaveAll}
+        >
+          {t("customization.round.saveAll")}
+        </Button>
       )}
 
       {startError && <p role="alert">{startError}</p>}

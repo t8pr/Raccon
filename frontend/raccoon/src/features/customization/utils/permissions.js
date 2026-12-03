@@ -52,6 +52,17 @@ export function getPermissions({
     !isStarting &&
     !isPreparingImage;
 
+  // «حفظ كل القطع»: في المسودة بس، ولما يكون فيه قطع ما انحفظت
+  // (القطع الفاضية تنحفظ بتلميح فاضي، والقطعة المختارة بتعديلها الحالي)
+  const canSaveAll =
+    event.status === "draft" &&
+    !allTagsReady &&
+    freezeIsValid &&
+    !isPreparingImage &&
+    !isSaving &&
+    !isStarting &&
+    !isMaintaining;
+
   const canChangeRoundStatus = isLive
     ? !isSaving && !isStarting
     : canStartRound && !isMaintaining;
@@ -76,6 +87,7 @@ export function getPermissions({
     configuredCount,
     allTagsReady,
     canSave,
+    canSaveAll,
     canChangeRoundStatus,
     canRequestEdit,
     canMaintainRound,

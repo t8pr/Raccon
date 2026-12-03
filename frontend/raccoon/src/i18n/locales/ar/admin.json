@@ -224,17 +224,8 @@
       "axisTag": "رقم القطعة",
       "axisPlayers": "عدد اللاعبين"
     },
-    "pack": {
-      "label": "pack id",
-      "placeholder": "اكتب pack id",
-      "submit": "عرض",
-      "invalid": "الـ pack id لازم يكون بهالشكل: 8-4-4-4-12 (حروف وأرقام إنجليزية).",
-      "notFound": "ما لقينا باك بهالـ pack id.",
-      "noEvent": "هالباك ما انربط بحساب للحين، فما له جولة."
-    },
     "dialog": {
       "title": "تحليل الجولة",
-      "packId": "رقم الباك:",
       "close": "إغلاق"
     }
   }
