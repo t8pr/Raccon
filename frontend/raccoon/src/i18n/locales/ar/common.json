@@ -8,6 +8,7 @@
     "store": "المتجر",
     "adminExperiences": "إدارة التجارب",
     "adminUsers": "إدارة المستخدمين",
+    "adminAnalytics": "التحليلات",
     "logoutError": "تعذر تسجيل الخروج، حاول مرة أخرى"
   },
   "profileMenu": {

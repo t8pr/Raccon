@@ -46,6 +46,7 @@ describe("الروابط حسب الدور", () => {
       "المتجر",
       "إدارة التجارب",
       "إدارة المستخدمين",
+      "التحليلات",
     ]);
     expect(usersLink).toHaveAttribute("href", "/admin/users");
     expect(usersLink).not.toHaveAttribute("aria-disabled", "true");

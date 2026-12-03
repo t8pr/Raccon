@@ -27,7 +27,7 @@ export default function ScanPage() {
   const userHash = searchParams.get("sig");
 
   const scan = useAutoScan(tagHash, userHash);
-  const eventId = scan.scanResult?.event_id;
+  const eventId = scan.scanResult?.event_id ?? scan.scanError?.event_id;
   // المتصدرون مباشر؛ userHash (من الرابط) يحدد صفّي أنا
   const leaderboard = useLeaderboard(eventId, userHash);
   // محطة اللوحة: closed (الرأس بس) · peek (3 صفوف) · open (10 صفوف)
