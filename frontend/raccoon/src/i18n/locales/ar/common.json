@@ -9,6 +9,11 @@
     "adminExperiences": "إدارة التجارب",
     "adminUsers": "إدارة المستخدمين",
     "adminAnalytics": "التحليلات",
+    "menuTitle": "القائمة",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "viewProfile": "عرض الملف الشخصي",
+    "adminNav": "صفحات الإدارة",
     "logoutError": "تعذر تسجيل الخروج. حاول مرة أخرى."
   },
   "profileMenu": {

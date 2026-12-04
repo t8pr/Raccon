@@ -1,15 +1,16 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
 import { Smartphone } from "lucide-react";
 import Button from "../../../shared/ui/Button/Button";
 import Chip from "../../../shared/ui/Chip/Chip";
 import HintField from "./HintField";
 import ImageUploader from "./ImageUploader/ImageUploader";
 import TrapField from "./TrapField";
+import ScanPreviewDialog from "../preview/ScanPreviewDialog";
 import { useTranslation } from "react-i18next";
 
 /*
   محرّر القطعة المختارة: التلميح، الصورة، الفخ، وأزرار الحفظ.
-  وفي الطرف الثاني من الأزرار «معاينة»: يفتح صفحة معاينة صفحات السكان على هالقطعة (?tag=).
+  وفي الطرف الثاني من الأزرار «معاينة»: يفتح نافذة معاينة صفحات السكان على هالقطعة.
   عرض فقط: الحالة والحفظ في CustomizationPage.
 
   form          القيم المعروضة { hint, image, trap, freezeSeconds }
@@ -40,6 +41,7 @@ export default function TagEditor({
   onCancelEditing,
 }) {
   const { t } = useTranslation();
+  const [previewOpen, setPreviewOpen] = useState(false);
   return (
     <section className="customization-editor">
       <div className="customization-editor__header">
@@ -99,14 +101,23 @@ export default function TagEditor({
           </Button>
         )}
 
-        <Link
-          to={`/customization/${eventId}/preview?tag=${encodeURIComponent(tag.tag_id)}`}
+        <button
+          type="button"
           className="ui-button ui-button--outline customization-editor__preview"
+          onClick={() => setPreviewOpen(true)}
         >
           <Smartphone size={18} aria-hidden="true" />
           {t("customization.preview.open")}
-        </Link>
+        </button>
       </div>
+
+      <ScanPreviewDialog
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        eventId={eventId}
+        mode={supportsTraps ? "open" : "seq"}
+        tag={tag}
+      />
 
       {saveError && <p role="alert">{saveError}</p>}
     </section>

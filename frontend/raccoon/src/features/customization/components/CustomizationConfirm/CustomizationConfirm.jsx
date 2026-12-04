@@ -3,13 +3,23 @@ import { useTranslation } from "react-i18next";
 
 // نافذة تأكيد واحدة لكل إجراءات صفحة التخصيص.
 // action: null (مغلقة) | "saveEdit" | "cancelEdit" | "stopRound" | "reset" | "edit"
-function getCopy(action, { editsRemaining, mode }, t) {
+function getCopy(action, { editsRemaining, mode, emptyCount }, t) {
   // حفظ القطعة في وضع التعديل: ينخصم تعديل
   if (action === "saveEdit") {
     return {
       title: t("customization.confirm.saveEditsTitle"),
       description: t("customization.confirm.saveEditText", {
         count: editsRemaining,
+      }),
+    };
+  }
+
+  // «حفظ كل القطع»: القطع اللي ما انحفظت تنحفظ فاضية
+  if (action === "saveAll") {
+    return {
+      title: t("customization.confirm.saveAllTitle"),
+      description: t("customization.confirm.saveAllText", {
+        count: emptyCount,
       }),
     };
   }
@@ -53,11 +63,16 @@ export default function CustomizationConfirm({
   action,
   editsRemaining,
   mode,
+  emptyCount = 0,
   onConfirm,
   onCancel,
 }) {
   const { t } = useTranslation();
-  const { title, description } = getCopy(action, { editsRemaining, mode }, t);
+  const { title, description } = getCopy(
+    action,
+    { editsRemaining, mode, emptyCount },
+    t,
+  );
 
   return (
     <ConfirmDialog

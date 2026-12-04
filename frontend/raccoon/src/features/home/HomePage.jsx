@@ -57,7 +57,7 @@ const homeContent = {
       {
         title: "home.admin.card2.title",
         text: "home.admin.card2.text",
-        to: "/admin/dashboard",
+        to: "/admin/analytics",
       },
     ],
   },
@@ -72,7 +72,9 @@ export default function HomePage() {
     <div className="rc-home-shell">
       <AppNavbar />
 
-      <main className={`rc-home ${user?.role === "admin" ? "rc-home--admin" : ""}`}>
+      <main
+        className={`rc-home ${user?.role === "admin" ? "rc-home--admin" : ""}`}
+      >
         <section className="rc-home__bento" aria-labelledby="home-title">
           {/* Hero */}
           <article className="rc-home__hero">
@@ -81,9 +83,7 @@ export default function HomePage() {
                 {t("home.hero.titleLine1")}
                 <span>{t("home.hero.titleLine2")}</span>
               </h1>
-              <p className="rc-home__lead">
-                {t("home.hero.lead")}
-              </p>
+              <p className="rc-home__lead">{t("home.hero.lead")}</p>
               <Link to="/store" className="rc-home__cta">
                 {t("home.hero.cta")}
                 <ChevronLeft size={18} aria-hidden="true" />
@@ -122,7 +122,10 @@ export default function HomePage() {
               </div>
               <div className="rc-home__feature-row">
                 <span className="rc-home__mini-tag" aria-hidden="true">
-                  <NfcCoil line="var(--panel-raised)" chip="var(--panel-raised)" />
+                  <NfcCoil
+                    line="var(--panel-raised)"
+                    chip="var(--panel-raised)"
+                  />
                 </span>
                 <Link to={content.feature.to} className="rc-home__pill">
                   {t(content.feature.action)}
