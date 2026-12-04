@@ -27,6 +27,8 @@ import enCustomization from "./locales/en/customization.json";
 import enJourney from "./locales/en/journey.json";
 import enProfile from "./locales/en/profile.json";
 import enAdmin from "./locales/en/admin.json";
+import arLanding from "./locales/ar/landing.json";
+import enLanding from "./locales/en/landing.json";
 
 // كل ملف feature يصير قسم باسمه: auth.json → t("auth.…")
 // ما عدا common.json: مفاتيحه في الجذر (nav, common, language …)
@@ -43,6 +45,7 @@ const ar = {
   journey: arJourney,
   profile: arProfile,
   admin: arAdmin,
+  landing: arLanding,
 };
 
 const en = {
@@ -58,6 +61,7 @@ const en = {
   journey: enJourney,
   profile: enProfile,
   admin: enAdmin,
+  landing: enLanding,
 };
 
 i18n
