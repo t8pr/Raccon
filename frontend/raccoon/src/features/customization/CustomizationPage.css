@@ -29,6 +29,23 @@
   padding: 24px;
 }
 
+.ai-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 3vw, 32px);
+}
+
+.ai-banner:dir(rtl) {
+  flex-direction: row-reverse;
+}
+
+.ai-banner__art {
+  flex: none;
+  width: min(32%, 260px);
+  height: auto;
+}
+
 .ai-banner h2 {
   margin: 0;
   color: var(--ink);
