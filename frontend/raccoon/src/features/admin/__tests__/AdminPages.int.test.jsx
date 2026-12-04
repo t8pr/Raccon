@@ -225,12 +225,8 @@ describe("إدارة المستخدمين", () => {
     expect(screen.queryByText("حذفنا المستخدم بنجاح")).not.toBeInTheDocument();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "نعم" }));
-<<<<<<< HEAD
     expect(await screen.findByText("لا يوجد مستخدمون مطابقون في هذه الصفحة")).toBeInTheDocument();
-=======
-    expect(await screen.findByText("لا يوجد مستخدمون مطابقون في هذه الصفحة.")).toBeInTheDocument();
     expect(await screen.findByText("حذفنا المستخدم بنجاح")).toBeInTheDocument();
->>>>>>> 9de9089 (refactor: add confirmation msg for admin actions)
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(deletedIds).toEqual(["user-1", "user-1"]);
   });

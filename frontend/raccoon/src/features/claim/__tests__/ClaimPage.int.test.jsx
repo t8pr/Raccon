@@ -171,7 +171,7 @@ describe("باكج مربوط من قبل", () => {
     renderClaim();
 
     expect(
-      await screen.findByText("حدث التخصيص لم يظهر بعد، حدّث البيانات"),
+      await screen.findByText("تجربة التخصيص ما ظهرت للحين، حدّث البيانات"),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "جهّزها الحين" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "تحديث" })).toBeInTheDocument();
