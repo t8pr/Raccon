@@ -11,7 +11,7 @@ export default function Navbar({ logo, items = [], account, title, user }) {
   return (
     <header className={`rac-navbar${title ? " rac-navbar--titled" : ""}`}>
       <Link
-        to="/home"
+        to="/"
         className="rac-navbar__brand"
         aria-label={t("nav.brandLabel")}
       >
