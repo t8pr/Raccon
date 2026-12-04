@@ -150,11 +150,13 @@ describe("حذف الباقات", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "إلغاء" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(deletedIds).toEqual([]);
+    expect(screen.queryByText("حذفنا الحزمة بنجاح")).not.toBeInTheDocument();
 
     await userEvent.click(deleteButton);
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "نعم" }));
 
     expect(await screen.findByText("عرض 1–1 من 1 تجربة")).toBeInTheDocument();
+    expect(await screen.findByText("حذفنا الحزمة بنجاح")).toBeInTheDocument();
     expect(deletedIds).toEqual(["2"]);
     expect(screen.queryByRole("button", { name: "حذف الحزمة 2" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "حذف الحزمة 1" })).toBeInTheDocument();
@@ -220,9 +222,15 @@ describe("إدارة المستخدمين", () => {
     dialog = screen.getByRole("dialog", { name: "تأكيد حذف المستخدم" });
     await userEvent.click(within(dialog).getByRole("button", { name: "نعم" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("تعذّر حذف المستخدم");
+    expect(screen.queryByText("حذفنا المستخدم بنجاح")).not.toBeInTheDocument();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "نعم" }));
+<<<<<<< HEAD
     expect(await screen.findByText("لا يوجد مستخدمون مطابقون في هذه الصفحة")).toBeInTheDocument();
+=======
+    expect(await screen.findByText("لا يوجد مستخدمون مطابقون في هذه الصفحة.")).toBeInTheDocument();
+    expect(await screen.findByText("حذفنا المستخدم بنجاح")).toBeInTheDocument();
+>>>>>>> 9de9089 (refactor: add confirmation msg for admin actions)
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(deletedIds).toEqual(["user-1", "user-1"]);
   });

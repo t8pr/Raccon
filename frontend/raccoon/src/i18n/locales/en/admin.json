@@ -64,10 +64,12 @@
     "deleteDescription": "Do you want to delete “{{name}}”?",
     "deleteFailed": "Couldn’t delete the user. Try again.",
     "deleteLabel": "Delete {{name}}",
+    "deleteSuccess": "User deleted successfully",
     "count_one": "{{count}} user",
     "count_other": "{{count}} users"
   },
   "deletePack": {
+    "success": "Pack deleted successfully",
     "title": "Delete pack?",
     "description": "Deleting pack {{id}} permanently removes the pack and its associated tags and events.",
     "failed": "Couldn’t delete the pack. Try again.",

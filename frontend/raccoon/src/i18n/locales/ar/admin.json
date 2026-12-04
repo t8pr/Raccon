@@ -64,6 +64,7 @@
     "deleteDescription": "هل تريد حذف المستخدم «{{name}}»؟",
     "deleteFailed": "تعذّر حذف المستخدم، حاول مرة أخرى",
     "deleteLabel": "حذف {{name}}",
+    "deleteSuccess": "حذفنا المستخدم بنجاح",
     "count_zero": "لا يوجد مستخدمون",
     "count_one": "مستخدم واحد",
     "count_two": "مستخدمان",
@@ -72,10 +73,18 @@
     "count_other": "{{count}} مستخدم"
   },
   "deletePack": {
+<<<<<<< HEAD
     "title": "حذف الحزمة؟",
     "description": "سيؤدي حذف الحزمة {{id}} إلى إزالة الحزمة والقطع والجولات المرتبطة بها نهائيًا",
     "failed": "تعذّر حذف الحزمة، حاول مرة أخرى",
     "label": "حذف الحزمة {{id}}"
+=======
+    "success": "حذفنا الحزمة بنجاح",
+    "title": "حذف الباقة؟",
+    "description": "سيؤدي حذف الباقة {{id}} إلى إزالة الباقة والقطع والجولات المرتبطة بها نهائيًا.",
+    "failed": "تعذّر حذف الباقة. حاول مرة أخرى.",
+    "label": "حذف الباقة {{id}}"
+>>>>>>> 9de9089 (refactor: add confirmation msg for admin actions)
   },
   "analytics": {
     "title": "التحليلات",
