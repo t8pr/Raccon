@@ -1,0 +1,75 @@
+.story__inner {
+  max-width: 860px;
+  text-align: center;
+}
+
+.story .section-header {
+  margin-bottom: var(--space-6);
+}
+
+.story__text {
+  margin: 0 0 var(--space-10);
+  color: var(--ink-muted);
+  font-size: 19px;
+  line-height: 1.8;
+}
+
+.story__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.story__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform var(--lift-speed),
+    background-color var(--lift-speed),
+    box-shadow var(--lift-speed);
+}
+
+/* مثل باقي الأزرار: ترتفع شوي ويطلع ظل ناعم */
+.story__link:hover {
+  color: var(--ink);
+  transform: translateY(var(--lift-button));
+  box-shadow: var(--shadow-hover);
+}
+
+/* «جرّب راكون»: نفس الزر الأخضر الرئيسي (بدون الظل الأسود) */
+.story__link--primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-dark);
+}
+
+.story__link--primary:hover {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+  color: var(--on-dark);
+}
+
+/* الجوال: الزرين جنب بعض */
+@media (max-width: 767px) {
+  .story__links {
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+  }
+
+  .story__link {
+    flex: 1;
+    justify-content: center;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}

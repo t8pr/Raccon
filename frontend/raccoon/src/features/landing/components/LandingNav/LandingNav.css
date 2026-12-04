@@ -1,0 +1,189 @@
+/* الناف بار فوق الهيرو: الهيرو يبدأ تحته (margin سالب في Hero.css) */
+.landing-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 24px var(--landing-gutter) 0;
+}
+
+.landing-nav__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  max-width: var(--landing-max);
+  min-height: 72px;
+  margin: 0 auto;
+  padding: 0 var(--space-3) 0 var(--space-6);
+  border: 1.5px solid var(--accent-hover);
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow: 0 10px 30px rgb(13 10 33 / 25%);
+}
+
+.landing-nav__brand img {
+  display: block;
+  height: 38px;
+  width: auto;
+  filter: brightness(0) invert(1);
+}
+
+.landing-nav__links {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-nav__links a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--on-panel-muted);
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+/* القسم الحالي والـ hover: لون النص بس يصير نعناعي، بدون خلفية */
+.landing-nav__links a:hover,
+.landing-nav__links a.is-active {
+  color: var(--mint);
+}
+
+.landing-nav__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* زر اللغة: أيقونة كرة أرضية (اسمه لقارئ الشاشة من aria-label) */
+.landing-nav__lang {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-panel);
+  cursor: pointer;
+}
+
+.landing-nav__lang:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+/* حسابات التواصل جنب الشعار، يفصلها خط */
+.landing-nav__socials {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 1px solid rgb(199 194 228 / 40%);
+  list-style: none;
+}
+
+.landing-nav__socials a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  color: var(--on-panel);
+}
+
+.landing-nav__socials a:hover {
+  background: rgb(255 255 255 / 8%);
+  color: var(--on-panel);
+}
+
+.landing-nav__login {
+  padding: 8px 18px;
+  color: var(--mint);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.landing-nav__login:hover {
+  color: var(--on-panel);
+}
+
+.landing-nav__order {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  background: var(--mint);
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.landing-nav__order:hover {
+  background: #b3e4cd;
+  color: var(--accent);
+}
+
+.landing-nav__menu-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 12px;
+  background: var(--panel-raised);
+  color: var(--on-panel);
+  cursor: pointer;
+}
+
+.landing-nav a:focus-visible,
+.landing-nav button:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 2px;
+}
+
+/* ---------- The Shift: الروابط ← زر القائمة ---------- */
+@media (max-width: 1023px) {
+  /* الجوال والتابلت: الروابط والحسابات واللغة تنتقل للقائمة الجانبية */
+  .landing-nav__links,
+  .landing-nav__login,
+  .landing-nav__socials,
+  .landing-nav__lang {
+    display: none;
+  }
+
+  .landing-nav__bar {
+    justify-content: space-between;
+    padding: 0 var(--space-3);
+  }
+
+  .landing-nav__menu-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 767px) {
+  .landing-nav {
+    padding-top: 12px;
+  }
+
+  .landing-nav__bar {
+    min-height: 60px;
+    border-radius: 18px;
+  }
+
+  .landing-nav__order {
+    display: none;
+  }
+}

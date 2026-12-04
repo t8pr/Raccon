@@ -1,0 +1,606 @@
+/* ==========================================
+   المسار المتعرّج (Figma: Features).
+   كل محطة لها خط فوق + منحنى على جهة. المحطات المتتالية تتبادل الجهة،
+   فالخطوط تتصل وتكوّن مسار واحد.
+========================================== */
+.rail {
+  --line: 3px solid var(--ink);
+  --curve: 64px;
+  --rail-drop: 72px; /* طول الخط النازل من العنوان (لازم أكبر من --curve) */
+  /* لين بطاقة المتجر: المسافة تحت المزايا + فوق المتجر + سماكة الخط.
+     محسوبة من --section-space، فلو تغيّرت المسافات الخط يتبعها */
+  --rail-tail: calc(var(--section-space) * 2 + 3px);
+  margin: 0;
+  padding: 36px 0 0; /* مسافة للخط النازل من العنوان (padding عشان ما يندمج مع margin العنوان) */
+  list-style: none;
+}
+
+.rail__stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: var(--space-10);
+  min-height: 420px;
+  padding: 72px 96px;
+  border-top: var(--line);
+  border-bottom: var(--line);
+  margin-top: -3px;
+}
+
+/*
+  المسار خط واحد متصل (snake):
+  كل محطة ترسم منحناها في جهة، والجهة الثانية مقصوصة بمقدار المنحنى (margin)،
+  عشان الخط المستقيم يوقف بالضبط عند بداية منحنى المحطة اللي قبلها/بعدها.
+*/
+.rail__stop--odd {
+  margin-inline-start: var(--curve);
+  padding-inline-start: calc(96px - var(--curve));
+  border-inline-end: var(--line);
+  border-start-end-radius: var(--curve);
+  border-end-end-radius: var(--curve);
+}
+
+.rail__stop--even {
+  margin-inline-end: var(--curve);
+  padding-inline-end: calc(96px - var(--curve));
+  border-inline-start: var(--line);
+  border-start-start-radius: var(--curve);
+  border-end-start-radius: var(--curve);
+}
+
+/*
+  البداية والنهاية: الخط ينزل من نص العنوان وينعطف بنفس نصف القطر (--curve)،
+  وفي الآخر ينعطف من آخر منحنى وينزل لين بطاقة المتجر.
+  ::before يخفي الجزء الزايد من الخط بلون الخلفية، و::after يرسم الانعطافة.
+*/
+.rail__stop:first-child::before,
+.rail__stop:last-child::before,
+.rail__stop:first-child::after,
+.rail__stop:last-child::after {
+  content: "";
+  position: absolute;
+}
+
+/* أول محطة (فردية): نخفي الخط العلوي من الطرف لين نهاية الانعطافة */
+.rail__stop:first-child::before {
+  top: -3px;
+  height: 3px;
+  inset-inline-start: 0;
+  inset-inline-end: calc(50% - var(--curve) / 2);
+  background: var(--landing-bg);
+}
+
+/* خط نازل من العنوان + انعطافة مدوّرة باتجاه المنحنى الأول */
+.rail__stop:first-child::after {
+  top: calc(-1 * var(--rail-drop) - 3px);
+  height: calc(var(--rail-drop) + 3px); /* border-box: يشمل الخط السفلي */
+  inset-inline-start: calc(50% - var(--curve) / 2);
+  width: var(--curve);
+  border-inline-start: var(--line);
+  border-bottom: var(--line);
+  border-end-start-radius: var(--curve);
+}
+
+/* آخر محطة: نخفي الخط السفلي من نص المسافة لين الطرف */
+.rail__stop:last-child::before {
+  top: 100%;
+  height: 3px;
+  background: var(--landing-bg);
+}
+
+.rail__stop--even:last-child::before {
+  inset-inline-start: calc(50% - var(--curve) / 2);
+  inset-inline-end: 0;
+}
+
+.rail__stop--odd:last-child::before {
+  inset-inline-start: 0;
+  inset-inline-end: calc(50% - var(--curve) / 2);
+}
+
+/* انعطافة مدوّرة لتحت، والخط يكمل لين بطاقة المتجر */
+.rail__stop:last-child::after {
+  top: 100%;
+  height: var(--rail-tail);
+  width: var(--curve);
+  border-top: var(--line);
+}
+
+.rail__stop--even:last-child::after {
+  inset-inline-start: calc(50% - var(--curve) / 2);
+  border-inline-end: var(--line);
+  border-start-end-radius: var(--curve);
+}
+
+.rail__stop--odd:last-child::after {
+  inset-inline-start: calc(50% - var(--curve) / 2);
+  border-inline-start: var(--line);
+  border-start-start-radius: var(--curve);
+}
+
+/* المحتوى يتبادل الجهات */
+.rail__stop--even .rail__text {
+  order: 2;
+}
+
+.rail__number {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--landing-bg);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  transform: translateY(-50%);
+}
+
+.rail__stop--odd .rail__number {
+  inset-inline-start: 18%;
+}
+
+.rail__stop--even .rail__number {
+  inset-inline-end: 18%;
+}
+
+/* أول رقم يكون على الجزء الظاهر من الخط (بين النص والمنحنى الأول) */
+.rail__stop--odd:first-child .rail__number {
+  inset-inline-start: auto;
+  inset-inline-end: 22%;
+}
+
+.rail__chip {
+  display: inline-block;
+  margin: 0 0 var(--space-3);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rail__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.rail__desc {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.rail__visual {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------- البطاقات ---------- */
+.feature-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 20px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: var(--canvas);
+  box-shadow: var(--hard-shadow);
+  transition: transform var(--lift-speed);
+}
+
+.feature-card:hover {
+  transform: translateY(var(--lift-card));
+}
+
+/* الفخاخ */
+.traps__tabs {
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.traps__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.traps__tab-short {
+  display: none;
+}
+
+.traps__tab.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.traps__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 28px 20px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--accent-soft);
+  text-align: center;
+}
+
+/* أعلى شاشة المسح (TrapScanHero): نفس ستايلات ScanLayout، والمقاسات هنا */
+.traps__scan {
+  --sc-title-scale: 0.7;
+  --sc-circle: 110px;
+  --sc-circle-gap: 34px;
+  --sc-circle-text: 44px;
+  width: 100%;
+  padding: 8px 0 36px;
+  color: var(--ink);
+  isolation: isolate; /* التوهج خلف الدائرة يبقى داخل البطاقة */
+  animation: trap-in 300ms ease;
+}
+
+/* العنوان الستيكر مثل Figma: حرف أبيض + حد داكن، والظل البنفسجي ورا الحرف وحدّه كامل.
+   text-shadow يرسم ظل الحرف بس (بدون الحد)، فيطلع الظل داخل الحد الأسود.
+   drop-shadow يرسم ظل الشكل كامل (الحرف + الحد)، فيطلع البنفسجي برا الحد مثل التصميم.
+   ظلّين ورا بعض (2 + 3) = حافة بارزة 5px مثل الأصل.
+   العنوان أصغر من شاشة المسح (0.7 بدل 0.85)، فنصغّر الحد والظل بنفس النسبة */
+.traps__scan .traps__scan-title {
+  --sticker: calc(var(--sc-title-scale) / 0.85);
+  -webkit-text-stroke: calc(9.84px * var(--sticker)) var(--night);
+  text-shadow: none;
+  filter:
+    drop-shadow(calc(-2px * var(--sticker)) calc(2px * var(--sticker)) 0 var(--accent))
+    drop-shadow(calc(-3px * var(--sticker)) calc(3px * var(--sticker)) 0 var(--accent));
+}
+
+/* أيقونات حول النرد تحتاج مكان أكثر تحت */
+.traps__scan--orbit {
+  padding-bottom: 48px;
+}
+
+@keyframes trap-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.traps__icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 8px rgb(198 236 219 / 60%);
+}
+
+.traps__name {
+  margin: var(--space-2) 0 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.traps__text {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+/* الشخصيات */
+.characters {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 460px;
+}
+
+.characters__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 2px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--lift-speed);
+}
+
+.characters__tile:hover {
+  transform: translateY(var(--lift-card));
+}
+
+.characters__tile.is-picked {
+  border: 3px solid var(--ink);
+  background: var(--mint);
+  box-shadow: var(--hard-shadow);
+}
+
+.characters__avatar {
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.characters__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* لوحة الصدارة */
+.board__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.board__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.board__live {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.board__try {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--mint);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.board__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board__rows li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  transition: background 200ms ease;
+}
+
+.board__rows li.is-you {
+  border-color: var(--accent);
+}
+
+.board__rows li.is-pulsing {
+  animation: board-pulse 550ms ease;
+}
+
+@keyframes board-pulse {
+  40% {
+    transform: scale(1.04);
+    background: var(--accent-soft);
+  }
+}
+
+.rail__hint {
+  margin: var(--space-3) 0 0;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.board__rows li.is-first {
+  border-color: var(--primary);
+  background: var(--mint);
+}
+
+.board__rows img {
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+}
+
+.board__rank {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.board__name {
+  flex: 1;
+  font-weight: 700;
+}
+
+.board__you {
+  padding: 1px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.board__points {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* لكل جمعة */
+.occasions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 460px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.occasions li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--canvas);
+  box-shadow: 0 6px 0 var(--ink);
+  transition: transform var(--lift-speed);
+}
+
+.occasions li:hover {
+  transform: translateY(var(--lift-card));
+}
+
+.occasions strong {
+  font-size: 15px;
+}
+
+.occasions span {
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traps__scan,
+  .board__rows li.is-pulsing {
+    animation: none;
+  }
+}
+
+/* ---------- The Shift: المسار يصير خط جانبي واحد ---------- */
+@media (max-width: 1023px) {
+  .rail__stop {
+    padding: 64px 48px;
+  }
+}
+
+/* ---------- الجوال: نفس المسار المتعرّج بس أصغر ----------
+   الخط يلف حول كل محطة ويتبادل الجهة (مثل اللابتوب)، والمحتوى تحت بعض داخل اللفة */
+@media (max-width: 767px) {
+  .rail {
+    --curve: 32px;
+    --rail-drop: 48px;
+  }
+
+  .rail__stop {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    min-height: auto;
+    padding-block: 56px 44px;
+  }
+
+  /* المحتوى يبدأ من عند حافة الشاشة في الجهة المفتوحة، وبعيد عن المنحنى في الجهة الثانية */
+  .rail__stop--odd {
+    padding-inline-start: 0;
+    padding-inline-end: 18px;
+  }
+
+  .rail__stop--even {
+    padding-inline-start: 18px;
+    padding-inline-end: 0;
+  }
+
+  .rail__stop--even .rail__text {
+    order: 0;
+  }
+
+  .rail__number {
+    width: 38px;
+    height: 38px;
+    font-size: 14px;
+  }
+
+  .rail__title {
+    font-size: 26px;
+  }
+
+  .rail__desc {
+    font-size: 15px;
+  }
+
+  .feature-card {
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  /* تبويبات الفخاخ: ثلاث خانات متساوية بكلمة وحدة */
+  .traps__tabs {
+    gap: 6px;
+  }
+
+  .traps__tab {
+    flex: 1;
+    justify-content: center;
+    padding: 0 6px;
+  }
+
+  .traps__tab-full {
+    display: none;
+  }
+
+  .traps__tab-short {
+    display: inline;
+  }
+
+  .traps__panel {
+    padding: 20px 12px;
+  }
+}

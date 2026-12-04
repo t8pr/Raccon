@@ -1,0 +1,48 @@
+.section-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 720px;
+  margin: 0 auto 56px;
+  text-align: center;
+}
+
+/* "( كيف تشتغل )": نص بنفسجي بدون خلفية. الشرائح الملونة (المزايا، الفريق) تاخذ --pill */
+.section-header__chip {
+  margin: 0;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.section-header--pill .section-header__chip {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  font-size: 13px;
+}
+
+.section-header__title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.section-header__text {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.section-header--dark .section-header__title {
+  color: var(--on-panel);
+}
+
+.section-header--dark .section-header__text {
+  color: var(--on-panel-muted);
+}

@@ -1,0 +1,315 @@
+/* Figma: Hero (1440×780) — خلفية night، توهج accent كبير + hover صغير، منحنى أبيض تحت */
+.hero {
+  position: relative;
+  isolation: isolate;
+  margin-top: -96px; /* يبدأ تحت الناف بار */
+  padding: 200px var(--landing-gutter) 190px;
+  background: var(--night);
+  color: var(--on-panel);
+  overflow: hidden;
+  scroll-margin-top: 0;
+}
+
+.hero__glow {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+}
+
+.hero__glow--a {
+  width: 840px;
+  height: 840px;
+  inset-inline-end: -10%;
+  top: 0;
+  background: rgb(67 51 165 / 90%);
+}
+
+.hero__glow--b {
+  width: 440px;
+  height: 440px;
+  inset-inline-start: -4%;
+  top: -140px;
+  background: rgb(105 92 183 / 35%);
+}
+
+/* المنحنى الأبيض تحت الهيرو */
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -15%;
+  right: -15%;
+  bottom: -140px;
+  height: 280px;
+  border-radius: 50%;
+  background: var(--landing-bg);
+}
+
+.hero__inner {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr; /* عمود النص أعرض شوي من الصورة */
+  align-items: center;
+  gap: var(--space-10);
+  max-width: var(--landing-max);
+  margin: 0 auto;
+}
+
+.hero__title {
+  margin: 0;
+  color: var(--on-panel);
+  font-family: var(--font-display);
+  font-size: clamp(44px, 5.6vw, 80px);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.hero__title span {
+  color: var(--mint);
+}
+
+/* الوصف في سطرين على اللابتوب: عرض العمود كامل وخط أصغر شوي */
+.hero__subtitle {
+  max-width: 660px;
+  margin: var(--space-6) 0 var(--space-8);
+  color: var(--on-panel-muted);
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.hero__cta,
+.hero__secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: var(--radius-sm);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform var(--lift-speed),
+    box-shadow var(--lift-speed);
+}
+
+.hero__cta {
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.hero__secondary {
+  border: 1.5px solid var(--on-panel-muted);
+  background: rgb(255 255 255 / 6%);
+  color: var(--on-panel);
+}
+
+/* مثل باقي الأزرار: ترتفع شوي ويطلع ظل ناعم */
+.hero__cta:hover,
+.hero__secondary:hover {
+  transform: translateY(var(--lift-button));
+  box-shadow: var(--shadow-hover);
+}
+
+/* روابط بشكل أزرار: تحتفظ بلونها (global.css يلوّن a:hover) */
+.hero__cta:hover {
+  color: var(--ink);
+}
+
+.hero__secondary:hover {
+  color: var(--on-panel);
+}
+
+/* ---------- القطعة وحلقات الإشارة ---------- */
+.hero__visual {
+  position: relative;
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  justify-self: center;
+}
+
+.hero__tag {
+  position: absolute;
+  inset: 10%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 5%);
+}
+
+.hero__ring {
+  position: absolute;
+  border: 1.5px solid rgb(255 255 255 / 14%);
+  border-radius: 50%;
+}
+
+.hero__ring--1 {
+  inset: 7.5%;
+}
+
+.hero__ring--2 {
+  inset: 14%;
+}
+
+.hero__ring--3 {
+  inset: 21%;
+  animation: hero-pulse 3s ease-out infinite;
+}
+
+.hero__disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 47%;
+  aspect-ratio: 1;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 8px 0 var(--ink);
+}
+
+.hero__disc-ring {
+  position: absolute;
+  inset: 12%;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.hero__disc-ring--2 {
+  inset: 24%;
+}
+
+.hero__disc-ring--3 {
+  inset: 35%;
+}
+
+.hero__chip-square {
+  width: 16%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--primary);
+}
+
+.hero__badge {
+  position: absolute;
+  top: 6%;
+  left: 52%;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  transform: translateX(-50%);
+  animation: hero-float 4s ease-in-out infinite;
+}
+
+.hero__char {
+  position: absolute;
+  width: 18%;
+  aspect-ratio: 1;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 6px 0 var(--ink);
+  overflow: hidden;
+  animation: hero-float 5s ease-in-out infinite;
+}
+
+.hero__char img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero__char--a {
+  top: 18%;
+  left: 3%;
+}
+
+.hero__char--b {
+  top: 14%;
+  left: 68%;
+  animation-delay: -1.2s;
+}
+
+.hero__char--c {
+  top: 66%;
+  left: 0;
+  animation-delay: -2.4s;
+}
+
+.hero__char--d {
+  top: 68%;
+  left: 72%;
+  animation-delay: -3.6s;
+}
+
+@keyframes hero-float {
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@keyframes hero-pulse {
+  0% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__ring--3,
+  .hero__badge,
+  .hero__char {
+    animation: none;
+  }
+}
+
+/* ---------- The Shift ---------- */
+@media (max-width: 1023px) {
+  .hero__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__visual {
+    width: min(100%, 420px);
+  }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    margin-top: -72px;
+    padding: 120px var(--landing-gutter) 160px;
+  }
+
+  .hero__inner {
+    gap: var(--space-6);
+    text-align: center;
+  }
+
+  .hero__subtitle {
+    margin-inline: auto;
+  }
+
+  .hero__actions {
+    flex-direction: column;
+  }
+
+  .hero::after {
+    bottom: -70px;
+    height: 140px;
+  }
+}

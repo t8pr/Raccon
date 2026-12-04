@@ -1,0 +1,109 @@
+.landing-footer {
+  padding: 0 var(--landing-gutter) var(--space-6);
+  background: var(--night);
+  color: var(--on-panel);
+}
+
+.landing-footer__inner {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: var(--space-8);
+  max-width: var(--landing-max);
+  margin: 0 auto;
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--panel-raised);
+}
+
+.landing-footer__brand img {
+  height: 42px;
+  width: auto;
+  filter: brightness(0) invert(1);
+}
+
+.landing-footer__brand p {
+  max-width: 280px;
+  margin: var(--space-4) 0 0;
+  color: var(--on-panel-muted);
+  line-height: 1.6;
+}
+
+.landing-footer__col h2 {
+  margin: 0 0 var(--space-3);
+  color: var(--on-panel);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.landing-footer ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-footer a {
+  color: var(--on-panel-muted);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.landing-footer a:hover {
+  color: var(--mint);
+}
+
+.landing-footer__socials {
+  flex-direction: row !important;
+  gap: var(--space-3) !important;
+}
+
+.landing-footer__socials a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-dark);
+}
+
+.landing-footer__socials a:hover {
+  background: var(--accent-hover);
+  color: var(--on-dark);
+}
+
+
+.landing-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: var(--landing-max);
+  margin: var(--space-10) auto 0;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--panel-raised);
+  color: var(--on-panel-muted);
+  font-size: 14px;
+}
+
+.landing-footer__bottom p {
+  margin: 0;
+}
+
+.landing-footer__bottom ul {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+@media (max-width: 767px) {
+  .landing-footer__inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .landing-footer__brand {
+    grid-column: 1 / -1;
+  }
+}
