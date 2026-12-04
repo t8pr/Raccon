@@ -1,6 +1,7 @@
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import { useTranslation } from "react-i18next";
+import LogoLoader from "../ui/PageLoader/LogoLoader";
 
 export default function ProtectedRoute({ children }) {
   const { t } = useTranslation();
@@ -9,11 +10,7 @@ export default function ProtectedRoute({ children }) {
   const [searchParams] = useSearchParams();
 
   if (isRestoring) {
-    return (
-      <p role="status">
-        {t("common.loading")}
-      </p>
-    );
+    return <LogoLoader label={t("common.loading")} />;
   }
 
   if (restoreError) {

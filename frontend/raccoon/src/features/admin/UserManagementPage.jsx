@@ -14,6 +14,7 @@ import "./AdminExperiences.css";
 import "./UserManagementPage.css";
 
 import { deleteUser, getUsers } from "./api";
+import LogoLoader from "../../shared/ui/PageLoader/LogoLoader";
 
 
 export default function UserManagementPage() {
@@ -101,7 +102,7 @@ export default function UserManagementPage() {
 
         <div className="users-table-wrap">
         {UsersQuery.isPending ? (
-        <p className="users-table__state" role="status">{t("admin.users.loading")}</p>
+        <LogoLoader label={t("admin.users.loading")} />
         ) : UsersQuery.isError ? (
         <div className="users-table__state">
           <InlineMessage type="error" message={t("admin.users.loadFailed")} />
