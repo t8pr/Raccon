@@ -7,7 +7,7 @@ import {
 } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCurrentUser } from "../api/usersApi";
-import { clearToken, getToken, setToken } from "./tokenStore";
+import { clearToken, getToken, setToken, subscribeTokenChange } from "./tokenStore";
 import { queryKeys } from "../constants/queryKeys";
 import i18n from "../../i18n";
 
@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
 
   const profileQuery = useQuery({
     queryKey: profileKey,
-    queryFn: ({ signal }) => getCurrentUser({ token: accessToken, signal }),
+    queryFn: ({ signal }) => getCurrentUser({ signal }),
     enabled: Boolean(accessToken) && !accountDeleted,
     staleTime: 60_000,
     retry: false,
@@ -69,6 +69,25 @@ export function AuthProvider({ children }) {
       clearSession();
     }
   }, [unauthorized, clearSession]);
+
+  useEffect(() => {
+    return subscribeTokenChange((nextToken) => {
+      setSession((prev) => {
+        if (prev.token === nextToken) return prev;
+
+        if (nextToken && prev.token) {
+          const cachedUser = queryClient.getQueryData(
+            queryKeys.profile(prev.token),
+          );
+          if (cachedUser) {
+            queryClient.setQueryData(queryKeys.profile(nextToken), cachedUser);
+          }
+        }
+
+        return createSession(nextToken);
+      });
+    });
+  }, [queryClient]);
 
   function signIn(token, userData) {
     const nextSession = createSession(token);

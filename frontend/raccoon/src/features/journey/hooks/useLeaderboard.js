@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { useAuth } from "../../../shared/auth/AuthContext";
-import { API_URL } from "../../../shared/api/apiClient";
+import { API_URL, refreshAccessToken } from "../../../shared/api/apiClient";
 import { queryKeys } from "../../../shared/constants/queryKeys";
 import { getLeaderboard } from "../api";
 import i18n from "../../../i18n";
@@ -67,6 +67,12 @@ export function useLeaderboard(eventId, myHash) {
 
         // الخادم رفض (401، 503 لو Redis واقف...): نعلّم الخطأ بـ status
         async onopen(response) {
+          if (response.status === 401) {
+            await refreshAccessToken().catch(() => {});
+            const error = new Error("stream unauthorized");
+            error.status = 401;
+            throw error;
+          }
           if (!response.ok) {
             const error = new Error("stream rejected");
             error.status = response.status;

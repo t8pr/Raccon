@@ -1,8 +1,8 @@
 from sqlmodel import Session
 from core.database import get_session
-from core.security import hash_password, verify_password, create_access_token
+from core.security import hash_password, verify_password, create_access_token, create_refresh_token, SECRET_KEY, ALGORITHM
 from core.email import send_password_reset_email, send_reset_confirmation_email
-from fastapi import Depends, HTTPException, BackgroundTasks
+from fastapi import Depends, HTTPException, BackgroundTasks, status
 from repositories.user_repo import UserRepository
 from models.user import User
 from core.logger import logger
@@ -12,6 +12,7 @@ from google.auth.transport import requests as google_requests
 from email_validator import validate_email, EmailNotValidError
 from core.config import settings
 import secrets
+import jwt
 
 class AuthService:
     def __init__(self, session: Session = Depends(get_session)):
@@ -145,3 +146,28 @@ class AuthService:
         access_token = create_access_token(data={"sub": str(user.id)})
         logger.info(f"User logged in via Google: {user.username} (ID: {user.id})")
         return access_token
+
+    def create_refresh_token_from_access(self, access_token: str) -> str:
+        payload = jwt.decode(access_token, SECRET_KEY, algorithms=[ALGORITHM])
+        return create_refresh_token(data={"sub": str(payload["sub"])})
+
+    def refresh_session(self, refresh_token: str) -> tuple[str, str]:
+        credentials_exception = HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired refresh token",
+        )
+        try:
+            payload = jwt.decode(refresh_token, SECRET_KEY, algorithms=[ALGORITHM])
+            user_id: str = payload.get("sub")
+            if user_id is None or payload.get("purpose") != "refresh":
+                raise credentials_exception
+        except jwt.PyJWTError:
+            raise credentials_exception
+
+        user = self.users.get_by_id(user_id)
+        if user is None:
+            raise credentials_exception
+
+        new_access = create_access_token(data={"sub": str(user.id)})
+        new_refresh = create_refresh_token(data={"sub": str(user.id)})
+        return new_access, new_refresh
