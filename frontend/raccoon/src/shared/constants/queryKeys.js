@@ -36,5 +36,4 @@ export const queryKeys = {
 
   adminPlatformAnalytics: () => ["admin-analytics", "platform"],
   adminEventAnalytics: (eventId) => ["admin-analytics", "event", eventId],
-  adminPackAnalytics: (packId) => ["admin-analytics", "pack", packId],
 };

@@ -9,6 +9,11 @@
     "adminExperiences": "Manage experiences",
     "adminUsers": "Manage users",
     "adminAnalytics": "Analytics",
+    "menuTitle": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "viewProfile": "View profile",
+    "adminNav": "Admin pages",
     "logoutError": "Couldn't log out. Please try again."
   },
   "profileMenu": {

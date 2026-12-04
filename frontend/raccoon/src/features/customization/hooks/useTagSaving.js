@@ -5,7 +5,7 @@ import {
   saveTagSetup,
   uploadHintImage,
 } from "../../../shared/api/eventsApi";
-import { buildTagConfig } from "../utils/tagForm";
+import { buildAllTagsConfig, buildTagConfig } from "../utils/tagForm";
 import { useTranslation } from "react-i18next";
 
 /*
@@ -112,6 +112,45 @@ export function useTagSaving({
     }
   }
 
+  /*
+    «حفظ كل القطع» (المسودة بس): كل القطع في طلب /setup واحد.
+    المحفوظة تنرسل مثل ما هي، والفاضية بتلميح فاضي (buildAllTagsConfig)،
+    والقطعة المختارة بتعديلها الحالي لو فيه تعديل.
+  */
+  async function saveAllTags({ allowed }) {
+    if (!allowed || savingRef.current) return;
+
+    savingRef.current = true;
+    setIsSaving(true);
+    setSaveError("");
+    setSaveSuccess("");
+
+    try {
+      const configs = buildAllTagsConfig(event.tags);
+
+      if (tagForm.hasChanges) {
+        const selected = await buildSelectedConfig();
+        const index = configs.findIndex(
+          (config) => config.tag_id === selected.tag_id,
+        );
+        configs[index] = selected;
+      }
+
+      await saveTagSetup(eventId, configs);
+
+      await refetch();
+      tagForm.reset();
+      setSaveSuccess(
+        t("customization.saving.allSaved", { count: configs.length }),
+      );
+    } catch (error) {
+      setSaveError(error.message || t("customization.saving.allFailed"));
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
+  }
+
   // «تعديل الباقة» لجولة متوقفة. في الصيد المفتوح تُصفَّر الجولة أولًا.
   async function startEditing({ allowed }) {
     if (!allowed) return;
@@ -150,6 +189,7 @@ export function useTagSaving({
     saveSuccess,
     isEditing,
     saveTag,
+    saveAllTags,
     startEditing,
     cancelEditing,
   };

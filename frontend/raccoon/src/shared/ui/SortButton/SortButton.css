@@ -1,5 +1,3 @@
-/* Figma: components-final · 04 · Sort / Dropdown */
-
 /* ---------- Trigger: Default / Hover / Open / Focus / Disabled ---------- */
 .sort-button {
   display: inline-flex;
@@ -21,6 +19,12 @@
   transition:
     box-shadow 0.15s ease,
     border-color 0.15s ease;
+}
+
+/* أيقونة الفلتر: مخفية، والصفحة تظهرها بدل النص لو تبي زر صغير */
+.sort-button__filter-icon {
+  display: none;
+  flex-shrink: 0;
 }
 
 .sort-button__icon {

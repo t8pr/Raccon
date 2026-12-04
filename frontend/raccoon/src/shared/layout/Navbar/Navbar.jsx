@@ -1,10 +1,11 @@
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import MobileMenu from "./MobileMenu";
 import "./Navbar.css";
 
 // title: إذا وُجد يظهر مكان روابط التنقل (مثل اسم الجولة في شاشات المسح)
 // الاتجاه يجي من <html dir> حسب اللغة
-export default function Navbar({ logo, items = [], account, title }) {
+export default function Navbar({ logo, items = [], account, title, user }) {
   const { t } = useTranslation();
 
   return (
@@ -48,6 +49,7 @@ export default function Navbar({ logo, items = [], account, title }) {
       )}
 
       <div className="rac-navbar__account">{account}</div>
+      {!title && user && <MobileMenu items={items} user={user} />}
     </header>
   );
 }

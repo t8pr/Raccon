@@ -153,13 +153,28 @@
     gap: 20px;
   }
 
+  /* الجوال: الترتيب أيقونة فلتر في نفس صف الفلاتر */
   .store-page .filter-bar {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
   }
 
-  .store-page .sort-button {
-    align-self: flex-end;
+  .store-page .filter-bar .sort-button {
+    flex-shrink: 0;
+    align-self: center;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .store-page .sort-button__label,
+  .store-page .sort-button__icon {
+    display: none;
+  }
+
+  .store-page .sort-button__filter-icon {
+    display: block;
   }
 }
 

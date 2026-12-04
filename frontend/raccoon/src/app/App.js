@@ -36,7 +36,6 @@ import ProfilePage from "../features/profile/ProfilePage";
 import CustomizationPage from "../features/customization/CustomizationPage";
 
 // Scan preview
-import ScanPreviewPage from "../features/customization/preview/ScanPreviewPage";
 import ScanPreviewFrame from "../features/customization/preview/ScanPreviewFrame";
 
 // ClaimPackage
@@ -122,15 +121,6 @@ function AppContent() {
             element={
               <ProtectedRoute>
                 <CustomizationPage />
-              </ProtectedRoute>
-            }
-          />
-          {/* معاينة صفحات السكان: الصفحة، والشاشة اللي داخل الجوال (iframe) */}
-          <Route
-            path="/customization/:eventId/preview"
-            element={
-              <ProtectedRoute>
-                <ScanPreviewPage />
               </ProtectedRoute>
             }
           />
