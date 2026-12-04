@@ -57,7 +57,6 @@ const homeContent = {
       {
         title: "home.admin.card2.title",
         text: "home.admin.card2.text",
-        to: "/admin/dashboard",
         to: "/admin/analytics",
       },
     ],
