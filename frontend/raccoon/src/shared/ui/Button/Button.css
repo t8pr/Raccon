@@ -110,6 +110,24 @@
   background: var(--accent-hover);
   box-shadow: var(--shadow-hover);
 }
+/* زر مكتوب كرابط (<a> أو <Link>): global.css يلوّن كل a:hover بنفسجي،
+   فنثبّت لون نص الزر حسب نوعه (عشان الـ hover يبقى خلفية + ظل بس) */
+a.ui-button--primary:hover {
+  color: var(--on-primary);
+}
+a.ui-button--danger:hover {
+  color: #fff;
+}
+a.ui-button--accent:hover {
+  color: var(--on-accent);
+}
+a.ui-button--secondary:hover,
+a.ui-button--tertiary:hover {
+  color: var(--accent);
+}
+a.ui-button--outline:hover {
+  color: var(--ink);
+}
 .ui-button:focus-visible {
   outline: 2px solid var(--focus-strong);
   outline-offset: 2px;
