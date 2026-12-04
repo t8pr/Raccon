@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import {
   BrowserRouter,
   Routes, // paths container
@@ -7,55 +7,50 @@ import {
   useLocation, // hooks give u the current link
 } from "react-router-dom";
 
-// Auth (Register / login)
-import RegisterPage from "../features/auth/RegisterPage";
-import LoginPage from "../features/auth/LoginPage";
-import ForgotPasswordPage from "../features/auth/ForgotPasswordPage";
-import ResetPasswordPage from "../features/auth/ResetPasswordPage";
+import LandingPage from "../features/landing/LandingPage";
+import PageLoader from "../shared/ui/PageLoader/PageLoader";
 import { AuthProvider, useAuth } from "../shared/auth/AuthContext";
-import ScanPage from "../features/journey/ScanPage";
-// Home
-import HomePage from "../features/home/HomePage";
 import ProtectedRoute from "../shared/auth/ProtectedRoute";
 
-// Store Page
-import StorePage from "../features/store/StorePage";
-import PackagesPage from "../features/packages/PackagesPage";
-
-// Admin
 import AdminRoute from "../shared/auth/AdminRoute";
-import AdminExperiencesPage from "../features/admin/AdminExperiencesPage";
-import CreateExperiencePage from "../features/admin/CreateExperiencePage";
-import UserManagementPage from "../features/admin/UserManagementPage";
-import AnalyticsPage from "../features/admin/analytics/AnalyticsPage";
 
-// Profile Page
-import ProfilePage from "../features/profile/ProfilePage";
-
-// Customization Page
-import CustomizationPage from "../features/customization/CustomizationPage";
-
-// Scan preview
-import ScanPreviewFrame from "../features/customization/preview/ScanPreviewFrame";
-
-// ClaimPackage
-import ClaimPage from "../features/claim/ClaimPage";
+// الصفحات تتحمّل وقت الحاجة (lazy)، واللودر يظهر بس لو التحميل طوّل (Suspense)
+const RegisterPage = lazy(() => import("../features/auth/RegisterPage"));
+const LoginPage = lazy(() => import("../features/auth/LoginPage"));
+const ForgotPasswordPage = lazy(() => import("../features/auth/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("../features/auth/ResetPasswordPage"));
+const ScanPage = lazy(() => import("../features/journey/ScanPage"));
+const HomePage = lazy(() => import("../features/home/HomePage"));
+const StorePage = lazy(() => import("../features/store/StorePage"));
+const PackagesPage = lazy(() => import("../features/packages/PackagesPage"));
+const AdminExperiencesPage = lazy(() => import("../features/admin/AdminExperiencesPage"));
+const CreateExperiencePage = lazy(() => import("../features/admin/CreateExperiencePage"));
+const UserManagementPage = lazy(() => import("../features/admin/UserManagementPage"));
+const AnalyticsPage = lazy(() => import("../features/admin/analytics/AnalyticsPage"));
+const ProfilePage = lazy(() => import("../features/profile/ProfilePage"));
+const CustomizationPage = lazy(() => import("../features/customization/CustomizationPage"));
+const ScanPreviewFrame = lazy(() => import("../features/customization/preview/ScanPreviewFrame"));
+const ClaimPage = lazy(() => import("../features/claim/ClaimPage"));
 
 function AppContent() {
   const location = useLocation(); // work only insdie BrowserRouter and App create useLocation(}
   const { accessToken } = useAuth();
   // Pages without Sidebar and Topbar
-  const authPaths = [
+    const authPaths = [
+    "/",
     "/register",
     "/login",
     "/forgot-password",
     "/reset-password",
   ];
+
   const isAuthPage = authPaths.includes(location.pathname);
 
   return (
     <div>
       <main className={isAuthPage ? "" : "main-content"}>
+        {/* key: كل صفحة لها حد تحميل جديد، فاللودر يبان حتى لما الانتقال من داخل الموقع */}
+        <Suspense key={location.pathname} fallback={<PageLoader />}>
         <Routes>
           <Route
             path="/scan"
@@ -65,13 +60,8 @@ function AppContent() {
               </ProtectedRoute>
             }
           />
-          {/* Default Route */}
-          <Route
-            path="/"
-            element={
-              <Navigate to={accessToken ? "/home" : "/register"} replace />
-            }
-          />
+          {/* Landing page */}
+          <Route path="/" element={<LandingPage />} />
           {/* Element is the jsx file*/}
           {/* Authentication */}
           <Route path="/register" element={<RegisterPage />} />
@@ -169,6 +159,7 @@ function AppContent() {
             }
           />
         </Routes>
+        </Suspense>
       </main>
     </div>
   );
