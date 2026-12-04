@@ -23,7 +23,7 @@ describe("toScanError", () => {
   });
 
   test("بدون detail رسالة افتراضية", () => {
-    expect(toScanError({})).toEqual({ code: "unknown", message: "تعذر قراءة البطاقة." });
+    expect(toScanError({})).toEqual({ code: "unknown", message: "تعذر قراءة البطاقة" });
   });
 });
 

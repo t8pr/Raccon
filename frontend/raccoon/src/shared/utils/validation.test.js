@@ -36,11 +36,11 @@ describe("registerSchema", () => {
   });
 
   test.each([
-    ["", "اختر اسم مستخدم."],
-    ["ab", "اسم المستخدم يجب أن يحتوي على 3 أحرف على الأقل."],
+    ["", "اختر اسم مستخدم"],
+    ["ab", "اسم المستخدم يجب أن يحتوي على 3 أحرف على الأقل"],
     ["a".repeat(21), "اسم المستخدم يجب ألا يتجاوز 20 حرفا"],
-    ["Abdu", "استخدم حروفًا إنجليزية صغيرة أو أرقامًا أو _ فقط."],
-    ["ab-cd", "استخدم حروفًا إنجليزية صغيرة أو أرقامًا أو _ فقط."],
+    ["Abdu", "استخدم حروفًا إنجليزية صغيرة أو أرقامًا أو _ فقط"],
+    ["ab-cd", "استخدم حروفًا إنجليزية صغيرة أو أرقامًا أو _ فقط"],
   ])("اسم المستخدم %j", (username, message) => {
     expect(errorFor(registerSchema, { ...validRegister, username }, "username")).toBe(message);
   });
@@ -54,9 +54,9 @@ describe("registerSchema", () => {
   });
 
   test.each([
-    ["", "أدخل بريدك الإلكتروني."],
-    ["abdu", "أدخل بريدًا إلكترونيًا صحيحًا."],
-    ["abdu@mail", "أدخل بريدًا إلكترونيًا صحيحًا."],
+    ["", "أدخل بريدك الإلكتروني"],
+    ["abdu", "أدخل بريدًا إلكترونيًا صحيحًا"],
+    ["abdu@mail", "أدخل بريدًا إلكترونيًا صحيحًا"],
   ])("البريد %j", (email, message) => {
     expect(errorFor(registerSchema, { ...validRegister, email }, "email")).toBe(message);
   });
@@ -73,7 +73,7 @@ describe("registerSchema", () => {
   test("كلمة مرور قصيرة", () => {
     expect(
       errorFor(registerSchema, { ...validRegister, password: "short", confirmPassword: "short" }, "password"),
-    ).toBe("كلمة المرور يجب أن تحتوي على 8 أحرف على الأقل.");
+    ).toBe("كلمة المرور يجب أن تحتوي على 8 أحرف على الأقل");
   });
 
   test("الحد 72 بايت وليس 72 حرف (الحرف العربي بايتين)", () => {
@@ -81,7 +81,7 @@ describe("registerSchema", () => {
 
     expect(
       errorFor(registerSchema, { ...validRegister, password: arabic, confirmPassword: arabic }, "password"),
-    ).toBe("كلمة المرور طويلة جدًا. الحد الأقصى 72 بايت.");
+    ).toBe("كلمة المرور طويلة جدًا، الحد الأقصى 72 بايت");
   });
 
   test("كلمة المرور ما تنقص مسافاتها", () => {
@@ -98,7 +98,7 @@ describe("registerSchema", () => {
   test("عدم تطابق التأكيد يظهر تحت حقل التأكيد", () => {
     expect(
       errorFor(registerSchema, { ...validRegister, confirmPassword: "other1234" }, "confirmPassword"),
-    ).toBe("كلمتا المرور غير متطابقتين.");
+    ).toBe("كلمتا المرور غير متطابقتين");
   });
 });
 
@@ -110,19 +110,19 @@ describe("loginSchema", () => {
 
   test("وجود @ يعني يتحقق كبريد", () => {
     expect(errorFor(loginSchema, { identifier: "abdu@", password: "12345678" }, "identifier")).toBe(
-      "أدخل بريدًا إلكترونيًا صحيحًا.",
+      "أدخل بريدًا إلكترونيًا صحيحًا",
     );
   });
 
   test("بدون @ يتحقق كاسم مستخدم", () => {
     expect(errorFor(loginSchema, { identifier: "AB", password: "12345678" }, "identifier")).toBe(
-      "اسم المستخدم يجب أن يحتوي على 3 أحرف على الأقل.",
+      "اسم المستخدم يجب أن يحتوي على 3 أحرف على الأقل",
     );
   });
 
   test("حقول فاضية", () => {
     expect(validateForm(loginSchema, { identifier: " ", password: "" }).errors).toEqual({
-      identifier: "أدخل اسم المستخدم أو البريد الإلكتروني.",
+      identifier: "أدخل اسم المستخدم أو البريد الإلكتروني",
       password: "أدخل 8 أحرف أو اكثر",
     });
   });
@@ -141,7 +141,7 @@ describe("getProfileSchema", () => {
 
   test.each([0, 5, "2", 1.5, null])("الشخصية %j مرفوضة", (avatar_id) => {
     expect(validateForm(getProfileSchema("avatar"), { avatar_id }).errors.avatar_id).toBe(
-      "اختر صورة رمزية للمتابعة.",
+      "اختر صورة رمزية للمتابعة",
     );
   });
 
@@ -162,7 +162,7 @@ describe("getProfileSchema", () => {
         { old_password: "old", new_password: "newpass123", confirmation: "x" },
         "confirmation",
       ),
-    ).toBe("تأكيد كلمة المرور غير مطابق.");
+    ).toBe("تأكيد كلمة المرور غير مطابق");
   });
 
   test("حذف الحساب يحتاج كتابة اسم المستخدم نفسه", () => {
@@ -170,10 +170,10 @@ describe("getProfileSchema", () => {
 
     expect(validateForm(schema, { confirmation: "abdu" }).success).toBe(true);
     expect(validateForm(schema, { confirmation: "other" }).errors.confirmation).toBe(
-      "اسم المستخدم غير مطابق.",
+      "اسم المستخدم غير مطابق",
     );
     expect(validateForm(schema, { confirmation: "" }).errors.confirmation).toBe(
-      "اكتب اسم المستخدم لتأكيد الحذف.",
+      "اكتب اسم المستخدم لتأكيد الحذف",
     );
   });
 });
@@ -182,7 +182,7 @@ describe("validateForm", () => {
   test("يرجع أول رسالة لكل حقل فقط", () => {
     // "" يكسر 3 قواعد في اسم المستخدم، والمعروض الأولى
     expect(errorFor(registerSchema, { ...validRegister, username: "" }, "username")).toBe(
-      "اختر اسم مستخدم.",
+      "اختر اسم مستخدم",
     );
   });
 

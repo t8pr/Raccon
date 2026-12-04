@@ -79,7 +79,7 @@ describe("إدارة التجارب", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "صيد مفتوح" }));
     expect(screen.getAllByRole("article")).toHaveLength(2);
-    expect(screen.getByText("2 نتيجة في هالصفحة")).toBeInTheDocument();
+    expect(screen.getByText("2 نتيجة في الصفحة")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "الكل" }));
     expect(screen.getAllByRole("article")).toHaveLength(3);
@@ -108,7 +108,7 @@ describe("إدارة التجارب", () => {
     mockPacks(pageOf([]));
     renderAdmin();
 
-    expect(await screen.findByText("ما فيه تجارب للحين.")).toBeInTheDocument();
+    expect(await screen.findByText("ما فيه تجارب للحين")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "أنشئ أول تجربة" })).toHaveAttribute("href", "/admin/experiences/new");
   });
 
@@ -120,8 +120,8 @@ describe("إدارة التجارب", () => {
   });
 
   test.each([
-    [403, "هذي الصفحة للمشرفين بس."],
-    [500, "تعذر تحميل التجارب. تأكد إن الباك إند شغّال وحاول مرة ثانية."],
+    [403, "هذي الصفحة للمشرفين بس"],
+    [500, "تعذر تحميل التجارب"],
   ])("خطأ %i", async (status, message) => {
     mockPacks(() => HttpResponse.json({}, { status }));
     renderAdmin();
@@ -143,21 +143,23 @@ describe("حذف الباقات", () => {
     }));
     renderAdmin();
 
-    const deleteButton = await screen.findByRole("button", { name: "حذف الباقة 2" });
+    const deleteButton = await screen.findByRole("button", { name: "حذف الحزمة 2" });
     await userEvent.click(deleteButton);
-    const dialog = screen.getByRole("dialog", { name: "حذف الباقة؟" });
+    const dialog = screen.getByRole("dialog", { name: "حذف الحزمة؟" });
     expect(dialog).toHaveAccessibleDescription(/2/);
     await userEvent.click(within(dialog).getByRole("button", { name: "إلغاء" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(deletedIds).toEqual([]);
+    expect(screen.queryByText("حذفنا الحزمة بنجاح")).not.toBeInTheDocument();
 
     await userEvent.click(deleteButton);
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "نعم" }));
 
     expect(await screen.findByText("عرض 1–1 من 1 تجربة")).toBeInTheDocument();
+    expect(await screen.findByText("حذفنا الحزمة بنجاح")).toBeInTheDocument();
     expect(deletedIds).toEqual(["2"]);
-    expect(screen.queryByRole("button", { name: "حذف الباقة 2" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "حذف الباقة 1" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "حذف الحزمة 2" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "حذف الحزمة 1" })).toBeInTheDocument();
   });
 });
 
@@ -220,9 +222,11 @@ describe("إدارة المستخدمين", () => {
     dialog = screen.getByRole("dialog", { name: "تأكيد حذف المستخدم" });
     await userEvent.click(within(dialog).getByRole("button", { name: "نعم" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent("تعذّر حذف المستخدم");
+    expect(screen.queryByText("حذفنا المستخدم بنجاح")).not.toBeInTheDocument();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "نعم" }));
-    expect(await screen.findByText("لا يوجد مستخدمون مطابقون في هذه الصفحة.")).toBeInTheDocument();
+    expect(await screen.findByText("لا يوجد مستخدمون مطابقون في هذه الصفحة")).toBeInTheDocument();
+    expect(await screen.findByText("حذفنا المستخدم بنجاح")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(deletedIds).toEqual(["user-1", "user-1"]);
   });
@@ -241,19 +245,19 @@ describe("إنشاء تجربة", () => {
     renderAdmin("/admin/experiences/new");
 
     await screen.findByRole("heading", { name: "إنشاء تجربة جديدة", level: 1 });
-    expect(screen.getByText("المعاينة: تسلسلي، 6 قطع، 79 ريال.")).toBeInTheDocument();
+    expect(screen.getByText("المعاينة: تسلسلي، 6 قطع، 79 ريال")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("radio", { name: /صيد مفتوح/ }));
     await userEvent.click(screen.getByRole("radio", { name: /15 قطعة/ }));
     await userEvent.click(screen.getByRole("button", { name: "زيادة" }));
     await userEvent.click(screen.getByRole("button", { name: "زيادة" }));
 
-    expect(screen.getByText("المعاينة: صيد مفتوح، 15 قطعة، 195 ريال.")).toBeInTheDocument();
+    expect(screen.getByText("المعاينة: صيد مفتوح، 15 قطعة، 195 ريال")).toBeInTheDocument();
     expect(screen.getByLabelText(/عدد التجارب/)).toHaveValue(5);
 
     await userEvent.click(screen.getByRole("button", { name: "أنشئ التجربة" }));
 
-    expect(await screen.findByText("انشأت 5 تجارب (صيد مفتوح · 15 قطعة).")).toBeInTheDocument();
+    expect(await screen.findByText("انشأت 5 تجارب (صيد مفتوح · 15 قطعة)")).toBeInTheDocument();
     expect(body).toEqual({ mode: "open", tags_count: 15, quantity: 5 });
   });
 
@@ -271,9 +275,9 @@ describe("إنشاء تجربة", () => {
   });
 
   test.each([
-    [403, "ما عندك صلاحية تنشئ تجارب. لازم يكون حسابك مشرف."],
-    [422, "فيه بيانات ناقصة أو غلط. راجع الاختيارات وجرّب مرة ثانية."],
-    [500, "تعذر إنشاء التجربة. تأكد إن الباك إند شغّال وحاول مرة ثانية."],
+    [403, "ما عندك صلاحية تنشئ تجارب، لازم تكون مشرف"],
+    [422, "فيه بيانات ناقصة أو غلط، راجع الاختيارات وجرّب مرة ثانية"],
+    [500, "تعذر إنشاء التجربة"],
   ])("خطأ %i", async (status, message) => {
     server.use(http.post(`${API}/admin/generate-packs`, () => HttpResponse.json({}, { status })));
     renderAdmin("/admin/experiences/new");

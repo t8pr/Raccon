@@ -57,6 +57,6 @@ test("فشل الطلب: رسالة خطأ وما يعيد الجلب", async ()
 
   await act(() => result.current.changeStatus("live"));
 
-  expect(result.current.startError).toBe("تعذر تحديث حالة الجولة.");
+  expect(result.current.startError).toBe("تعذر تحديث حالة الجولة");
   expect(refetch).not.toHaveBeenCalled();
 });

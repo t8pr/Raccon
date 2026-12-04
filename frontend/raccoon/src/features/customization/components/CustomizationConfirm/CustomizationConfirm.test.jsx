@@ -26,7 +26,7 @@ test("حفظ القطعة في وضع التعديل: ينبّه إنه بينح
 test("«تعديل الباقة»: قطعة وحدة وعدد التعديلات", () => {
   renderConfirm("edit", 3);
 
-  const dialog = screen.getByRole("dialog", { name: "تعديل الباقة" });
+  const dialog = screen.getByRole("dialog", { name: "تعديل التجربة" });
   expect(dialog).toHaveTextContent("تقدر تعدّل قطعة وحدة");
   expect(dialog).toHaveTextContent("3");
 });
@@ -34,7 +34,7 @@ test("«تعديل الباقة»: قطعة وحدة وعدد التعديلات
 test("«تعديل الباقة» في الصيد المفتوح: ينبّه إن الجولة تنعاد الحين", () => {
   renderConfirm("edit", 2, "open");
 
-  const dialog = screen.getByRole("dialog", { name: "تعديل الباقة" });
+  const dialog = screen.getByRole("dialog", { name: "تعديل التجربة" });
   expect(dialog).toHaveTextContent("التعديل يعيد ضبط الجولة الحين");
   expect(dialog).toHaveTextContent("عدد التعديلات المتاحة: 2");
 });

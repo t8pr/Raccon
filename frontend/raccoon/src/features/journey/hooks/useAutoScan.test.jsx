@@ -27,7 +27,7 @@ test("رابط ناقص: خطأ بدون أي طلب", async () => {
   const { result } = renderHookWithProviders(() => useAutoScan("abc", null));
 
   await waitFor(() => expect(result.current.isLoading).toBe(false));
-  expect(result.current.error).toBe("رابط غير صالح أو بيانات مفقودة.");
+  expect(result.current.error).toBe("رابط غير صالح أو بيانات مفقودة");
   expect(bodies).toEqual([]);
 });
 

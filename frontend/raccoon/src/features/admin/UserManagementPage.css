@@ -56,8 +56,7 @@
   overflow-wrap: anywhere;
 }
 
-.users-table th:last-child,
-.users-table td:last-child {
+.users-table .users-table__actions {
   width: 1%;
   text-align: center;
 }
