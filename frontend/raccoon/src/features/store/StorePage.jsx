@@ -3,20 +3,20 @@ import { useState } from "react";
 import AppNavbar from "../../shared/layout/AppNavbar/AppNavbar";
 import ExperiencePackCard from "../../shared/ui/ExperiencePackCard/ExperiencePackCard";
 
-import CheckoutDialog from "./components/CheckoutDialog";
 import { StoreFilters } from "./components/StoreToolbar";
-import { useCheckout } from "./hooks/useCheckout";
-import { STORE_PACKAGES, filterAndSort } from "./storeCatalog";
+import { useCheckout } from "../../shared/checkout/useCheckout";
+import { STORE_PACKAGES } from "../../shared/checkout/storePackages";
+import { filterAndSort } from "./storeCatalog";
 import "./StorePage.css";
 import { useTranslation } from "react-i18next";
 
 /*
   المتجر (Figma: C. المتجر): ثمانية بكجات ثابتة، والشراء يحوّل لصفحة الدفع في رمز.
-    checkoutLinks.js  روابط الدفع لكل بكج (الملف الوحيد الذي يتغير عند تغيير الروابط)
-    storeCatalog.js   البكجات، الفلاتر، الترتيب
+    shared/checkout/checkoutLinks.js  روابط الدفع لكل بكج (الملف الوحيد الذي يتغير عند تغيير الروابط)
+    shared/checkout/storePackages.js  البكجات الثمانية (يستخدمها المتجر والصفحة الرئيسية)
+    storeCatalog.js   الفلاتر والترتيب
     StoreToolbar      الفلاتر
-    useCheckout       نافذة التأكيد والتحويل
-    CheckoutDialog    محتوى النافذة
+    shared/checkout/useCheckout     التحويل المباشر لصفحة البكج في رمز
 */
 export default function StorePage() {
   const { t } = useTranslation();
@@ -51,13 +51,11 @@ export default function StorePage() {
               {...pkg}
               loading={checkout.redirecting === pkg.id}
               disabled={Boolean(checkout.redirecting)}
-              onBuy={() => checkout.confirm(pkg)}
+              onBuy={() => checkout.buy(pkg)}
             />
           ))}
         </div>
       </section>
-
-      <CheckoutDialog checkout={checkout} />
     </div>
   );
 }
