@@ -3,13 +3,12 @@ import {
   BrowserRouter,
   Routes, // paths container
   Route, //ربط الباث في الاليمنت
-  Navigate, //nav user to another linke
   useLocation, // hooks give u the current link
 } from "react-router-dom";
 
 import LandingPage from "../features/landing/LandingPage";
 import PageLoader from "../shared/ui/PageLoader/PageLoader";
-import { AuthProvider, useAuth } from "../shared/auth/AuthContext";
+import { AuthProvider } from "../shared/auth/AuthContext";
 import ProtectedRoute from "../shared/auth/ProtectedRoute";
 
 import AdminRoute from "../shared/auth/AdminRoute";
@@ -34,7 +33,6 @@ const ClaimPage = lazy(() => import("../features/claim/ClaimPage"));
 
 function AppContent() {
   const location = useLocation(); // work only insdie BrowserRouter and App create useLocation(}
-  const { accessToken } = useAuth();
   // Pages without Sidebar and Topbar
     const authPaths = [
     "/",

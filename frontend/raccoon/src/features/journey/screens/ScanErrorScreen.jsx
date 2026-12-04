@@ -1,6 +1,7 @@
 import ScanLayout from "../components/ScanLayout/ScanLayout";
-import HintCard from "../components/HintCard/HintCard";
+// InfoCard قبل HintCard في كل الملفات: ترتيب ثابت للـ CSS عشان الـ build ما يفشل (Conflicting order)
 import InfoCard, { ScanNote } from "../components/InfoCard/InfoCard";
+import HintCard from "../components/HintCard/HintCard";
 import FreezeView from "../components/FreezeView";
 import {
   CheckBadge,
