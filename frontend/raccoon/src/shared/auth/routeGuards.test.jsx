@@ -77,7 +77,7 @@ describe("ProtectedRoute", () => {
 
     renderRoutes("/home");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("تعذر التحقق من جلسة الدخول. حاول مرة أخرى.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("تعذر التحقق من جلسة الدخول، حاول مرة أخرى");
     expect(screen.getByRole("button", { name: "إعادة المحاولة" })).toBeInTheDocument();
     expect(getToken()).not.toBeNull();
   });

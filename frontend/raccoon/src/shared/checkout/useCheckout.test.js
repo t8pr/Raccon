@@ -38,9 +38,13 @@ describe("buy", () => {
   test("رابط دفع غير صالح: رسالة خطأ بدون تحويل", () => {
     const { result } = renderHook(() => useCheckout());
 
-    act(() => result.current.buy({ ...pkg, purchaseUrl: "http://insecure.test" }));
+    act(() =>
+      result.current.buy({ ...pkg, purchaseUrl: "http://insecure.test" }),
+    );
 
-    expect(result.current.error).toBe("رابط الدفع لهذا البكج غير متاح حاليًا. حاول لاحقًا.");
+    expect(result.current.error).toBe(
+      "رابط الدفع لهذه الحزمة غير متاح حاليًا، حاول لاحقًا",
+    );
     expect(assign).not.toHaveBeenCalled();
     expect(result.current.redirecting).toBeNull();
   });
@@ -53,7 +57,7 @@ describe("buy", () => {
 
     act(() => result.current.buy(pkg));
 
-    expect(result.current.error).toBe("تعذر فتح صفحة الدفع. حاول مرة أخرى.");
+    expect(result.current.error).toBe("تعذر فتح صفحة الدفع، حاول مرة أخرى");
     expect(result.current.redirecting).toBeNull();
   });
 });

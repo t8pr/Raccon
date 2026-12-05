@@ -61,13 +61,13 @@ describe("صفوف معلوماتي", () => {
 });
 
 describe("getRequestErrorMessage", () => {
-  const WRONG_PASSWORD = "كلمة المرور الحالية غير صحيحة.";
-  const USERNAME_TAKEN = "اسم المستخدم مستخدم من قبل. اختر اسمًا آخر.";
-  const GENERIC = "تعذر تنفيذ الطلب. حاول مرة أخرى.";
+  const WRONG_PASSWORD = "كلمة المرور الحالية غير صحيحة";
+  const USERNAME_TAKEN = "اسم المستخدم مستخدم من قبل، اختر اسمًا آخر";
+  const GENERIC = "تعذر تنفيذ الطلب، حاول مرة أخرى";
 
   test.each(["name", "username", "password", "delete"])("401 في %s: انتهت الجلسة", (kind) => {
     expect(getRequestErrorMessage({ status: 401 }, kind)).toBe(
-      "انتهت جلسة الدخول. سجّل الدخول مجددًا.",
+      "انتهت جلسة الدخول، سجّل الدخول مجددًا",
     );
   });
 

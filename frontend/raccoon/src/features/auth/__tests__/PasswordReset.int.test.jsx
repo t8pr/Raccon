@@ -105,7 +105,7 @@ test("تسجيل ناجح: يرسل البيانات بدون التأكيد، �
     await screen.findByRole("heading", { name: "هلا عبدالرحمن!" }),
   ).toBeInTheDocument();
   expect(
-    await screen.findByText("خلاص، حسابك جاهز وأنت داخل"),
+    await screen.findByText("سجلنا حسابك"),
   ).toBeInTheDocument();
   expect(seen.register).toEqual({
     name: "عبدالرحمن",
@@ -126,7 +126,7 @@ test("الزر معطّل حتى تكتمل البيانات، وعدم التط
   await fillForm({ ...valid, "تأكيد كلمة المرور": "other1234" });
 
   expect(screen.getByRole("button", { name: "أنشئ حسابي" })).toBeDisabled();
-  expect(screen.getByText("كلمتا المرور غير متطابقتين.")).toBeInTheDocument();
+  expect(screen.getByText("كلمتا المرور غير متطابقتين")).toBeInTheDocument();
 });
 
 test("الخطأ يظهر بعد مغادرة الحقل", async () => {
@@ -191,7 +191,7 @@ describe("أخطاء الخادم", () => {
     await submit();
 
     expect(
-      await screen.findByText("تعذر التحقق من البريد الإلكتروني."),
+      await screen.findByText("تعذر التحقق من البريد الإلكتروني"),
     ).toBeInTheDocument();
   });
 
@@ -222,7 +222,7 @@ describe("أخطاء الخادم", () => {
 
     expect(
       await screen.findByText(
-        "تعذر الاتصال بالخادم أو إكمال التسجيل. حاول مرة أخرى",
+        "تعذر الاتصال بالخادم أو إكمال التسجيل، حاول مرة أخرى",
       ),
     ).toBeInTheDocument();
   });
@@ -236,7 +236,7 @@ test("الحساب انشأ لكن الدخول التلقائي فشل: زر ت
   await submit();
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "تم إنشاء حسابك، لكن تعذر الدخول تلقائيًا.",
+    "أنشأنا حسابك، لكن تعذر الدخول تلقائيًا",
   );
   await userEvent.click(screen.getByRole("button", { name: "تسجيل الدخول" }));
   expect(location.current.pathname).toBe("/login");
@@ -266,7 +266,7 @@ test("الحساب المسجّل يستخدم بيانات المستخدم م�
 
   await fillForm();
   await submit();
-  await screen.findByText("خلاص، حسابك جاهز وأنت داخل");
+  await screen.findByText("سجلنا حسابك");
 
   expect(queryClient.getQueryData(["profile", "new-token"])).toEqual(testUser);
 });

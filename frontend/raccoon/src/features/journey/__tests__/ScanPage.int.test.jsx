@@ -72,7 +72,7 @@ test("رابط ناقص: «رابط غير صالح»", async () => {
 
   expect(await title("رابط غير صالح")).toBeInTheDocument();
   expect(
-    screen.getByRole("region", { name: "رابط غير صالح أو بيانات مفقودة." }),
+    screen.getByRole("region", { name: "رابط غير صالح أو بيانات مفقودة" }),
   ).toBeInTheDocument();
 });
 
@@ -135,7 +135,7 @@ describe("مسح ناجح", () => {
     expect(screen.getByText("9/9")).toBeInTheDocument();
     expect(screen.getByText("ألف مبروووك! لقيت كل القطع")).toBeInTheDocument();
     expect(
-      screen.getByText("الآن خلصت الجولة، شوف ترتيبك في المتصدرين."),
+      screen.getByText("خلصت الجولة، شوف ترتيبك في المتصدرين"),
     ).toBeInTheDocument();
     expect(screen.queryByText("حصلتها!")).not.toBeInTheDocument();
     expect(
@@ -186,7 +186,7 @@ describe("مسح ناجح", () => {
 
     expect(await title("انتهت الجولة")).toBeInTheDocument();
     expect(
-      screen.getByText("هذه قطعة فخ. ما راح ينطبق أي تأثير."),
+      screen.getByText("هذه قطعة فخ، ما راح ينطبق أي تأثير"),
     ).toBeInTheDocument();
     // الجولة خلصت: ما نقول له «كمّل البحث»
     expect(
@@ -297,7 +297,7 @@ describe("المتصدرون", () => {
 
     const sheet = await screen.findByRole("region", { name: "المتصدرون" });
     expect(
-      await within(sheet).findByText("لا يوجد مشاركون بعد."),
+      await within(sheet).findByText("لا يوجد مشاركون بعد"),
     ).toBeInTheDocument();
   });
 });
@@ -475,7 +475,7 @@ describe("المسح مرفوض", () => {
         current_score: 5,
       },
       "حقتك من قبل",
-      "هذا تلميح القطعة مرة ثانية — نقاطك ما تغيّرت.",
+      "هذا تلميح القطعة مرة ثانية — نقاطك ما تغيّرت",
     ],
     [
       {
@@ -510,7 +510,7 @@ describe("المسح مرفوض", () => {
         total_tags: 9,
       },
       "خلصت!",
-      "أنت خلصت هذي الجولة من قبل",
+      "خلّصت هالجولة قبل",
     ],
     [
       { code: "tag_not_configured", message: "Tag not configured" },

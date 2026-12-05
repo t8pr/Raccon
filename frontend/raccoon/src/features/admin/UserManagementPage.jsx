@@ -74,6 +74,10 @@ export default function UserManagementPage() {
 
           <p>{t("admin.users.count", { count: total })} </p>
 
+          {deleteUserMutation.isSuccess && (
+            <InlineMessage type="success" message={t("admin.users.deleteSuccess")} />
+          )}
+
           <ConfirmDialog
             open={Boolean(userToDelete)}
             title={t("admin.users.deleteTitle")}
@@ -118,6 +122,7 @@ export default function UserManagementPage() {
                 <th scope="col">{t("admin.users.email")}</th>
                 <th scope="col">{t("admin.users.phone")}</th>
                 <th scope="col">{t("admin.users.role")}</th>
+                <th scope="col" className="users-table__actions" aria-label={t("admin.users.actions")} />
             </tr>
             </thead>
             <tbody>
@@ -136,7 +141,7 @@ export default function UserManagementPage() {
                     {t(user.role === "admin" ? "admin.users.admin" : "admin.users.user")}
                 </span>
                 </td>
-                <td>
+                <td className="users-table__actions">
                     <button
                     type="button"
                     className="users-table__delete"

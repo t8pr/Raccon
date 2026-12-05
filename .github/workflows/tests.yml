@@ -1,4 +1,4 @@
-name: Backend tests
+name: Tests
 
 on:
   pull_request:
@@ -11,7 +11,7 @@ permissions:
   checks: write
 
 concurrency:
-  group: backend-unit-tests-${{ github.event.pull_request.number }}
+  group: tests-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -81,3 +81,30 @@ jobs:
           name: backend-test-results
           path: backend/test-results/*.xml
           retention-days: 14
+
+  frontend-tests:
+    name: Frontend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend/raccoon
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/raccoon/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit and integration tests
+        run: npm test -- --run
