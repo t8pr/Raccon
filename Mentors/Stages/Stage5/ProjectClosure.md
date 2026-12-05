@@ -61,6 +61,7 @@ The MVP is live at **https://raccon.app** (frontend on Cloudflare Pages, backend
 | Customization | Sequential and Open Hunt setup, hint text and images per tag, Freeze, Boom and Choose traps, up to three edits per pack after setup |
 | Playing | Scanning hashed NFC tags from the phone browser, scan results for both modes, trap screens |
 | Leaderboard | Real-time leaderboard for Open Hunt (server-sent events) |
+| AI | Generate clues in Arabic or English based on the event theme, audience, difficulty and optional hiding spots. |
 | Admin | Pack generation, pack preparation, claim-link export, rebuild codes and user management |
 | Quality | Backend and frontend test suites, CI on every pull request, Discord merge notifications |
 
@@ -133,9 +134,8 @@ After 21 Nov 2026 the team kept improving the product:
 - **Redesigned authentication** with an email-first flow: an existing email goes to the password step and a new email goes straight to sign-up, with Google sign-in and a step for Google users to add their phone number.
 - **Customization updates**, including a scan preview dialog for owners.
 - **Text and language review** across the Arabic interface.
-- **CI now runs the frontend tests** as well as the backend tests on every pull request.
-- [TO FILL: any other post-MVP work, for example the AI experience feature if it is part of the final demo]
-
+- **AI clue generation** in Arabic or English based on the hunt theme, audience, difficulty and optional hiding spots. Owners can follow generation progress, review and edit the clues in the tag editor, and rate the generated set.
+- **Expanded CI checks** that run both frontend and backend tests on every pull request. CI also reminds developers to review and update the relevant tests when a pull request changes application code without changing any tests.
 ---
 
 ## 3. Lessons learned
@@ -157,9 +157,9 @@ After 21 Nov 2026 the team kept improving the product:
 | A release to `main` was opened before `Dev` was ready | Releases now happen only after the team checks `Dev` together |
 | Feature branches were merged into each other instead of `Dev` | Every branch now starts from the latest `Dev` and targets `Dev` |
 | Designs changed while development had started | Designs are finalized and handed off in Figma before coding |
-| Line-ending differences (CRLF) made diffs hard to read | LF line endings became the standard |
 | Few pull requests had a reviewer assigned | Every pull request now gets a reviewer |
 | New technologies for some members (FastAPI, NFC, SSE) | Knowledge-transfer sessions and pair programming |
+| Reaching a decision when team members had different preferences | We discussed the options, held a team vote and went with the option supported by the majority |
 | [TO FILL: anything else the team wants to add] | |
 
 ### 3.3 What we will do differently
