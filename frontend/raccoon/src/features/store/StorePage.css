@@ -2,12 +2,7 @@
   min-height: 100dvh;
 }
 
-/* شريط التنقل ثابت أثناء التمرير داخل المتجر.
-   الحجم ما نغيّره هنا: يجي من shared/layout/Navbar.css عشان يكون نفسه في كل الصفحات */
 .store-view .rac-navbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
   flex-shrink: 0;
 }
 
@@ -178,51 +173,6 @@
   }
 }
 
-/* نافذة تأكيد الشراء */
-.store-modal {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 20px;
-  width: min(520px, calc(100% - 32px));
-  max-width: none;
-  max-height: calc(100dvh - 32px);
-  overflow: auto;
-  color: var(--ink);
-  background: var(--surface);
-  box-shadow: 0 24px 64px #0d0a2140;
-}
-
-.store-modal::backdrop {
-  background: #0d0a2199;
-  backdrop-filter: blur(6px);
-}
-
-.store-modal__body {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 32px;
-}
-
-.store-modal h2 {
-  margin: 0;
-  font: 900 clamp(26px, 3vw, 38px)/1.35 var(--font-display);
-  overflow-wrap: anywhere;
-}
-
-.store-modal__actions {
-  display: grid;
-  gap: 12px;
-}
-
-.store-modal :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
-}
-
 /* Store page layout only */
 .store-view {
   height: auto;
@@ -234,17 +184,6 @@
   flex: initial;
 }
 
-.store-modal--confirm {
-  text-align: center;
-}
-
-@media (max-width: 767px) {
-  .store-modal__body {
-    padding: 24px 20px;
-  }
-}
-
-/* الفلاتر: الحجم والسعر والترتيب، وزر مسح الفلاتر */
 .store-page__selects {
   display: flex;
   gap: var(--space-2);

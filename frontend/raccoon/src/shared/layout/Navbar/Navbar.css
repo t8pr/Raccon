@@ -1,126 +1,190 @@
 .rac-navbar {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  --rac-navbar-gutter: 48px;
+  position: sticky;
+  top: var(--space-6);
+  z-index: 50;
+  display: flex;
   align-items: center;
-  gap: 20px;
+  gap: var(--space-6);
+  width: calc(100% - 2 * var(--rac-navbar-gutter));
   min-height: 72px;
-  margin: 24px 48px 0;
-  padding: 12px 32px;
-  border: 1px solid var(--panel);
-  border-radius: var(--radius-lg);
-  background: var(--night);
+  margin: var(--space-6) auto 0;
+  padding: 0 var(--space-3) 0 var(--space-6);
+  border: 1.5px solid var(--accent-hover);
+  border-radius: 22px;
+  background: var(--panel);
+  color: var(--on-panel);
+  box-shadow: 0 10px 30px rgb(13 10 33 / 25%);
 }
 
 .rac-navbar__brand img {
   display: block;
-  width: 36px;
+  height: 38px;
+  width: auto;
+  filter: brightness(0) invert(1);
 }
 
 .rac-navbar__links {
   display: flex;
+  flex: 1;
   justify-content: center;
   align-items: center;
-  gap: 32px;
+  gap: var(--space-2);
 }
 
 .rac-navbar__link {
-  padding-block: 12px;
-  border-bottom: 2px solid transparent;
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
   color: var(--on-panel-muted);
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
   white-space: nowrap;
+  transition: color 150ms ease;
 }
 
 .rac-navbar__link:hover,
 .rac-navbar__link--active {
-  color: var(--on-panel);
+  color: var(--mint);
 }
 
-.rac-navbar__link--active {
-  position: relative;
-  font-weight: 700;
-}
-
-/* short mint bar under the active page */
-.rac-navbar__link--active::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 4px;
-  width: 20px;
-  height: 3px;
-  margin-inline: auto;
-  border-radius: var(--radius-pill);
-  background: var(--mint);
-}
-
-.rac-navbar__link--disabled {
+.rac-navbar__link--disabled,
+.rac-navbar__link--disabled:hover {
+  color: var(--on-panel-muted);
   cursor: default;
+  opacity: 0.6;
+}
+
+.rac-navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
 }
 
 .rac-navbar__account {
-  justify-self: end;
+  display: flex;
+  align-items: center;
+}
+
+/* زر اللغة: نفس زر اللاندنق */
+.rac-navbar__lang {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-panel);
+  cursor: pointer;
+}
+
+.rac-navbar__lang:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+.rac-navbar a:focus-visible,
+.rac-navbar button:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 2px;
 }
 
 @media (max-width: 1199px) {
   .rac-navbar {
-    margin-inline: 24px;
+    --rac-navbar-gutter: var(--space-6);
   }
 }
 
-/* الجوال: الشعار وزر ☰ بس، والروابط والحساب داخل القائمة الجانبية (MobileMenu) */
+/* زر ☰: يطلع بس في الجوال والتابلت */
 .mobile-menu__burger {
   display: none;
 }
 
-@media (max-width: 600px) {
+/* ---------- الجوال والتابلت (نفس نقطة اللاندنق): الروابط ← زر القائمة ---------- */
+@media (max-width: 1023px) {
   .rac-navbar {
-    grid-template-columns: auto 1fr auto;
-    gap: 8px;
-    margin: 16px 16px 0;
-    padding: 12px 16px;
+    padding: 0 var(--space-3);
   }
 
-  .rac-navbar:not(.rac-navbar--titled) .rac-navbar__links,
-  .rac-navbar:not(.rac-navbar--titled) .rac-navbar__account {
+  .rac-navbar--menu .rac-navbar__links,
+  .rac-navbar--menu .rac-navbar__account,
+  .rac-navbar--menu .rac-navbar__lang {
     display: none;
   }
 
   .mobile-menu__burger {
-    display: grid;
-    grid-column: 3;
-    place-items: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 44px;
     height: 44px;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
+    border-radius: 12px;
+    background: var(--panel-raised);
     color: var(--on-panel);
     cursor: pointer;
   }
 }
 
-/* ---------- القائمة الجانبية (الخلفية المعتمة من ConfirmDialog) ---------- */
-/* تطلع من جهة زر ☰ (يسار بالعربي، يمين بالإنجليزي) */
+@media (max-width: 767px) {
+  .rac-navbar {
+    --rac-navbar-gutter: var(--space-4);
+
+    top: 12px;
+    gap: var(--space-3);
+    min-height: 60px;
+    margin-top: 12px;
+    border-radius: 18px;
+  }
+}
+
 .mobile-menu {
   position: fixed;
   inset-block: 0;
-  inset-inline-end: 0;
+  inset-inline-start: 0;
   z-index: 1001;
   display: flex;
   flex-direction: column;
-  width: min(72vw, 340px);
-  padding: 80px 16px 24px;
+  width: min(78vw, 340px);
+  padding: 80px var(--space-4) var(--space-8);
   overflow-y: auto;
   background: var(--night);
   color: var(--on-panel);
   font-family: var(--font-sans);
+  box-shadow: 0 0 40px rgb(0 0 0 / 35%);
+  animation: mobile-menu-in 220ms ease;
+}
+
+[dir="ltr"] .mobile-menu {
+  animation-name: mobile-menu-in-ltr;
+}
+
+@keyframes mobile-menu-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes mobile-menu-in-ltr {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu {
+    animation: none;
+  }
 }
 
 .mobile-menu__close {
   position: absolute;
-  top: 20px;
-  inset-inline-start: 16px;
+  top: var(--space-6);
+  inset-inline-end: var(--space-4);
   display: grid;
   place-items: center;
   width: 44px;
@@ -133,6 +197,10 @@
   cursor: pointer;
 }
 
+.mobile-menu__close:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
 .mobile-menu__profile {
   display: flex;
   align-items: center;
@@ -140,6 +208,10 @@
   padding: 0 8px;
   color: inherit;
   text-decoration: none;
+}
+
+.mobile-menu__profile:hover {
+  color: inherit;
 }
 
 .mobile-menu__profile img {
@@ -194,7 +266,7 @@
   min-height: 52px;
   padding: 0 16px;
   border: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--on-panel);
   font: inherit;
@@ -204,7 +276,6 @@
   cursor: pointer;
 }
 
-/* زر اللغة (LanguageSwitcher) جنب تسجيل الخروج بنفس الترتيب */
 .mobile-menu__footer .lang-switch {
   justify-self: start;
   gap: 20px;
@@ -217,18 +288,19 @@
 }
 
 .mobile-menu__link:hover {
-  background: var(--panel-raised);
+  background: rgb(255 255 255 / 8%);
+  color: var(--on-panel);
 }
 
-/* الصفحة الحالية */
 .mobile-menu__link--active,
 .mobile-menu__link--active:hover {
-  background: var(--mint);
-  color: var(--night);
+  background: rgb(255 255 255 / 8%);
+  color: var(--mint);
   font-weight: 700;
 }
 
-.mobile-menu__link--danger {
+.mobile-menu__link--danger,
+.mobile-menu__link--danger:hover {
   color: var(--toast-error-icon);
 }
 
@@ -237,7 +309,6 @@
   cursor: default;
 }
 
-.mobile-menu__burger:focus-visible,
 .mobile-menu__close:focus-visible,
 .mobile-menu__profile:focus-visible,
 .mobile-menu__link:focus-visible {
@@ -245,8 +316,9 @@
   outline-offset: 2px;
 }
 
-/* rac-navbar — وضع العنوان (شاشات المسح): الشعار، اسم الجولة، الحساب في صف واحد */
+/* ---------- وضع العنوان (شاشات المسح): الشعار، اسم الجولة، الحساب في صف واحد ---------- */
 .rac-navbar__title {
+  flex: 1;
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -256,16 +328,4 @@
   line-height: 1.5;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-@media (max-width: 600px) {
-  .rac-navbar--titled {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 12px;
-  }
-
-  .rac-navbar--titled .rac-navbar__account {
-    grid-column: auto;
-    grid-row: auto;
-  }
 }

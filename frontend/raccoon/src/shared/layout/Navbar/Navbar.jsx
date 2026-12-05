@@ -1,17 +1,26 @@
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Globe } from "lucide-react";
 import MobileMenu from "./MobileMenu";
 import "./Navbar.css";
 
-// title: إذا وُجد يظهر مكان روابط التنقل (مثل اسم الجولة في شاشات المسح)
-// الاتجاه يجي من <html dir> حسب اللغة
 export default function Navbar({ logo, items = [], account, title, user }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const next = i18n.resolvedLanguage === "ar" ? "en" : "ar";
+  const hasMenu = !title && Boolean(user);
+
+  const classes = [
+    "rac-navbar",
+    title ? "rac-navbar--titled" : "",
+    hasMenu ? "rac-navbar--menu" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <header className={`rac-navbar${title ? " rac-navbar--titled" : ""}`}>
+    <header className={classes}>
       <Link
-        to="/home"
+        to="/"
         className="rac-navbar__brand"
         aria-label={t("nav.brandLabel")}
       >
@@ -48,8 +57,21 @@ export default function Navbar({ logo, items = [], account, title, user }) {
         </nav>
       )}
 
-      <div className="rac-navbar__account">{account}</div>
-      {!title && user && <MobileMenu items={items} user={user} />}
+      <div className="rac-navbar__actions">
+        <button
+          type="button"
+          className="rac-navbar__lang"
+          lang={next}
+          aria-label={t("language.switchTo")}
+          title={t("language.switchTo")}
+          onClick={() => i18n.changeLanguage(next)}
+        >
+          <Globe size={20} aria-hidden="true" />
+        </button>
+
+        <div className="rac-navbar__account">{account}</div>
+        {hasMenu && <MobileMenu items={items} user={user} />}
+      </div>
     </header>
   );
 }

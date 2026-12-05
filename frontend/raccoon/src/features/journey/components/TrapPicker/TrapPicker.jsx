@@ -14,8 +14,6 @@ const trapOptions = [
     description: "journey.picker.boomText",
   },
 ];
-
-// مدد التجميد الجاهزة (الحد الأقصى 180 من trapRules)
 const DURATIONS = [30, 60, 120, 180];
 
 /*
