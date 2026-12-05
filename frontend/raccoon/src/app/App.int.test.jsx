@@ -34,13 +34,15 @@ describe("المسارات", () => {
     openApp("/", { token: null });
 
     expect(
-      await screen.findByRole("heading", { name: /حوّل أي مكان.*إلى مغامرة حقيقية/ }),
+      await screen.findByRole("heading", {
+        name: /حوّل أي مكان.*إلى مغامرة حقيقية/,
+      }),
     ).toBeInTheDocument();
     expect(window.location.pathname).toBe("/");
   });
 
   test.each([
-    ["/login", "هلا، حياك من جديد"],
+    ["/login", "حيّاك في راكون"],
     ["/forgot-password", "نسيت كلمة المرور؟"],
   ])("%s عام", async (path, heading) => {
     openApp(path, { token: null });
@@ -64,9 +66,8 @@ describe("المسارات", () => {
     openApp("/scan?tag=x&sig=y", { token: null });
 
     expect(
-      await screen.findByText("سجّل دخولك عشان تنحفظ القطعة في رحلتك"),
+      await screen.findByRole("heading", { name: "خطوة وحدة وتنحفظ" }),
     ).toBeInTheDocument();
-    expect(window.location.pathname).toBe("/login");
     expect(window.location.search).toBe("?redirect_tag=x&redirect_sig=y");
   });
 
@@ -76,7 +77,7 @@ describe("المسارات", () => {
       openApp(path, { token: null });
 
       expect(
-        await screen.findByRole("heading", { name: "هلا، حياك من جديد" }),
+        await screen.findByRole("heading", { name: "حيّاك في راكون" }),
       ).toBeInTheDocument();
       expect(window.location.pathname).toBe("/login");
     },
@@ -118,8 +119,8 @@ describe("المسارات", () => {
 
   test("صفحات الدخول بدون main-content، والباقي معه", async () => {
     openApp("/login", { token: null });
-    await screen.findByRole("heading", { name: "هلا، حياك من جديد" });
+    await screen.findByRole("heading", { name: "حيّاك في راكون" });
 
     expect(document.querySelector("main.main-content")).toBeNull();
   });
-});
+});\

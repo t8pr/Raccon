@@ -29,3 +29,7 @@ class ResetPassword(BaseModel):
 
 class GoogleLoginRequest(BaseModel):
     credential: str
+
+class CheckAccount(BaseModel):
+    # email or username, the same value the login form accepts
+    identifier: str = Field(min_length=1, max_length=254)

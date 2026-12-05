@@ -5,7 +5,7 @@ from PIL import Image, ImageTk, ImageOps
 
 from ui.styles import *
 from ui.components import CircularProgress, ModernButton, RoundedFrame
-from core.workers import ApiWorker, NfcWriterWorker, HardwareCheckWorker
+from core.workers import ApiWorker, BatchNfcWriterWorker, HardwareCheckWorker
 from core.config import get_asset_path
 
 
@@ -92,7 +92,7 @@ class RacconFactoryApp:
         if not self.is_auto_running:
             worker = HardwareCheckWorker(on_status=self.handle_hw_status)
             worker.start()
-        self.root.after(3000, self.check_hardware)
+        self.root.after(15000, self.check_hardware)
 
     def handle_hw_status(self, connected, message):
         def _update():
@@ -115,7 +115,7 @@ class LoginPage(tk.Frame):
     def __init__(self, parent, controller):
         super().__init__(parent, bg=BG_MAIN)
         self.controller = controller
-
+        self.batch_worker = None
         
         center_wrapper = tk.Frame(self, bg=BG_MAIN)
         center_wrapper.place(relx=0.5, rely=0.5, anchor="center")
@@ -755,6 +755,9 @@ class WriterPage(tk.Frame):
         self.update_ui()
 
     def end_session(self):
+        if self.batch_worker:
+            self.batch_worker.stop()
+            self.batch_worker = None
         self.controller.is_auto_running = False
         self.controller.show_page("DashboardPage")
 
@@ -834,7 +837,6 @@ class WriterPage(tk.Frame):
             if c.is_auto_running:
                 self.btn_action.set_state(new_text="Halt Process", bg_override=ACCENT_ERROR)
                 self.id_box.config(highlightbackground=ACCENT_ERROR)
-                self.process_tag()
             else:
                 self.btn_action.set_state(new_text="Initialize Sequence", bg_override=ACCENT_PRIMARY)
                 self.id_box.config(highlightbackground=ACCENT_PRIMARY)
@@ -850,65 +852,73 @@ class WriterPage(tk.Frame):
 
     def toggle_auto(self):
         c = self.controller
-        c.is_auto_running = not c.is_auto_running
-        if c.is_auto_running:
+        if not c.is_auto_running:
+            remaining_tags = [
+                {
+                    "idx": i,
+                    "tag_id": t["tag_id"],
+                    "url": t["print_url"],
+                    "sequence_num": t["sequence_num"],
+                }
+                for i, t in enumerate(c.tags_to_program)
+                if not t.get("is_printed")
+            ]
+            if not remaining_tags:
+                self.update_ui()
+                return
+
+            c.is_auto_running = True
             self.btn_action.set_state(new_text="Halt Process", bg_override=ACCENT_ERROR)
             self.id_box.config(highlightbackground=ACCENT_ERROR)
-            self.process_tag()
-        else:
-            self.btn_action.set_state(new_text="Halting...", state="disabled")
+            self.lbl_console.config(fg=TEXT_SUB)
 
-    def process_tag(self):
-        c = self.controller
-        if not c.is_auto_running:
-            return
-        tag = c.tags_to_program[c.current_tag_index]
-
-        self.lbl_console.config(fg=TEXT_SUB)
-
-        worker = NfcWriterWorker(
-            tag["print_url"],
-            on_log=lambda m: self.controller.root.after(0, lambda: self.lbl_console.config(text=m)),
-            on_finish=self.on_nfc_done,
-        )
-        worker.start()
-
-    def on_nfc_done(self, success, msg):
-        c = self.controller
-        if not c.is_auto_running:
-            return self.controller.root.after(0, self.update_ui)
-
-        if success:
-            self.controller.root.after(0, lambda: self.lbl_console.config(text="Validating checksum..."))
-            tag = c.tags_to_program[c.current_tag_index]
-            sync = ApiWorker(
-                f"/admin/factory/tags/{tag['tag_id']}/mark-printed",
-                "PATCH",
-                token=c.access_token,
-                on_success=self.on_sync_success,
-                on_error=self.on_sync_error,
+            self.batch_worker = BatchNfcWriterWorker(
+                remaining_tags,
+                on_log=lambda m: self.controller.root.after(
+                    0,
+                    lambda msg=m: self.lbl_console.config(
+                        text=msg,
+                        fg=ACCENT_ERROR if "⚠" in msg else (ACCENT_SUCCESS if "✔" in msg else TEXT_SUB),
+                    ),
+                ),
+                on_tag_done=self.on_batch_tag_done,
+                on_finish=self.on_batch_finish,
             )
-            sync.start()
+            self.batch_worker.start()
         else:
             c.is_auto_running = False
-            self.controller.root.after(
-                0, lambda: self.lbl_console.config(text=f"Error: {msg}", fg=ACCENT_ERROR)
+            self.btn_action.set_state(new_text="Halting...", state="disabled")
+            if self.batch_worker:
+                self.batch_worker.stop()
+
+    def on_batch_tag_done(self, tag_item, success, msg):
+        c = self.controller
+        if success:
+            c.tags_to_program[tag_item["idx"]]["is_printed"] = True
+            c.current_tag_index = next(
+                (i for i, t in enumerate(c.tags_to_program) if not t.get("is_printed")), -1
             )
             self.controller.root.after(0, self.update_ui)
 
-    def on_sync_success(self, data):
-        c = self.controller
-        c.tags_to_program[c.current_tag_index]["is_printed"] = True
-        c.current_tag_index = next(
-            (i for i, t in enumerate(c.tags_to_program) if not t.get("is_printed")), -1
-        )
-        if not c.is_auto_running:
-            return self.controller.root.after(0, self.update_ui)
-        self.controller.root.after(800, self.update_ui)
+            sync = ApiWorker(
+                f"/admin/factory/tags/{tag_item['tag_id']}/mark-printed",
+                "PATCH",
+                token=c.access_token,
+                on_error=lambda err: self.controller.root.after(
+                    0, lambda e=err: self.lbl_console.config(text=f"Sync Warning: {e}", fg=ACCENT_ERROR)
+                ),
+            )
+            sync.start()
+        else:
+            self.controller.root.after(
+                0, lambda: self.lbl_console.config(text=f"Error: {msg}", fg=ACCENT_ERROR)
+            )
 
-    def on_sync_error(self, err):
+    def on_batch_finish(self, success, msg):
         self.controller.is_auto_running = False
-        self.controller.root.after(
-            0, lambda: self.lbl_console.config(text=f"Sync Failure: {err}", fg=ACCENT_ERROR)
-        )
+        self.batch_worker = None
+        if not success and msg != "Stopped":
+            self.controller.root.after(
+                0, lambda: self.lbl_console.config(text=f"Stopped: {msg}", fg=ACCENT_ERROR)
+            )
         self.controller.root.after(0, self.update_ui)

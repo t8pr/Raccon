@@ -156,3 +156,44 @@ def test_logout_clears_refresh_cookie_at_its_original_path(client, user):
     assert "path=/auth/refresh" in cookie
     assert "max-age=0" in cookie
     assert client.post("/auth/refresh").status_code == 401
+
+
+# Email-first sign-in: does an account exist for this email/username?
+def test_check_account_existing(client, auth_service, user):
+    response = client.post("/auth/check-account", json={"identifier": user.email})
+
+    assert response.status_code == 200
+    assert response.json() == {"exists": True}
+    auth_service.users.get_by_username_or_email.assert_called_once_with(user.email, user.email)
+
+
+def test_check_account_new_email(client, auth_service, monkeypatch):
+    auth_service.users.get_by_username_or_email.return_value = None
+    monkeypatch.setattr("services.auth_service.validate_email", lambda *a, **k: None)
+
+    response = client.post("/auth/check-account", json={"identifier": "new@gmail.com"})
+
+    assert response.status_code == 200
+    assert response.json() == {"exists": False}
+
+
+def test_check_account_rejects_empty_identifier(client):
+    response = client.post("/auth/check-account", json={"identifier": ""})
+
+    assert response.status_code == 422
+
+
+def test_check_account_undeliverable_email(client, auth_service, monkeypatch):
+    from email_validator import EmailNotValidError
+
+    auth_service.users.get_by_username_or_email.return_value = None
+
+    def fail(*args, **kwargs):
+        raise EmailNotValidError("The domain name gfjd.dhh does not exist.")
+
+    monkeypatch.setattr("services.auth_service.validate_email", fail)
+
+    response = client.post("/auth/check-account", json={"identifier": "emah@gfjd.dhh"})
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Email validation failed."}
