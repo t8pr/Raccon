@@ -153,7 +153,7 @@ describe("أخطاء الخادم", () => {
     mockRegister(() => HttpResponse.json({ detail: "Email validation failed." }, { status: 422 }));
     renderRegister();
     await fillAll();
-    expect(await screen.findByText("تعذر التحقق من البريد الإلكتروني.")).toBeInTheDocument();
+    expect(await screen.findByText("تعذر التحقق من البريد الإلكتروني")).toBeInTheDocument();
   });
 
   test("500: رسالة خطأ من عندنا ويبقى في نفس الخطوة", async () => {

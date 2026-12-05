@@ -6,6 +6,7 @@ import DurationStepper from "../../../shared/ui/DurationStepper/DurationStepper"
 
 const playerOptions = ["family", "kids", "friends", "coworkers"];
 const hidingOptions = ["known", "unknown"];
+const AI_GENERATION_ART_URL = `${process.env.PUBLIC_URL ?? ""}/animations/raccon-ai-floating.svg`;
 
 export default function AIEventSection({ tags, generate, mode, pending, disabled, hasUnsavedChanges }) {
   const { t } = useTranslation();
@@ -70,6 +71,7 @@ export default function AIEventSection({ tags, generate, mode, pending, disabled
   return (
     <div className="ai-section">
       <div className="ai-banner">
+        <img className="ai-banner__art" src={AI_GENERATION_ART_URL} alt="" width="1332" height="666" />
         <div>
           <h2>{t("customization.aiEvent.title")}</h2>
           <p>{t("customization.aiEvent.description")}</p>

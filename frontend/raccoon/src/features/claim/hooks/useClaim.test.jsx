@@ -135,7 +135,7 @@ describe("ربط باكج ما له مالك", () => {
 
     await waitFor(() => expect(result.current.claimMutation.isError).toBe(true));
     await waitFor(() => expect(calls.preview).toBe(before + 1));
-    expect(result.current.claimMutation.error.message).toBe("تعذر ربط الباكج بحسابك.");
+    expect(result.current.claimMutation.error.message).toBe("تعذر ربط الحزمة بحسابك");
   });
 });
 

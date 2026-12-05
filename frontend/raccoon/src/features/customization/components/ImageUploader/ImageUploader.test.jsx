@@ -63,12 +63,12 @@ test("أثناء التجهيز: رسالة الانتظار", async () => {
 });
 
 test("فشل التجهيز: رسالة الخطأ والقيمة ما تتغيّر", async () => {
-  vi.mocked(prepareHintImage).mockRejectedValue(new Error("اختر صورة بصيغة JPG أو PNG أو WebP."));
+  vi.mocked(prepareHintImage).mockRejectedValue(new Error("اختر صورة بصيغة JPG أو PNG أو WebP"));
   const { container } = render(<Uploader />);
 
   await userEvent.upload(fileInput(container), png());
 
-  expect(await screen.findByRole("alert")).toHaveTextContent("اختر صورة بصيغة JPG أو PNG أو WebP.");
+  expect(await screen.findByRole("alert")).toHaveTextContent("اختر صورة بصيغة JPG أو PNG أو WebP");
   expect(screen.getByTestId("value")).toBeEmptyDOMElement();
 });
 

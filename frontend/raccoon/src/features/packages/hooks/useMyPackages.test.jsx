@@ -54,6 +54,6 @@ test("فشل الجلب: رسالة خطأ عربية", async () => {
   const { result } = renderPackages();
 
   await waitFor(() => expect(result.current.eventsQuery.isError).toBe(true));
-  expect(result.current.eventsQuery.error.message).toBe("تعذر تحميل باقاتك.");
+  expect(result.current.eventsQuery.error.message).toBe("تعذر تحميل تجاربك");
   expect(result.current.items).toEqual([]);
 });

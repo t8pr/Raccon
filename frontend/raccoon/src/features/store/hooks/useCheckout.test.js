@@ -44,7 +44,7 @@ describe("confirm", () => {
 
     act(() => result.current.confirm({ ...pkg, purchaseUrl: "http://insecure.test" }));
 
-    expect(result.current.error).toBe("رابط الدفع لهذا البكج غير متاح حاليًا. حاول لاحقًا.");
+    expect(result.current.error).toBe("رابط الدفع لهذه الحزمة غير متاح حاليًا، حاول لاحقًا");
     expect(result.current.selected).toBeNull();
     expect(dialog.open).toBe(false);
   });
@@ -104,7 +104,7 @@ describe("buy", () => {
 
     act(() => result.current.buy());
 
-    expect(result.current.error).toBe("تعذر فتح صفحة الدفع. حاول مرة أخرى.");
+    expect(result.current.error).toBe("تعذر فتح صفحة الدفع، حاول مرة أخرى");
     expect(result.current.redirecting).toBeNull();
   });
 });

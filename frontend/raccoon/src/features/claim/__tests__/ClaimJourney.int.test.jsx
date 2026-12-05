@@ -63,13 +63,13 @@ function mockServer() {
   return { claims };
 }
 
-const claimButton = () => screen.findByRole("button", { name: "اربطه بحسابي" });
+const claimButton = () => screen.findByRole("button", { name: "اربطها بحسابي" });
 
 async function linkPack() {
   await userEvent.click(await claimButton());
   expect(
     await screen.findByRole("heading", {
-      name: "ألف مبروك، تم ربط الحزمة بك!",
+      name: "ألف مبروك، رُبطت الحزمة بك!",
     }),
   ).toBeInTheDocument();
 }
@@ -95,7 +95,7 @@ test("2. مو داخل: يطلع له «إنشاء حساب» و«تسجيل ا�
     screen.getByRole("button", { name: "تسجيل الدخول" }),
   ).toBeInTheDocument();
   expect(
-    screen.queryByRole("button", { name: "اربطه بحسابي" }),
+    screen.queryByRole("button", { name: "اربطها بحسابي" }),
   ).not.toBeInTheDocument();
 });
 

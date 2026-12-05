@@ -29,7 +29,7 @@ test("الضغط يرجع قيمة الفلتر", async () => {
 
 test("اسم المجموعة لقارئ الشاشة", () => {
   const { rerender } = render(<FilterBar filters={filters} value="all" onChange={() => {}} />);
-  expect(screen.getByRole("group", { name: "نوع الباكج" })).toBeInTheDocument();
+  expect(screen.getByRole("group", { name: "نوع الحزمة" })).toBeInTheDocument();
 
   rerender(<FilterBar filters={filters} value="all" onChange={() => {}} label="طريقة اللعب" />);
   expect(screen.getByRole("group", { name: "طريقة اللعب" })).toBeInTheDocument();

@@ -217,7 +217,7 @@ test("رابط «نسيت كلمة المرور؟» يفتح صفحة النسي
 
 test("بعد تغيير كلمة المرور تطلع رسالة النجاح", () => {
   renderLogin({ pathname: "/login", state: { passwordReset: true } });
-  expect(screen.getByText("تم تغيير كلمة المرور. ادخل بكلمة المرور الجديدة.")).toBeInTheDocument();
+  expect(screen.getByText("كلمة مرورك الجديدة جاهزة، سجّل دخولك بها")).toBeInTheDocument();
 });
 
 test("مستخدم داخل يفتح الدخول: يروح للرئيسية", async () => {

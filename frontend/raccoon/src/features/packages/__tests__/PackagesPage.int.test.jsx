@@ -75,7 +75,7 @@ test("الفلتر حسب طريقة اللعب، وفلتر بلا نتائج",
 
   expect(screen.queryByRole("article")).not.toBeInTheDocument();
   expect(
-    screen.getByText("لا توجد حزم مطابقة لهذا الفلتر."),
+    screen.getByText("لا توجد حزم تطابق التصفية"),
   ).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("button", { name: "صيد مفتوح" }));
@@ -99,7 +99,7 @@ test("بدون جولات: دعوة للمتجر", async () => {
   renderPackages();
 
   expect(
-    await screen.findByText("لا توجد باقات مرتبطة بحسابك حاليًا."),
+    await screen.findByText("ما عندك تجارب للحين"),
   ).toBeInTheDocument();
   expect(
     screen.queryByRole("group", { name: "طريقة اللعب" }),
@@ -117,7 +117,7 @@ test("أثناء التحميل", async () => {
   );
   renderPackages();
 
-  expect(await screen.findByText("جارٍ تحميل باقاتك...")).toBeInTheDocument();
+  expect(await screen.findByText("جارٍ تحميل تجاربك...")).toBeInTheDocument();
 });
 
 test("فشل الجلب ثم «إعادة المحاولة»", async () => {
@@ -133,7 +133,7 @@ test("فشل الجلب ثم «إعادة المحاولة»", async () => {
   renderPackages();
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "تعذر تحميل باقاتك.",
+    "تعذر تحميل تجاربك",
   );
   await userEvent.click(screen.getByRole("button", { name: "إعادة المحاولة" }));
 
@@ -145,7 +145,7 @@ test("فشل الجلب ثم «إعادة المحاولة»", async () => {
 test("زائر: زر تسجيل الدخول", async () => {
   renderPackages({ token: null });
 
-  expect(screen.getByText("سجّل دخولك لعرض باقاتك.")).toBeInTheDocument();
+  expect(screen.getByText("سجّل دخولك لعرض تجاربك")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "تسجيل الدخول" }));
   expect(await screen.findByText("صفحة الدخول")).toBeInTheDocument();
 });

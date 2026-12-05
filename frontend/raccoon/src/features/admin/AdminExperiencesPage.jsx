@@ -72,16 +72,17 @@ export default function AdminExperiencesPage() {
   const [mode, setMode] = useState("all");
   const [page, setPage] = useState(1);
   const [packToDelete, setPackToDelete] = useState(null);
+  const [notice, setNotice] = useState(location.state?.notice ?? "");
   const queryClient = useQueryClient();
   const deletePackMutation = useMutation({
     mutationFn: deletePack,
     onSuccess: async () => {
       setPackToDelete(null);
+      setNotice(t("admin.deletePack.success"));
       setPage(1);
       await queryClient.invalidateQueries({ queryKey: queryKeys.adminPacks() });
     },
   });
-  const [notice] = useState(location.state?.notice ?? "");
 
   // clear the one-time notice from history so refresh doesn't show it again
   useEffect(() => {

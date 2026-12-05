@@ -43,21 +43,21 @@ const file = (type = "image/png", size = 1000, name = "hint.png") => {
 
 describe("يرفض قبل المعالجة", () => {
   test("صيغة غير مدعومة", async () => {
-    await expect(prepareHintImage(file("image/gif"))).rejects.toThrow("اختر صورة بصيغة JPG أو PNG أو WebP.");
+    await expect(prepareHintImage(file("image/gif"))).rejects.toThrow("اختر صورة بصيغة JPG أو PNG أو WebP");
   });
 
   test("ملف فاضي", async () => {
-    await expect(prepareHintImage(file("image/png", 0))).rejects.toThrow("ملف الصورة فارغ.");
+    await expect(prepareHintImage(file("image/png", 0))).rejects.toThrow("ملف الصورة فارغ");
   });
 
   test("ملف تالف", async () => {
     dimensions = ["error"];
-    await expect(prepareHintImage(file())).rejects.toThrow("تعذر قراءة الصورة. اختر ملف صورة صالحًا.");
+    await expect(prepareHintImage(file())).rejects.toThrow("تعذر قراءة الصورة، اختر ملف صورة صالحًا");
   });
 
   test("أبعاد صفر", async () => {
     dimensions = [{ width: 0, height: 0 }];
-    await expect(prepareHintImage(file())).rejects.toThrow("تعذر قراءة أبعاد الصورة.");
+    await expect(prepareHintImage(file())).rejects.toThrow("تعذر قراءة أبعاد الصورة");
   });
 
   test("الإلغاء قبل البدء", async () => {
@@ -98,7 +98,7 @@ describe("صورة كبيرة تنضغط إلى WebP", () => {
     vi.mocked(imageCompression).mockResolvedValue(big);
 
     await expect(prepareHintImage(file("image/png", 5_000_000))).rejects.toThrow(
-      "تعذر تجهيز الصورة ضمن حد 2 MB. اختر صورة أصغر.",
+      "تعذر تجهيز الصورة ضمن حد 2 MB، اختر صورة أصغر",
     );
   });
 

@@ -61,7 +61,7 @@ describe("تعديل حقل", () => {
     );
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "تم حفظ التغييرات.",
+      "حفظنا التغييرات بنجاح",
     );
     expect(body).toEqual({ name: "نورة" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -94,7 +94,7 @@ describe("تعديل حقل", () => {
     );
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
-      "اسم المستخدم مستخدم من قبل. اختر اسمًا آخر.",
+      "اسم المستخدم مستخدم من قبل، اختر اسمًا آخر",
     );
   });
 
@@ -135,7 +135,7 @@ test("تغيير الشخصية", async () => {
     within(dialog).getByRole("button", { name: "حفظ التغييرات" }),
   );
 
-  expect(await screen.findByText("تم حفظ التغييرات.")).toBeInTheDocument();
+  expect(await screen.findByText("حفظنا التغييرات بنجاح")).toBeInTheDocument();
   expect(body).toEqual({ avatar_id: 4 });
 });
 
@@ -170,7 +170,7 @@ test("تغيير كلمة المرور", async () => {
     within(dialog).getByRole("button", { name: "حفظ التغييرات" }),
   );
 
-  expect(await screen.findByText("تم تغيير كلمة المرور.")).toBeInTheDocument();
+  expect(await screen.findByText("غيرنا كلمة المرور بنجاح")).toBeInTheDocument();
   expect(body).toEqual({
     old_password: "oldpass12",
     new_password: "newpass123",
@@ -230,7 +230,7 @@ describe("حذف الحساب", () => {
     );
 
     expect(
-      await screen.findByRole("heading", { name: "تم حذف حسابك" }),
+      await screen.findByRole("heading", { name: "حذفنا حسابك" }),
     ).toBeInTheDocument();
     // التوكن انمسح من التخزين من الحين، وما رحنا لصفحة الدخول
     expect(getToken()).toBeNull();

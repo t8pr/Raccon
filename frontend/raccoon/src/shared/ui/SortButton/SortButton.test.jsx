@@ -14,7 +14,7 @@ const options = [
 function renderSort(props = {}) {
   const onChange = vi.fn();
   render(<SortButton options={options} value="default" onChange={onChange} {...props} />);
-  return { onChange, trigger: screen.getByRole("combobox", { name: "ترتيب الباكجات" }) };
+  return { onChange, trigger: screen.getByRole("combobox", { name: "ترتيب الحزم" }) };
 }
 
 test("الزر يعرض «ترتيب:» + الخيار الحالي، والقائمة مقفلة", () => {
