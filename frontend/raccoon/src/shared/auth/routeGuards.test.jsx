@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 
 import { server } from "../../test/server";
 import { API } from "../../test/handlers";
-import { adminUser } from "../../test/fixtures";
+import { adminUser, testUser } from "../../test/fixtures";
 import { renderWithProviders } from "../../test/renderWithProviders";
 import { getToken } from "./tokenStore";
 import AdminRoute from "./AdminRoute";
@@ -40,6 +40,18 @@ describe("ProtectedRoute", () => {
     renderRoutes("/home");
 
     expect(screen.getByRole("status")).toHaveTextContent("جاري التحميل...");
+  });
+
+  test("حساب Google ما كمّل بياناته (جوال 000000000) يروح للدخول يكمّلها", async () => {
+    server.use(
+      http.get(`${API}/users/me`, () =>
+        HttpResponse.json({ ...testUser, phone_number: "000000000" }),
+      ),
+    );
+    const { location } = renderRoutes("/home");
+
+    expect(await screen.findByText("صفحة الدخول")).toBeInTheDocument();
+    expect(location.current.pathname).toBe("/login");
   });
 
   test("زائر يروح للدخول", async () => {

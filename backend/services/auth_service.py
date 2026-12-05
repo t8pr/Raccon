@@ -60,6 +60,22 @@ class AuthService:
         logger.info(f"New user registered: {new_user.username} (ID: {new_user.id})")
         return new_user
 
+    def account_exists(self, identifier: str) -> bool:
+        # Email-first sign-in: tells the frontend whether to ask for the
+        # password (existing account) or start sign-up (new email).
+        identifier = identifier.strip()
+        if self.users.get_by_username_or_email(identifier, identifier) is not None:
+            return True
+
+        # New email: run the same deliverability check as register_user now,
+        # so a fake domain is caught on the first screen, not after 4 sign-up steps.
+        if "@" in identifier:
+            try:
+                validate_email(identifier, check_deliverability=True)
+            except EmailNotValidError:
+                raise HTTPException(status_code=422, detail="Email validation failed.")
+        return False
+
     def login(self, identifier: str, password: str) -> str:
         registered_user = self.users.get_by_username_or_email(identifier, identifier)
 
