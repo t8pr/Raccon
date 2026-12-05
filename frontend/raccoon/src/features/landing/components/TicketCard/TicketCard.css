@@ -1,0 +1,65 @@
+.ticket {
+  --notch: 14px;
+  --notch-y: 64px; /* مكان الفتحات = مكان الخط المتقطع */
+  --ticket-bg: var(--surface);
+  display: flex;
+  list-style: none;
+  filter: drop-shadow(0 6px 0 var(--ink));
+  transition: transform 200ms ease;
+}
+
+.ticket:hover {
+  transform: translateY(-4px);
+}
+
+.ticket--mint {
+  --ticket-bg: var(--mint);
+}
+
+.ticket--accent {
+  --ticket-bg: var(--accent-soft);
+}
+
+/* الفتحات بالـ mask عشان تشتغل فوق أي خلفية */
+.ticket__shape {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  border-radius: var(--radius-xl);
+  background: var(--ticket-bg);
+  color: var(--ink);
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 var(--notch-y), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--notch-y), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--notch-y), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--notch-y), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+.ticket__stub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: var(--notch-y);
+  padding: 0 var(--space-6);
+  border-bottom: 2px dashed var(--line-strong);
+}
+
+.ticket__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket {
+    transition: none;
+  }
+
+  .ticket:hover {
+    transform: none;
+  }
+}

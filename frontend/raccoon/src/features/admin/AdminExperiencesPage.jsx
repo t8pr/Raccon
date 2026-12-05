@@ -16,6 +16,7 @@ import { queryKeys } from "../../shared/constants/queryKeys";
 import "./AdminExperiences.css";
 import { useTranslation } from "react-i18next";
 import i18n from "../../i18n";
+import LogoLoader from "../../shared/ui/PageLoader/LogoLoader";
 
 /*
 إدارة التجارب — lists the packs from GET /admin/packs (real backend data).
@@ -157,9 +158,7 @@ export default function AdminExperiencesPage() {
 
         {/* ---------- loading / error / empty / list ---------- */}
         {packsQuery.isPending ? (
-          <p className="admin-exp__state" role="status">
-            {t("admin.loading")}
-          </p>
+          <LogoLoader label={t("admin.loading")} />
         ) : packsQuery.isError ? (
           <div className="admin-exp__empty" role="alert">
             <p>

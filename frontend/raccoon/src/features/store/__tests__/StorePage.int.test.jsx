@@ -66,54 +66,19 @@ describe("الفلاتر والترتيب", () => {
 });
 
 describe("الشراء", () => {
-  async function openCheckout(label = "صيد مفتوح · 15 قطعة") {
-    const card = screen.getByRole("article", { name: label });
-    await userEvent.click(within(card).getByRole("button"));
-    return screen.getByRole("dialog", { hidden: true });
-  }
-
-  test("التأكيد ثم «شراء» يحوّل لصفحة الدفع الصحيحة", async () => {
+  test("«شراء» يحوّل مباشرة لصفحة البكج في رمز، بدون نافذة تأكيد", async () => {
     renderStore();
 
-    const dialog = await openCheckout();
+    const card = screen.getByRole("article", { name: "صيد مفتوح · 15 قطعة" });
+    await userEvent.click(within(card).getByRole("button"));
 
-    expect(dialog).toHaveAttribute("open");
-    expect(
-      within(dialog).getByText("صيد مفتوح · 15 قطعة · 195 ر.س"),
-    ).toBeInTheDocument();
-
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "شراء" }),
-    );
-
+    expect(screen.queryByRole("dialog", { hidden: true })).not.toBeInTheDocument();
     expect(assign).toHaveBeenCalledWith("https://raccon.rmz.gg/product/15open");
-    expect(dialog).not.toHaveAttribute("open");
     expect(screen.getByText("جاري التحويل للدفع...")).toBeInTheDocument();
     expect(
       screen
         .getAllByRole("button", { name: /شراء ·/ })
         .every((button) => button.disabled),
     ).toBe(true);
-  });
-
-  test("«إلغاء» يقفل النافذة بدون تحويل", async () => {
-    renderStore();
-
-    const dialog = await openCheckout("تسلسلي · 6 قطعة");
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "إلغاء" }),
-    );
-
-    expect(dialog).not.toHaveAttribute("open");
-    expect(assign).not.toHaveBeenCalled();
-  });
-
-  test("الضغط على الخلفية يقفل النافذة", async () => {
-    renderStore();
-
-    const dialog = await openCheckout();
-    await userEvent.click(dialog);
-
-    expect(dialog).not.toHaveAttribute("open");
   });
 });

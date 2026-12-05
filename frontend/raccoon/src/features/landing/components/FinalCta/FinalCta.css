@@ -1,0 +1,206 @@
+/* القسم داكن، وفوقه منحنى أبيض (نفس منحنى الهيرو مقلوب) */
+.final-cta {
+  position: relative;
+  isolation: isolate;
+  padding: 80px var(--landing-gutter) 96px;
+  background: var(--night);
+  overflow: hidden;
+}
+
+.final-cta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -15%;
+  right: -15%;
+  top: -140px;
+  height: 280px;
+  border-radius: 50%;
+  background: var(--landing-bg);
+}
+
+.final-cta__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 72px var(--space-6) 56px;
+  border: 3px solid var(--ink);
+  border-radius: 32px;
+  background: var(--surface);
+  box-shadow: 0 12px 0 var(--accent);
+  overflow: hidden;
+  text-align: center;
+}
+
+/* أقواس زخرفية في الزاوية */
+.final-cta__arcs {
+  position: absolute;
+  top: -120px;
+  inset-inline-end: -120px;
+  width: 340px;
+  height: 340px;
+  border: 2px solid #b9addf;
+  border-radius: 50%;
+  box-shadow: 0 0 0 60px var(--surface), 0 0 0 62px #b9addf;
+}
+
+.final-cta__mark {
+  position: absolute;
+  top: 28px;
+  inset-inline-start: 28px;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 3px solid var(--mint);
+  border-radius: 50%;
+  background: var(--panel);
+}
+
+.final-cta__mark img {
+  width: 44px;
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
+.final-cta__card h2 {
+  position: relative;
+  margin: var(--space-6) 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 700;
+}
+
+.final-cta__card p {
+  position: relative;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 18px;
+}
+
+.final-cta__actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.final-cta__primary,
+.final-cta__outline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform var(--lift-speed),
+    background-color var(--lift-speed),
+    box-shadow var(--lift-speed);
+}
+
+/* مثل باقي الأزرار: ترتفع شوي ويطلع ظل ناعم (بدون الظل الأسود الصلب) */
+.final-cta__primary:hover,
+.final-cta__outline:hover {
+  transform: translateY(var(--lift-button));
+  box-shadow: var(--shadow-hover);
+}
+
+.final-cta__primary {
+  background: var(--primary);
+  color: var(--on-dark);
+}
+
+.final-cta__primary:hover {
+  background: var(--primary-hover);
+}
+
+.final-cta__outline {
+  border: 2px solid var(--ink);
+  color: var(--ink);
+}
+
+/* روابط بشكل أزرار: تحتفظ بلونها (global.css يلوّن a:hover) */
+.final-cta__primary:hover {
+  color: var(--on-dark);
+}
+
+.final-cta__outline:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 767px) {
+  /* البطاقة ترتفع شوي فوق المنحنى */
+  .final-cta {
+    padding: 24px var(--landing-gutter) 72px;
+  }
+
+  .final-cta::before {
+    top: -70px;
+    height: 140px;
+  }
+
+  .final-cta__card {
+    gap: var(--space-2);
+    padding: 32px 20px;
+    border-radius: 24px;
+    box-shadow: 0 8px 0 var(--accent);
+  }
+
+  /* الشعار فوق العنوان في النص بدل الزاوية، عشان ما يركب على العنوان */
+  .final-cta__mark {
+    position: relative;
+    top: auto;
+    inset-inline-start: auto;
+    width: 60px;
+    height: 60px;
+  }
+
+  .final-cta__mark img {
+    width: 36px;
+  }
+
+  .final-cta__arcs {
+    top: -90px;
+    inset-inline-end: -110px;
+    width: 220px;
+    height: 220px;
+    box-shadow: 0 0 0 40px var(--surface), 0 0 0 42px #b9addf;
+  }
+
+  .final-cta__card h2 {
+    margin-top: var(--space-3);
+    font-size: 27px;
+    line-height: 1.45;
+  }
+
+  .final-cta__card p {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* الزرين جنب بعض بعرض البطاقة، والنص في النص */
+  .final-cta__actions {
+    flex-wrap: nowrap;
+    width: 100%;
+    gap: var(--space-3);
+  }
+
+  .final-cta__primary,
+  .final-cta__outline {
+    flex: 1;
+    justify-content: center;
+    padding: 0 12px;
+    font-size: 15px;
+  }
+}

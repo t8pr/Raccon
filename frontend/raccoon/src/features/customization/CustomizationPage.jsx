@@ -25,6 +25,7 @@ import { useEventRename } from "./hooks/useEventRename";
 import { useRoundMaintenance } from "./hooks/useRoundMaintenance";
 import { getPermissions } from "./utils/permissions";
 import { useTranslation } from "react-i18next";
+import LogoLoader from "../../shared/ui/PageLoader/LogoLoader";
 
 /*
   صفحة تخصيص الجولة: تختار قطعة، تكتب تلميحها أو تجعلها فخًا، تحفظ، ثم تبدأ الجولة.
@@ -83,7 +84,7 @@ export default function CustomizationPage() {
   } else if (!accessToken) {
     content = <p>{t("customization.pleaseLogin")}</p>;
   } else if (eventQuery.isPending) {
-    content = <p role="status">{t("customization.loading")}</p>;
+    content = <LogoLoader label={t("customization.loading")} />;
   } else if (eventQuery.isError) {
     content = (
       <div role="alert">

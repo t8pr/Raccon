@@ -1,0 +1,167 @@
+/* قائمة الجوال: قائمة جانبية داكنة تطلع من بداية الصفحة (يمين بالعربي، يسار بالإنجليزي)
+   مثل قائمة الجوال في باقي الموقع. الأسماء تبدأ بـ landing-menu عشان ما تتعارض معها */
+.landing-menu__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: rgb(13 10 33 / 55%);
+  animation: landing-menu-fade 200ms ease;
+}
+
+.landing-menu {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: min(78vw, 340px);
+  padding: var(--space-6) var(--space-4) var(--space-8);
+  overflow-y: auto;
+  background: var(--night);
+  color: var(--on-panel);
+  box-shadow: 0 0 40px rgb(0 0 0 / 35%);
+  animation: landing-menu-in 220ms ease;
+}
+
+.landing-menu__close {
+  align-self: flex-end;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-panel);
+  cursor: pointer;
+}
+
+.landing-menu__close:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+.landing-menu__links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-menu__links a {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--on-panel);
+  font-family: var(--font-display);
+  font-size: 24px;
+  text-decoration: none;
+}
+
+/* global.css يلوّن a:hover بنفسجي، فنثبّت اللون هنا */
+.landing-menu__links a:hover,
+.landing-menu__links a:active {
+  background: rgb(255 255 255 / 8%);
+  color: var(--on-panel);
+}
+
+/* زر اللغة: أيقونة كرة أرضية بس، بنفس مقاس أيقونات الحسابات */
+.landing-menu__lang {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-panel);
+  cursor: pointer;
+}
+
+.landing-menu__lang:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+/* سطر اللغة والحسابات: ينزل تحت فوق الأزرار */
+.landing-menu__extras {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+.landing-menu__socials {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-menu__socials a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  color: var(--on-panel);
+}
+
+.landing-menu__socials a:hover {
+  background: rgb(255 255 255 / 8%);
+  color: var(--on-panel);
+}
+
+.landing-menu__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* زر «حسابي/تسجيل الدخول» على الخلفية الداكنة: حد ونص فاتح */
+.landing-menu .ui-button--outline,
+.landing-menu a.ui-button--outline:hover {
+  border-color: var(--on-panel-muted);
+  color: var(--on-panel);
+}
+
+.landing-menu__close:focus-visible,
+.landing-menu__links a:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+@keyframes landing-menu-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+[dir="ltr"] .landing-menu {
+  animation-name: landing-menu-in-ltr;
+}
+
+@keyframes landing-menu-in-ltr {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes landing-menu-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-menu,
+  .landing-menu__backdrop {
+    animation: none;
+  }
+}
