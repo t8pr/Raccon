@@ -39,7 +39,7 @@ describe("نسيت كلمة المرور", () => {
     expect(await screen.findByText("شيّك إيميلك")).toBeInTheDocument();
     expect(body).toEqual({ email: "abdu@example.com" });
     expect(screen.getByText("a•••••@example.com")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /أعد الإرسال بعد 0:4\d/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /أعد الإرسال بعد (2:00|1:5\d)/ })).toBeDisabled();
   });
 
   test("الإيميل جاي من خطوة كلمة المرور", () => {

@@ -9,7 +9,10 @@ import AuthShell from "./v5/AuthShell";
 import { Field, Btn, BackLink, Heading, IdentityChip, Notice, StatusBadge } from "./v5/ui";
 import { EMAIL_RE, problemOf } from "./v5/authRules";
 
-const RESEND_AFTER = 45; // seconds (Figma E2)
+// seconds — matches the backend cooldown: one reset email per 2 minutes
+// (user_repo.try_issue_password_reset). Figma E2 showed 0:45, but a resend
+// before 2 minutes would be silently skipped by the server.
+const RESEND_AFTER = 120;
 
 function maskEmail(email) {
   const [local, domain] = email.split("@");
