@@ -30,13 +30,13 @@ function openApp(path, { token = "test-token" } = {}) {
 }
 
 describe("المسارات", () => {
-  test("/ يحوّل للتسجيل", async () => {
+  test("/ يعرض صفحة راكون العامة", async () => {
     openApp("/", { token: null });
 
     expect(
-      await screen.findByRole("heading", { name: "أنشئ حسابك" }),
+      await screen.findByRole("heading", { name: /حوّل أي مكان.*إلى مغامرة حقيقية/ }),
     ).toBeInTheDocument();
-    expect(window.location.pathname).toBe("/register");
+    expect(window.location.pathname).toBe("/");
   });
 
   test.each([
@@ -64,8 +64,9 @@ describe("المسارات", () => {
     openApp("/scan?tag=x&sig=y", { token: null });
 
     expect(
-      await screen.findByRole("heading", { name: "سجّل دخولك عشان تكمّل" }),
+      await screen.findByText("سجّل دخولك عشان تنحفظ القطعة في رحلتك"),
     ).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/login");
     expect(window.location.search).toBe("?redirect_tag=x&redirect_sig=y");
   });
 

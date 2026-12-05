@@ -409,6 +409,91 @@
   }
 }
 
+.customization-view .ai-section progress {
+  display: block;
+  inline-size: 100%;
+  block-size: 8px;
+  margin-block-start: 12px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  accent-color: var(--accent);
+}
+
+.customization-view .ai-section progress::-webkit-progress-bar {
+  background: var(--accent-soft);
+}
+
+.customization-view .ai-section progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 160ms ease-out;
+}
+
+.customization-view .ai-section progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.customization-view .ai-section progress + p {
+  margin-block: 8px 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customization-view .ai-section progress::-webkit-progress-value {
+    transition: none;
+  }
+}
+
+.customization-view .ai-rating,
+.customization-view .ai-rating__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.customization-view .ai-rating {
+  margin-block-start: 12px;
+}
+
+.customization-view .ai-rating__question {
+  margin: 0;
+  font-weight: 700;
+}
+
+.customization-view .ai-rating__button {
+  min-block-size: 44px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  font: inherit;
+}
+
+.customization-view .ai-rating__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.customization-view .ai-rating__button[aria-pressed="false"] {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.customization-view .ai-rating__button[aria-pressed="false"] svg {
+  color: var(--accent);
+}
+
+.customization-view .ai-rating__button[aria-pressed="true"]:disabled {
+  opacity: 1;
+}
+
 /* عنوان الباقة خارج الصناديق */
 
 .customization-view .customization-heading {

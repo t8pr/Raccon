@@ -28,3 +28,5 @@ redis>=5,<9
 pytest
 httpx>=0.27,<0.28
 Jinja2
+mlflow
+ijson

@@ -132,17 +132,17 @@ describe("مستخدم داخل", () => {
     ).toBeInTheDocument();
   });
 
-  test("انتهت الجلسة أثناء الربط (401): زر تسجيل الدخول", async () => {
+  test("انتهت الجلسة وتعذر تجديدها أثناء الربط: يرجع إلى خيارات الزائر", async () => {
     mockServer({ claim: () => HttpResponse.json({}, { status: 401 }) });
+    server.use(http.post(`${API}/auth/refresh`, () => new HttpResponse(null, { status: 401 })));
     const { location } = renderClaim();
 
     await userEvent.click(
       await screen.findByRole("button", { name: "اربطها بحسابي" }),
     );
 
-    expect(
-      await screen.findByText("انتهت جلسة الدخول، سجّل دخولك لإكمال الربط"),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "إنشاء حساب" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "اربطها بحسابي" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "تسجيل الدخول" }));
     expect(location.current.pathname).toBe("/login");
   });

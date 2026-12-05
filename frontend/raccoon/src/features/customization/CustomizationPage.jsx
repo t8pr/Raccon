@@ -8,7 +8,7 @@ import { useAuth } from "../../shared/auth/AuthContext";
 
 import AIEventSection from "./components/AIEventSection";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { generateEventContent } from "../../shared/api/eventsApi";
+import { generateEventContent, submitAiFeedback} from "../../shared/api/eventsApi";
 import { queryKeys } from "../../shared/constants/queryKeys";
 import TagEditor from "./components/TagEditor";
 import TagSelector from "./components/TagSelector";
@@ -49,9 +49,18 @@ export default function CustomizationPage() {
   const event = eventQuery.data;
   const queryClient = useQueryClient();
   const generation = useMutation({
-    mutationFn: ({ eventId, brief }) => generateEventContent(eventId, brief),
-    onSuccess: (updatedEvent, request) => {
-      queryClient.setQueryData(queryKeys.event(request.eventId, request.accessToken), updatedEvent);
+    mutationFn: ({ eventId, brief, onProgress }) =>
+      generateEventContent(eventId, brief, onProgress),
+
+    onSuccess: ({ event: updatedEvent }, request) => {
+      queryClient.setQueryData(
+        queryKeys.event(request.eventId, request.accessToken),
+        updatedEvent,
+      );
+
+      return queryClient.invalidateQueries({
+        queryKey: ["event", request.eventId],
+      });
     },
   });
   const supportsTraps = event?.mode === "open";
@@ -266,11 +275,12 @@ export default function CustomizationPage() {
           <AIEventSection
             key={eventId}
             tags={tags}
-            generate={(brief) => generation.mutateAsync({ eventId, accessToken, brief })}
+            generate={(brief, onProgress) => generation.mutateAsync({ eventId, accessToken, brief, onProgress })}
             mode={event.mode}
             pending={generation.isPending}
             disabled={can.busy || tagForm.hasChanges}
             hasUnsavedChanges={tagForm.hasChanges}
+            onRate={(feedbackToken, helpful) => submitAiFeedback(eventId, feedbackToken, helpful)}
           />
         )}
 

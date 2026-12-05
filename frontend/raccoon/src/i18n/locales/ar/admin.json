@@ -72,6 +72,17 @@
     "count_many": "{{count}} مستخدمًا",
     "count_other": "{{count}} مستخدم"
   },
+  "packDetails": {
+    "action": "التفاصيل",
+    "title": "تفاصيل التجربة",
+    "id": "معرّف الباقة",
+    "copyId": "نسخ المعرّف",
+    "claimStatus": "حالة التفعيل",
+    "claimed": "مفعّلة",
+    "unclaimed": "غير مفعّلة",
+    "copied": "المعرف نسخ بنجاح",
+    "copyFailed": "ما قدرنا ننسخ المعرّف"
+  },
   "deletePack": {
     "success": "حذفنا الحزمة بنجاح",
     "title": "حذف الحزمة؟",

@@ -1,14 +1,14 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { Route, Routes } from "react-router-dom";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { server } from "../../../test/server";
 import { API } from "../../../test/handlers";
 import { makeEvent, makeTag } from "../../../test/fixtures";
 import { renderWithProviders } from "../../../test/renderWithProviders";
-import ScanPreviewPage from "./ScanPreviewPage";
+import ScanPreviewDialog from "./ScanPreviewDialog";
 import ScanPreviewFrame from "./ScanPreviewFrame";
 import { PREVIEW_SCREENS, defaultScreenFor } from "./previewScreens";
 
@@ -37,10 +37,6 @@ function render(route) {
   return renderWithProviders(
     <Routes>
       <Route path="/customization/:eventId" element={<p>صفحة التجهيز</p>} />
-      <Route
-        path="/customization/:eventId/preview"
-        element={<ScanPreviewPage />}
-      />
       <Route
         path="/customization/:eventId/preview/frame"
         element={<ScanPreviewFrame />}
@@ -165,70 +161,46 @@ describe("الشاشة اللي داخل الجوال", () => {
   });
 });
 
-describe("صفحة المعاينة", () => {
-  const frameSrc = () =>
-    screen.getByTitle("شاشة المسح كما يشوفها اللاعب").getAttribute("src");
-
-  test("العنوان، والنمط الافتراضي من الجولة، والجوال على القطعة", async () => {
-    mockEvent();
-    render("/customization/e1/preview?tag=t1");
-
-    expect(
-      await screen.findByRole("heading", {
-        level: 1,
-        name: "معاينة صفحات السكان",
-      }),
-    ).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.getByRole("radio", { name: "صيد مفتوح" })).toHaveAttribute(
-        "aria-checked",
-        "true",
-      ),
+describe("نافذة المعاينة", () => {
+  function renderDialog({ mode = "open", tag = event.tags[0] } = {}) {
+    const onOpenChange = vi.fn();
+    renderWithProviders(
+      <ScanPreviewDialog
+        open
+        onOpenChange={onOpenChange}
+        eventId="e1"
+        mode={mode}
+        tag={tag}
+      />,
     );
-    expect(frameSrc()).toContain("/customization/e1/preview/frame?");
-    expect(frameSrc()).toContain("tag=t1");
+    return onOpenChange;
+  }
+
+  test("يفتح الشاشة المناسبة ويعرض القطعة المختارة", async () => {
+    renderDialog({ tag: event.tags[2] });
+
+    const dialog = await screen.findByRole("dialog", { name: "فخ التجميد" });
+    const src = within(dialog).getByTitle("شاشة المسح كما يشوفها اللاعب").getAttribute("src");
+    const url = new URL(src, window.location.origin);
+    expect(url.pathname).toBe("/customization/e1/preview/frame");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      mode: "open",
+      s: "frozen",
+      tag: "t3",
+    });
   });
 
-  test("قطعة فخ تفتح على شاشة فخّها", async () => {
-    mockEvent();
-    render("/customization/e1/preview?tag=t3");
+  test("يتنقل بين الشاشات ويغلق المعاينة من زر الإغلاق", async () => {
+    const onOpenChange = renderDialog({ mode: "seq" });
+    const dialog = await screen.findByRole("dialog", { name: "مسح ناجح" });
 
-    await waitFor(() =>
-      expect(
-        screen.getByRole("combobox", { name: "الشاشة: تجمّدت" }),
-      ).toBeInTheDocument(),
-    );
-  });
+    expect(within(dialog).getByRole("button", { name: "الشاشة السابقة" })).toBeDisabled();
+    await userEvent.click(within(dialog).getByRole("button", { name: "الشاشة التالية" }));
+    expect(dialog).toHaveAccessibleName("قطعة ممسوحة من قبل");
+    await userEvent.click(within(dialog).getByRole("button", { name: "الشاشة السابقة" }));
+    expect(dialog).toHaveAccessibleName("مسح ناجح");
 
-  test("تغيير النمط يحدّث الرابط ويبقى على نفس القطعة", async () => {
-    mockEvent();
-    const { location } = render("/customization/e1/preview?tag=t1");
-
-    await userEvent.click(await screen.findByRole("radio", { name: "تسلسلي" }));
-
-    expect(screen.getByRole("radio", { name: "تسلسلي" })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    const params = new URLSearchParams(location.current.search);
-    expect(params.get("mode")).toBe("seq");
-    expect(params.get("tag")).toBe("t1");
-  });
-
-  test("شاشة مو موجودة في النمط: ترجع «حصّلتها»", async () => {
-    mockEvent();
-    render("/customization/e1/preview?mode=seq&s=boom&tag=t1");
-
-    expect(
-      await screen.findByRole("combobox", { name: "الشاشة: حصّلتها" }),
-    ).toBeInTheDocument();
-  });
-
-  test("«رجوع» لصفحة التجهيز", async () => {
-    mockEvent();
-    const { location } = render("/customization/e1/preview?tag=t1");
-
-    await userEvent.click(await screen.findByRole("link", { name: "رجوع" }));
-    expect(location.current.pathname).toBe("/customization/e1");
+    await userEvent.click(within(dialog).getByRole("button", { name: "إغلاق" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

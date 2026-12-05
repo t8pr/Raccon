@@ -36,7 +36,7 @@ test("«تعديل الباقة» في الصيد المفتوح: ينبّه إ�
 
   const dialog = screen.getByRole("dialog", { name: "تعديل التجربة" });
   expect(dialog).toHaveTextContent("التعديل يعيد ضبط الجولة الحين");
-  expect(dialog).toHaveTextContent("عدد التعديلات المتاحة: 2");
+  expect(dialog).toHaveTextContent("المتاح: 2");
 });
 
 test("«إعادة ضبط الجولة»: يمسح التقدّم والقطع تبقى", () => {

@@ -52,6 +52,7 @@ describe("استعادة الجلسة", () => {
   test.each([401, 403])("%i: يمسح الجلسة", async (status) => {
     server.use(
       http.get(`${API}/users/me`, () => HttpResponse.json({}, { status })),
+      http.post(`${API}/auth/refresh`, () => new HttpResponse(null, { status: 401 })),
     );
 
     const { result } = renderHookWithProviders(() => useAuth());

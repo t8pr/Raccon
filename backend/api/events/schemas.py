@@ -1,5 +1,5 @@
 import uuid
-from pydantic import BaseModel, field_validator, model_validator, Field
+from pydantic import BaseModel, field_validator, model_validator, Field, StrictBool
 from typing import List, Dict, Any, Optional, Literal
 
 class EventCreateRequest(BaseModel):
@@ -97,7 +97,6 @@ class EventRebuildRequest(BaseModel):
 
 class EventGenerateRequest(BaseModel):
     theme: str = Field(default="", max_length=500)
-    tone: str = Field(default="", max_length=150)
     difficulty: Literal["easy", "medium", "hard"]
     expected_players: int = Field(ge=1, le=100, strict=True)
     language: Literal["AR", "EN"]
@@ -109,7 +108,7 @@ class EventGenerateRequest(BaseModel):
     confirm_overwrite: bool = False
 
     # if we are using free form text fileds
-    @field_validator("theme", "tone", mode="before")
+    @field_validator("theme", mode="before")
     @classmethod
     def trim_brief_text(cls, value):
         return value.strip() if isinstance(value, str) else value
@@ -153,3 +152,7 @@ class GeneratedTag(BaseModel):
 
 class GeneratedDraft(BaseModel):
     tags: list[GeneratedTag]
+    
+class EventAiFeedbackRequest(BaseModel):
+    feedback_token: str = Field(min_length=1, max_length=4096)
+    helpful: StrictBool

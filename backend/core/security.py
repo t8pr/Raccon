@@ -7,6 +7,7 @@ SECRET_KEY = settings.SECRET_KEY
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 # for an hour
 REFRESH_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7 # for a week
+FEEDBACK_TOKEN_EXPIRE_MINUTES = 24 * 60 # for a day
 
 def hash_password(password: str) -> str:
     salt = bcrypt.gensalt()
@@ -42,3 +43,11 @@ def create_refresh_token(data: dict) -> str:
         exp_minutes=REFRESH_TOKEN_EXPIRE_MINUTES,
         purpose="refresh"
     )
+
+def create_feedback_token(data: dict) -> str:
+    return generate_token(
+        data=data,
+        exp_minutes=FEEDBACK_TOKEN_EXPIRE_MINUTES,
+        purpose="feedback"
+    )
+

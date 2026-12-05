@@ -64,7 +64,10 @@ describe("ProtectedRoute", () => {
   });
 
   test("توكن منتهي (401): يمسح الجلسة ويروح للدخول", async () => {
-    server.use(http.get(`${API}/users/me`, () => HttpResponse.json({}, { status: 401 })));
+    server.use(
+      http.get(`${API}/users/me`, () => HttpResponse.json({}, { status: 401 })),
+      http.post(`${API}/auth/refresh`, () => new HttpResponse(null, { status: 401 })),
+    );
 
     renderRoutes("/home");
 
