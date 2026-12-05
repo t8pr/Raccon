@@ -123,4 +123,4 @@ describe("المسارات", () => {
 
     expect(document.querySelector("main.main-content")).toBeNull();
   });
-});\
+});
