@@ -2,6 +2,7 @@
   min-height: 100dvh;
 }
 
+/* الناف بار ثابت فوق من shared/layout/Navbar.css؛ هنا بس نمنعه ينضغط داخل الـ flex */
 .store-view .rac-navbar {
   flex-shrink: 0;
 }
@@ -184,6 +185,7 @@
   flex: initial;
 }
 
+/* الفلاتر: الحجم والسعر والترتيب، وزر مسح الفلاتر */
 .store-page__selects {
   display: flex;
   gap: var(--space-2);

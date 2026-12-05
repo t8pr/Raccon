@@ -1,12 +1,10 @@
 import { Link, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Globe } from "lucide-react";
 import MobileMenu from "./MobileMenu";
 import "./Navbar.css";
 
 export default function Navbar({ logo, items = [], account, title, user }) {
-  const { t, i18n } = useTranslation();
-  const next = i18n.resolvedLanguage === "ar" ? "en" : "ar";
+  const { t } = useTranslation();
   const hasMenu = !title && Boolean(user);
 
   const classes = [
@@ -58,17 +56,6 @@ export default function Navbar({ logo, items = [], account, title, user }) {
       )}
 
       <div className="rac-navbar__actions">
-        <button
-          type="button"
-          className="rac-navbar__lang"
-          lang={next}
-          aria-label={t("language.switchTo")}
-          title={t("language.switchTo")}
-          onClick={() => i18n.changeLanguage(next)}
-        >
-          <Globe size={20} aria-hidden="true" />
-        </button>
-
         <div className="rac-navbar__account">{account}</div>
         {hasMenu && <MobileMenu items={items} user={user} />}
       </div>

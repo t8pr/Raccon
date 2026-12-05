@@ -72,6 +72,7 @@ function ClaimContent({ masterAuthHash, auth }) {
 
   return (
     <div className="claim-view">
+      {/* نفس ناف بار باقي الصفحات: الشعار وزر اللغة بس */}
       <Navbar logo={Mark} />
 
       <section className="claim-page" aria-labelledby="claim-title">

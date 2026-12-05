@@ -1,5 +1,6 @@
 .rac-navbar {
   --rac-navbar-gutter: 48px;
+
   position: sticky;
   top: var(--space-6);
   z-index: 50;
@@ -44,6 +45,7 @@
   transition: color 150ms ease;
 }
 
+/* الصفحة الحالية والـ hover: لون النص بس يصير نعناعي، بدون خلفية (مثل اللاندنق) */
 .rac-navbar__link:hover,
 .rac-navbar__link--active {
   color: var(--mint);
@@ -66,24 +68,6 @@
 .rac-navbar__account {
   display: flex;
   align-items: center;
-}
-
-/* زر اللغة: نفس زر اللاندنق */
-.rac-navbar__lang {
-  display: inline-grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--on-panel);
-  cursor: pointer;
-}
-
-.rac-navbar__lang:hover {
-  background: rgb(255 255 255 / 8%);
 }
 
 .rac-navbar a:focus-visible,
@@ -110,8 +94,7 @@
   }
 
   .rac-navbar--menu .rac-navbar__links,
-  .rac-navbar--menu .rac-navbar__account,
-  .rac-navbar--menu .rac-navbar__lang {
+  .rac-navbar--menu .rac-navbar__account {
     display: none;
   }
 
@@ -142,6 +125,8 @@
   }
 }
 
+/* ---------- القائمة الجانبية: نفس قائمة جوال اللاندنق ----------
+   تطلع من بداية الصفحة (يمين بالعربي، يسار بالإنجليزي) مع خلفية معتمة (من ConfirmDialog) */
 .mobile-menu {
   position: fixed;
   inset-block: 0;
@@ -276,6 +261,7 @@
   cursor: pointer;
 }
 
+/* زر اللغة (LanguageSwitcher) جنب تسجيل الخروج بنفس الترتيب */
 .mobile-menu__footer .lang-switch {
   justify-self: start;
   gap: 20px;
@@ -287,11 +273,13 @@
   font-size: 16px;
 }
 
+/* global.css يلوّن a:hover بنفسجي، فنثبّت اللون هنا (مثل قائمة اللاندنق) */
 .mobile-menu__link:hover {
   background: rgb(255 255 255 / 8%);
   color: var(--on-panel);
 }
 
+/* الصفحة الحالية: نص نعناعي مثل روابط الناف بار */
 .mobile-menu__link--active,
 .mobile-menu__link--active:hover {
   background: rgb(255 255 255 / 8%);
