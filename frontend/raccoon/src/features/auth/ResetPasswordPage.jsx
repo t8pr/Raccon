@@ -1,118 +1,131 @@
-// Reset password logic: the email link opens /reset-password?token=...
-// 1. quick check of the link  2. new password form  3. success → back to login
+// Reset password (Figma: auth-v5 E3 Reset → E4 Reset done / E5 Link expired).
+// The email link opens /reset-password?token=... ; POST /auth/reset-password
+// answers "Invalid reset token" (400) when the link expired or was used.
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { resetPassword } from "../../shared/api/authApi";
-import AuthLayout from "./components/AuthLayout/AuthLayout";
-import AuthPromo from "./components/AuthPromo/AuthPromo";
-import ResetPasswordForm from "./components/ResetPasswordForm";
-import AuthStatus from "./components/AuthStatus/AuthStatus";
-import Button from "../../shared/ui/Button/Button";
-import HeroScanAnimation from "./components/HeroScanAnimation";
-import "./auth.css";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { resetPassword } from "../../shared/api/authApi";
+import AuthShell from "./v5/AuthShell";
+import { Field, Btn, Heading, Notice, StatusBadge, PasswordMeter } from "./v5/ui";
+import { checkNewPassword, problemOf } from "./v5/authRules";
 
 export default function ResetPasswordPage() {
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const token = searchParams.get("token") || "";
 
-  // form | success | linkError
-  const [step, setStep] = useState(token ? "form" : "linkError");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [serverError, setServerError] = useState("");
+  const [step, setStep] = useState(token ? "form" : "expired"); // form | done | expired
+  const [values, setValues] = useState({ password: "", confirm: "" });
+  const [errors, setErrors] = useState({});
+  const [banner, setBanner] = useState(null);
+  const [busy, setBusy] = useState(false);
 
-  async function handleReset(newPassword) {
-    if (isSubmitting) {
-      return;
-    }
+  function set(key) {
+    return (e) => {
+      setValues((v) => ({ ...v, [key]: e.target.value }));
+      setErrors({});
+    };
+  }
 
-    setIsSubmitting(true);
-    setServerError("");
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (busy) return;
+    const next = {};
+    const pwError = checkNewPassword(values.password);
+    if (pwError) next.password = t(pwError);
+    if (!values.confirm) next.confirm = t("validation.confirmPasswordRequired");
+    else if (values.confirm !== values.password) next.confirm = t("auth.v5.reset.mismatch");
+    if (Object.keys(next).length) return setErrors(next);
 
+    setBusy(true);
+    setBanner(null);
     try {
-      await resetPassword({ token, newPassword });
-      setStep("success");
-    } catch (error) {
-      if (error.status === 400) {
-        // backend says "Invalid reset token": expired, already used, or broken
-        setStep("linkError");
-      } else if (error.status === 422) {
-        setServerError(t("auth.reset.lengthError"));
-      } else {
-        setServerError(t("auth.reset.saveFailed"));
-      }
+      await resetPassword({ token, newPassword: values.password });
+      setStep("done");
+    } catch (err) {
+      const problem = problemOf(err);
+      if (problem) setBanner(problem);
+      else if (err?.status === 400) setStep("expired");
+      else if (err?.status === 422) setErrors({ password: t("auth.reset.lengthError") });
+      else setErrors({ password: t("auth.reset.saveFailed") });
     } finally {
-      setIsSubmitting(false);
+      setBusy(false);
     }
   }
 
-  const mobileTitles = {
-    form: t("auth.reset.title"),
-    success: t("auth.reset.successTitle"),
-    linkError: t("auth.reset.invalidTitle"),
-  };
+  const bannerNode =
+    banner === "offline" ? (
+      <Notice title={t("auth.v5.offline.title")} text={t("auth.v5.offline.text")} />
+    ) : banner === "server" ? (
+      <Notice title={t("auth.v5.server.title")} text={t("auth.v5.server.text")} />
+    ) : null;
 
   return (
-    <AuthLayout
-      showTabs={false}
-      promo={
-        <AuthPromo
-          scene={<HeroScanAnimation />}
-          mobileTitle={mobileTitles[step]}
-          variant="login"
-        />
-      }
-    >
-      <div className="login-page">
-        {step === "form" && (
-          <ResetPasswordForm
-            onSubmit={handleReset}
-            isSubmitting={isSubmitting}
-            serverError={serverError}
-            onEdit={() => setServerError("")}
-          />
-        )}
+    <AuthShell headline={t("auth.v5.headline.reset")} stepKey={step}>
+      {step === "form" && (
+        <form onSubmit={handleSubmit} noValidate>
+          {bannerNode}
+          <Heading id="auth5-title" title={t("auth.v5.reset.title")} subtitle={t("auth.v5.reset.subtitle")} />
+          <div className="auth5-fields">
+            <div>
+              <Field
+                label={t("auth.v5.reset.new")}
+                name="new-password"
+                type="password"
+                className="auth5-field--ltr"
+                autoComplete="new-password"
+                placeholder={t("auth.v5.password.placeholder")}
+                value={values.password}
+                onChange={set("password")}
+                error={errors.password}
+                autoFocus
+              />
+              <PasswordMeter value={values.password} showChecklist={false} />
+            </div>
+            <Field
+              label={t("auth.v5.reset.confirm")}
+              name="confirm-password"
+              type="password"
+              className="auth5-field--ltr"
+              autoComplete="new-password"
+              placeholder={t("auth.v5.password.placeholder")}
+              value={values.confirm}
+              onChange={set("confirm")}
+              error={errors.confirm}
+            />
+          </div>
+          <div className="auth5-actions">
+            <Btn type="submit" loading={busy}>
+              {t("auth.v5.reset.submit")}
+            </Btn>
+          </div>
+        </form>
+      )}
 
-        {step === "success" && (
-          <AuthStatus
-            tone="success"
-            title={t("auth.reset.successTitle")}
-            text={t("auth.reset.successText")}
-          >
-            <Button
-              variant="primary"
-              fullWidth
-              onClick={() =>
-                navigate("/login", { replace: true, state: { passwordReset: true } })
-              }
-            >
-              {t("auth.backToLogin")}
-            </Button>
-          </AuthStatus>
-        )}
+      {step === "done" && (
+        <div>
+          <StatusBadge kind="done" />
+          <Heading id="auth5-title" title={t("auth.v5.reset.doneTitle")} subtitle={t("auth.v5.reset.doneText")} />
+          <Btn onClick={() => navigate("/login", { replace: true, state: { passwordReset: true } })}>
+            {t("auth.v5.reset.signIn")}
+          </Btn>
+        </div>
+      )}
 
-        {step === "linkError" && (
-          <AuthStatus
-            tone="error"
-            title={t("auth.reset.invalidTitle")}
-            text={t("auth.reset.invalidText")}
-          >
-            <Button
-              variant="primary"
-              fullWidth
-              onClick={() => navigate("/forgot-password", { replace: true })}
-            >
-              {t("auth.reset.requestNew")}
-            </Button>
-
-            <Link className="auth-status__link" to="/login">
-              {t("auth.backToLogin")}
-            </Link>
-          </AuthStatus>
-        )}
-      </div>
-    </AuthLayout>
+      {step === "expired" && (
+        <div>
+          <StatusBadge kind="error" />
+          <Heading id="auth5-title" title={t("auth.v5.reset.expiredTitle")} subtitle={t("auth.v5.reset.expiredText")} />
+          <Btn onClick={() => navigate("/forgot-password", { replace: true })}>{t("auth.v5.reset.requestNew")}</Btn>
+          <p className="auth5-foot">
+            {t("auth.v5.reset.remembered")}{" "}
+            <button type="button" className="auth5-link" onClick={() => navigate("/login", { replace: true })}>
+              {t("auth.v5.reset.signIn")}
+            </button>
+          </p>
+        </div>
+      )}
+    </AuthShell>
   );
 }

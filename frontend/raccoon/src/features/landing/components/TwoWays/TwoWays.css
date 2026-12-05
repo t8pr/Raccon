@@ -1,0 +1,190 @@
+.two-ways__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+}
+
+.mode-ticket {
+  --cut: 12px;
+  --strip-h: 96px; /* ارتفاع الشريط تحت (الفتحتين تمشي معه) */
+  --strip: var(--accent);
+  --strip-text: var(--on-dark);
+  --dot: #9b8fe0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--lift-speed);
+}
+
+.mode-ticket:hover {
+  color: inherit;
+  transform: translateY(var(--lift-card));
+}
+
+.mode-ticket--open {
+  --strip: var(--mint);
+  --strip-text: var(--ink);
+  --dot: var(--mint);
+}
+
+/* الفتحتين على الخط الفاصل */
+.mode-ticket::before,
+.mode-ticket::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - var(--strip-h) - var(--cut));
+  width: calc(var(--cut) * 2);
+  height: calc(var(--cut) * 2);
+  border-radius: 50%;
+  background: var(--landing-bg);
+}
+
+.mode-ticket::before {
+  left: calc(var(--cut) * -1);
+}
+
+.mode-ticket::after {
+  right: calc(var(--cut) * -1);
+}
+
+.mode-ticket__top {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 330px;
+  padding: 32px 36px;
+  background: var(--night);
+  overflow: hidden;
+}
+
+.mode-ticket__glow {
+  position: absolute;
+  z-index: -1;
+  top: -160px;
+  inset-inline-end: -140px;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  background: rgb(105 92 183 / 70%);
+  filter: blur(90px);
+}
+
+.mode-ticket__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 10%);
+  color: var(--on-panel);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.mode-ticket__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.mode-ticket__lead {
+  margin: 32px 0 0;
+  color: var(--on-dark);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.mode-ticket__text {
+  margin: auto 0 0;
+  color: var(--on-panel-muted);
+  font-size: 19px;
+}
+
+.mode-ticket__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--strip-h);
+  padding: 0 40px;
+  border-top: 2px dashed rgb(244 251 248 / 70%);
+  background: var(--strip);
+  color: var(--strip-text);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.mode-ticket__bottom span:last-child {
+  font-size: 28px;
+  font-weight: 500;
+}
+
+
+/* الجوال: التذكرتين جنب بعض، بمقاسات أصغر */
+@media (max-width: 767px) {
+  .two-ways__grid {
+    gap: var(--space-3);
+  }
+
+  .mode-ticket {
+    --cut: 9px;
+    --strip-h: 72px;
+    border-radius: 20px;
+  }
+
+  .mode-ticket__top {
+    min-height: 230px;
+    padding: 14px;
+  }
+
+  .mode-ticket__glow {
+    top: -100px;
+    inset-inline-end: -100px;
+    width: 220px;
+    height: 220px;
+    filter: blur(60px);
+  }
+
+  .mode-ticket__pill {
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .mode-ticket__dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .mode-ticket__lead {
+    margin-top: 16px;
+    font-size: 19px;
+    line-height: 1.4;
+  }
+
+  .mode-ticket__text {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .mode-ticket__bottom {
+    padding: 0 14px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  /* نص الشريط (الكلمات تحت) مقاسه 28px في اللابتوب، فنصغّره هنا بالذات */
+  .mode-ticket__bottom span:last-child {
+    font-size: 14px;
+    font-weight: 700;
+  }
+}

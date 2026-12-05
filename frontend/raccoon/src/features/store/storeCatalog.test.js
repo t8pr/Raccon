@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { CHECKOUT_LINKS } from "./checkoutLinks";
-import { STORE_PACKAGES, filterAndSort } from "./storeCatalog";
+import { CHECKOUT_LINKS } from "../../shared/checkout/checkoutLinks";
+import { STORE_PACKAGES } from "../../shared/checkout/storePackages";
+import { filterAndSort } from "./storeCatalog";
 
 const all = { mode: "all", size: "all", sort: "default" };
 const ids = (list) => list.map((pkg) => pkg.id);

@@ -1,18 +1,6 @@
-// المتجر: البكجات الثمانية، الفلاتر، الترتيب. دوال خالصة.
-import { MODE, MODE_OPTIONS } from "../../shared/constants/modes";
-import { PACK_SIZES } from "../../shared/constants/packSizes";
-import { CHECKOUT_LINKS } from "./checkoutLinks";
+// المتجر: الفلاتر والترتيب (دوال خالصة). البكجات نفسها في shared/checkout/storePackages.
+import { MODE_OPTIONS } from "../../shared/constants/modes";
 import i18n from "../../i18n";
-
-// قائمة ثابتة: كل طريقة لعب × كل حجم. لا تعتمد على تجارب الأدمن ولا على الخادم.
-export const STORE_PACKAGES = [MODE.SEQUENTIAL, MODE.OPEN].flatMap((mode) =>
-  PACK_SIZES.map((size) => ({
-    ...size,
-    mode,
-    id: `${mode}-${size.pieces}`,
-    purchaseUrl: CHECKOUT_LINKS[`${mode}-${size.pieces}`],
-  })),
-);
 
 // label getter: يقرأ الترجمة وقت العرض حسب اللغة الحالية
 const option = (value, key) => ({

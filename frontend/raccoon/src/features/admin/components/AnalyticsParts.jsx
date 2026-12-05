@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import Button from "../../../shared/ui/Button/Button";
 import FilterBar from "../../../shared/ui/FilterBar/FilterBar";
 import InlineMessage from "../../../shared/ui/InlineMessage/InlineMessage";
+import LogoLoader from "../../../shared/ui/PageLoader/LogoLoader";
 
 export const useAnalyticsT = () =>
   useTranslation(undefined, { keyPrefix: "admin.analytics" });
@@ -135,9 +136,7 @@ export function LoadState({ query, children }) {
 
   if (query.isPending) {
     return (
-      <p className="admin-exp__state" role="status">
-        {t("loading")}
-      </p>
+      <LogoLoader label={t("loading")} />
     );
   }
 

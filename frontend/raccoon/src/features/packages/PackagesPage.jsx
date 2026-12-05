@@ -11,6 +11,7 @@ import EventPackCard from "./components/EventPackCard";
 import { PACKAGE_FILTERS, filterPackages } from "./packageItems";
 import "./PackagesPage.css";
 import { useTranslation } from "react-i18next";
+import LogoLoader from "../../shared/ui/PageLoader/LogoLoader";
 
 /*
   صفحة «التجارب» (باقاتي): كل جولات المستخدم، فلترة حسب طريقة اللعب، وفتح التخصيص.
@@ -52,7 +53,7 @@ function PackagesContent({ auth }) {
       </div>
     );
   } else if (eventsQuery.isPending) {
-    content = <p role="status">{t("packages.loading")}</p>;
+    content = <LogoLoader label={t("packages.loading")} />;
   } else if (eventsQuery.isError) {
     content = (
       <div className="packages-page__empty">

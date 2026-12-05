@@ -1,0 +1,107 @@
+/* ==========================================
+   Landing — تنسيق الصفحة العام (Figma: Landing v3.1 · smooth).
+   كل قسم له CSS خاص في مجلده. الألوان والمسافات من global.css.
+========================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+.landing {
+  --landing-max: 1280px;
+  --landing-nav-h: 104px;
+  --landing-gutter: var(--space-6);
+  --section-space: 96px; /* المسافة فوق وتحت كل قسم */
+  --landing-bg: var(--surface);
+  --hard-shadow: 0 8px 0 var(--ink);
+  /* أي نص فوق خلفية غامقة (كحلي / بنفسجي / أخضر) */
+  --on-dark: #fafcfb;
+  --on-panel: var(--on-dark);
+  --on-primary: var(--on-dark);
+  --on-accent: var(--on-dark);
+  /* حركة الـ hover الموحّدة (نفس بطاقات الفريق): كل مكوّن يستخدمها في ملفه */
+  --lift-card: -5px;
+  --lift-button: -3px;
+  --lift-speed: 200ms ease;
+  background: var(--landing-bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+.landing-section {
+  scroll-margin-top: var(--landing-nav-h);
+  padding: var(--section-space) var(--landing-gutter);
+}
+
+.landing-section__inner {
+  max-width: var(--landing-max);
+  margin: 0 auto;
+}
+
+/* أزرار على شكل روابط (نفس ستايل Button المشترك) */
+.landing a.ui-button {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+/* كل الأزرار-الروابط: لما تأشّر عليها ترتفع شوي (الظل واللون من Button.css) */
+.landing a.ui-button {
+  transition:
+    transform var(--lift-speed),
+    background-color var(--lift-speed),
+    box-shadow var(--lift-speed);
+}
+
+.landing a.ui-button:hover {
+  transform: translateY(var(--lift-button));
+}
+
+/* تقليل الحركة: نصفّر الرفع مرة وحدة هنا، وكل المكوّنات تتبعه */
+@media (prefers-reduced-motion: reduce) {
+  .landing {
+    --lift-card: 0px;
+    --lift-button: 0px;
+  }
+}
+
+/* ---------- ظهور الأقسام مع التمرير ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 450ms ease,
+    transform 450ms ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .landing {
+    --landing-nav-h: 80px;
+    --landing-gutter: var(--space-4);
+    padding-bottom: 88px; /* مكان شريط الطلب الثابت */
+  }
+
+  .landing {
+    --section-space: 64px;
+  }
+}

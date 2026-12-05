@@ -1,0 +1,56 @@
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: var(--canvas);
+  animation: page-loader-in 200ms ease;
+}
+
+/* حركة الشعار (SVG فيه الحركة) */
+.page-loader__art {
+  display: block;
+  width: min(360px, 85vw); /* الملف فيه مساحة حول الشعار للموجات */
+  height: auto;
+}
+
+/* داخل الصفحات (LogoLoader): طبقة شبه شفافة تغطي الشاشة كاملة، والحركة في النص.
+   الصفحة تبان من تحتها بشكل خفيف عشان المستخدم يعرف إنه ما زال في نفس المكان */
+.logo-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 900; /* تحت لودر تنقّل الصفحات (1000) */
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--canvas) 88%, transparent);
+  animation: page-loader-in 200ms ease;
+}
+
+.logo-loader__art {
+  display: block;
+  max-width: 85vw;
+  height: auto;
+}
+
+.page-loader__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes page-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-loader,
+  .page-loader {
+    animation: none;
+  }
+}

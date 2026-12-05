@@ -8,6 +8,9 @@ export const handlers = [
   // AuthProvider يجلب الحساب عند وجود توكن
   http.get(`${API}/users/me`, () => HttpResponse.json(testUser)),
 
+  // auth-v5 · email-first sign-in: the account exists unless a test says otherwise
+  http.post(`${API}/auth/check-account`, () => HttpResponse.json({ exists: true })),
+
   // بث المتصدرين المباشر (SSE): يفتح وما يرسل شي، لين الاختبار يحدد غير كذا بـ sseResponse
   http.get(`${API}/journey/leaderboard/:eventId/stream`, () => sseResponse([])),
 ];

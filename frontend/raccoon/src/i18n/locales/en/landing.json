@@ -1,0 +1,226 @@
+{
+  "nav": {
+    "label": "Page navigation",
+    "how": "Your journey with Raccon",
+    "packs": "Packs",
+    "forWho": "Features",
+    "team": "Team",
+    "faq": "FAQ",
+    "login": "Log in",
+    "account": "My account",
+    "order": "Order a pack",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "home": "Raccon — back to top"
+  },
+  "hero": {
+    "titleLine1": "Turn any place",
+    "titleLine2": "into a real adventure",
+    "subtitle": "Raccon lets you transform any physical space into a customized interactive experience; place smart NFC tags anywhere so visitors can tap their phones to explore, solve challenges, and track progress in real time.",
+    "cta": "Order your pack",
+    "secondary": "Get to know Raccon",
+    "badge": "You found it! +1",
+    "logoAlt": "Raccon logo"
+  },
+  "inAction": {
+    "chip": "Inside Raccon",
+    "titleLine1": "Scan the piece…",
+    "titleLine2": "and start the adventure",
+    "text": "As soon as you bring your phone close to an NFC piece, a new stage of the challenge opens: a hint that brings you closer to the goal, or a trap that shakes things up, with points and the leaderboard updating live.",
+    "cta": "Order your pack",
+    "points": [
+      "Easy to place anywhere",
+      "Scan straight from your phone, no app needed",
+      "Live points and ranking on the leaderboard"
+    ],
+    "flow": "Scan the piece, get the clue, collect points"
+  },
+  "how": {
+    "chip": "Your journey with Raccon",
+    "title": "From the box to the leaderboard",
+    "steps": [
+      {
+        "title": "Buy",
+        "text": "Pick a pack of 6 to 21 pieces."
+      },
+      {
+        "title": "Claim",
+        "text": "Scan the claim link and the pack joins your account."
+      },
+      {
+        "title": "Customize",
+        "text": "Write clues and add images and traps to each piece."
+      },
+      {
+        "title": "Play",
+        "text": "Players scan the pieces with their phones, no app needed."
+      },
+      {
+        "title": "Compete",
+        "text": "Points and ranks update live."
+      }
+    ]
+  },
+  "modes": {
+    "chip": "Choose how to play",
+    "title": "Two ways to play",
+    "sequential": {
+      "title": "Sequential",
+      "lead": "One path, clue after clue.",
+      "text": "Each piece leads you to the next.",
+      "tags": "Tours · Museums · Place discovery"
+    },
+    "open": {
+      "title": "Open hunt",
+      "lead": "Roam freely and find them all.",
+      "text": "Any order: collect points and race for the top.",
+      "tags": "Events · Universities · Team days"
+    }
+  },
+  "features": {
+    "chip": "Features",
+    "title": "Everything that makes the game fun",
+    "traps": {
+      "title": "Traps",
+      "text": "Freeze, boom and choose: surprises that shake up the ranking in open hunts.",
+      "freeze": "Freeze trap",
+      "boom": "Boom trap",
+      "choose": "Choose trap",
+      "chip": "Thrill & competition",
+      "freezeText": "Freezes the player for a few seconds before they can scan the next piece.",
+      "boomText": "Takes a point from the player who scans it and shakes up the ranking.",
+      "chooseText": "The player picks a trap and plants it in a piece for someone else.",
+      "boomLabel": "Boom trap",
+      "freezeLabel": "Freeze trap",
+      "chooseLabel": "Choose trap",
+      "freezeShort": "Freeze",
+      "boomShort": "Boom",
+      "chooseShort": "Choose"
+    },
+    "characters": {
+      "title": "Raccon characters",
+      "text": "Every player picks a character that shows next to them on the leaderboard.",
+      "chip": "Raccon characters",
+      "hint": "Pick your character, then try a scan on the leaderboard."
+    },
+    "leaderboard": {
+      "title": "Live leaderboard",
+      "text": "Points and ranks update with every scan.",
+      "try": "Try a +1 scan",
+      "you": "You",
+      "chip": "Instant leaderboard",
+      "cardTitle": "Live leaderboard"
+    },
+    "occasions": {
+      "title": "For every gathering",
+      "text": "Companies, get-togethers, cafés, universities and parties. The pieces reset for new rounds.",
+      "items": [
+        {
+          "title": "Company events",
+          "text": "Team building and creative ice-breakers in the office or at conferences."
+        },
+        {
+          "title": "Get-togethers",
+          "text": "Turn family and friends gatherings into a challenge full of laughs."
+        },
+        {
+          "title": "Cafés and universities",
+          "text": "Interactive experiences that get visitors and students exploring the place."
+        },
+        {
+          "title": "Parties and occasions",
+          "text": "An unusual touch for parties and private openings."
+        }
+      ],
+      "chip": "For every place"
+    }
+  },
+  "packs": {
+    "chip": "Store",
+    "title": "Choose your pack size",
+    "inside": "In every box: NFC pieces · a piece holder · a claim-link card",
+    "bulk": "Need a bigger quantity for a company or event?",
+    "bulkButton": "Need a bigger quantity for a company or event? Contact us",
+    "bulkSubject": "Bulk Raccon order",
+    "modeHint": "Choose how to play, then the pack size."
+  },
+  "story": {
+    "chip": "The Raccon story",
+    "title": "From a Sketch on a Whiteboard to a Complete Platform",
+    "text": "Before Raccon became an idea, four students were brought together by passion and the desire to build something different. It all started with brainstorming and sharing ideas. Over three months of planning, designing, and coding, we turned our initial sketches on a whiteboard into a fully developed platform. Today, we're excited to share the first version of Raccon, our graduation project at Tuwaiq Academy's Holberton School Bootcamp.",
+    "tryIt": "Try Raccon: raccon.app",
+    "repo": "GitHub repo",
+    "demo": "Watch the project demo"
+  },
+  "team": {
+    "chip": "Team",
+    "title": "Meet the Raccon team",
+    "text": "Four Holberton School graduates from Tuwaiq Academy who took Raccon from an idea to a platform.",
+    "members": {
+      "osama": {
+        "name": "Osama Alhamdan",
+        "role": "Tech lead · Full-stack"
+      },
+      "abdulrahman": {
+        "name": "Abdulrahman Alsalhi",
+        "role": "Frontend lead · Solution Architect"
+      },
+      "eman": {
+        "name": "Eman Hamdan",
+        "role": "UX & business · Frontend"
+      },
+      "ghaida": {
+        "name": "Ghaida Alsabti",
+        "role": "QA · Backend"
+      }
+    },
+    "characters": {
+      "sakhr": "Sakhr",
+      "dehem": "Dehem",
+      "mento": "Mantu",
+      "ghamda": "Ghamda"
+    }
+  },
+  "faq": {
+    "chip": "FAQ",
+    "title": "Got a question?",
+    "items": [
+      {
+        "q": "Do players need to download an app?",
+        "a": "No. Players tap their phone on the piece and the game opens in the browser."
+      },
+      {
+        "q": "Which phones work?",
+        "a": "Any phone with NFC, and most modern phones have it."
+      },
+      {
+        "q": "Can I use the same pieces more than once?",
+        "a": "Yes. You can reset the pack for a new round with the rebuild code."
+      },
+      {
+        "q": "How do I pay and receive the pack?",
+        "a": "Order from the Raccon store, pay through rmz, and the pack arrives ready."
+      }
+    ]
+  },
+  "finalCta": {
+    "title": "Ready to create your first experience?",
+    "text": "Order your pack today and set up your first adventure in minutes.",
+    "cta": "Order your pack",
+    "contact": "Contact us"
+  },
+  "footer": {
+    "tagline": "Turn any place into an interactive adventure.",
+    "raccon": "Raccon",
+    "account": "Your account",
+    "login": "Log in",
+    "register": "Create account",
+    "claim": "Claim a pack",
+    "follow": "Follow us",
+    "rights": "© 2026 Raccon · Riyadh, Saudi Arabia",
+    "privacy": "Privacy policy",
+    "terms": "Terms and conditions",
+    "shipping": "Shipping and returns",
+    "contact": "Contact us"
+  }
+}

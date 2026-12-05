@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, BackgroundTasks, Response, Request, HTTPException, status
 from services.auth_service import AuthService
 from models.user import User
-from api.auth.schemas import UserRegister, UserLogin, Token, ChangePassword, ForgotPassword, ResetPassword, GoogleLoginRequest
+from api.auth.schemas import UserRegister, UserLogin, Token, ChangePassword, ForgotPassword, ResetPassword, GoogleLoginRequest, CheckAccount
 from api.auth.dependencies import get_current_user
 from fastapi.security import OAuth2PasswordRequestForm
 from core.config import settings
@@ -36,6 +36,11 @@ def _clear_refresh_cookie(response: Response):
 def register_user(user_data: UserRegister, service: AuthService = Depends()):
     user = service.register_user(**user_data.model_dump())
     return {"message": "User registered successfully", "user_id": user.id}
+
+@router.post("/check-account")
+def check_account(request: CheckAccount, service: AuthService = Depends()):
+    return {"exists": service.account_exists(request.identifier)}
+
 
 @router.post("/login", response_model=Token)
 def login_user(
