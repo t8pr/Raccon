@@ -6,7 +6,7 @@
 |---|---|
 | Landing page | https://raccon.app |
 | Deployed application | https://raccon.app/login (accounts, store, customization and scanning) |
-| YouTube demo video | [TO FILL] |
+| YouTube demo video | https://youtu.be/jX8ua591uK8 |
 | GitHub repository | https://github.com/t8pr/Raccon |
 | Landing page source code | [`frontend/raccoon/src/features/landing`](https://github.com/t8pr/Raccon/tree/Dev/frontend/raccoon/src/features/landing) |
 
