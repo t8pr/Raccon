@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import { server } from "../../test/server";
 import { API } from "../../test/handlers";
-import { setToken } from "../auth/tokenStore";
+import { getToken, setToken } from "../auth/tokenStore";
 import { apiRequest, authRequest } from "./apiClient";
 
 // يسجّل وش وصل للخادم الوهمي
@@ -73,11 +73,54 @@ describe("apiRequest", () => {
     vi.resetModules();
     const { apiRequest: request } = await import("./apiClient");
 
-    await expect(request("/x")).rejects.toThrow("REACT_APP_API_URL");
+    await expect(request("/x")).rejects.toThrow("عنوان الواجهة الخارجية غير مضبوط");
   });
 });
 
 describe("authRequest", () => {
+  test("refreshes an expired access token and retries the original request once", async () => {
+    setToken("expired");
+    const requests = [];
+    const refresh = vi.fn(({ request }) => {
+      expect(request.credentials).toBe("include");
+      expect(request.headers.get("authorization")).toBeNull();
+      return HttpResponse.json({ access_token: "refreshed" });
+    });
+    server.use(
+      http.post(`${API}/auth/refresh`, refresh),
+      http.patch(`${API}/things/1`, async ({ request }) => {
+        const token = request.headers.get("authorization");
+        requests.push({ token, body: await request.json() });
+        return token === "Bearer refreshed"
+          ? HttpResponse.json({ ok: true })
+          : new HttpResponse(null, { status: 401 });
+      }),
+    );
+
+    const json = { title: "New title" };
+    await expect(authRequest("/things/1", { method: "PATCH", json }))
+      .resolves.toEqual({ ok: true });
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(getToken()).toBe("refreshed");
+    expect(requests).toEqual([
+      { token: "Bearer expired", body: json },
+      { token: "Bearer refreshed", body: json },
+    ]);
+  });
+
+  test("clears the session when the refresh cookie is rejected", async () => {
+    setToken("expired");
+    const request = vi.fn(() => new HttpResponse(null, { status: 401 }));
+    server.use(
+      http.get(`${API}/me`, request),
+      http.post(`${API}/auth/refresh`, () => new HttpResponse(null, { status: 401 })),
+    );
+
+    await expect(authRequest("/me")).rejects.toMatchObject({ status: 401 });
+    expect(getToken()).toBeNull();
+    expect(request).toHaveBeenCalledOnce();
+  });
+
   test("يضيف التوكن المحفوظ تلقائيًا", async () => {
     setToken("tok-1");
     const seen = capture("get", "/me");

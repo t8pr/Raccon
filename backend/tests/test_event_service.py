@@ -1,4 +1,5 @@
 import json
+from contextlib import nullcontext
 
 import pytest
 import httpx
@@ -8,6 +9,8 @@ from fastapi.testclient import TestClient
 import uuid
 from models import Event, EventTag, JourneyProgress, Pack, Tag, User
 from api.auth.dependencies import get_current_user
+from core.security import ALGORITHM, SECRET_KEY, create_access_token, create_feedback_token
+import jwt
 from api.events.router import router
 from api.events.schemas import EventSetupRequest, TagConfig, TagContent
 from services.event_service import EventService
@@ -89,6 +92,7 @@ def event_service(session, event, pack, tag):
         ("mixed", "user", True),
         ("all_traps", "admin", False),
         ("incomplete", "user", True),
+        ("interrupted", "user", True),
         ("mixed", "user", False),
     ],
 )
@@ -97,7 +101,8 @@ def test_generate_content_endpoint(
 ):
     pack.mode = "open"
     user.role = role
-    event_service.users = Mock(spec=["reserve_ai_attempt"])
+    event_service.users = Mock(spec=["reserve_ai_attempt", "get_by_id"])
+    event_service.users.get_by_id.return_value = user
     event_service.users.reserve_ai_attempt.return_value = quota_available
     quota_commits = int(role != "admin" and quota_available)
     second_tag = Tag(pack_id=pack.id, static_hash="second", sequence_num=2)
@@ -131,23 +136,47 @@ def test_generate_content_endpoint(
     app.dependency_overrides[EventService] = lambda: event_service
 
     brief = {
-        "theme": "Museum", "tone": "Playful", "difficulty": "easy",
+        "theme": "Museum", "difficulty": "easy",
         "expected_players": 3, "language": "EN", "include_traps": True,
         "player_types": ["family", "friends"], "hiding_places": {"2": "By the door"},
     }
+    draft_json = json.dumps({"tags": entries})
+    split_at = len(draft_json) // 2
+    provider_events = [
+        {
+            "type": "content_block_start",
+            "index": 0,
+            "content_block": {"type": "tool_use", "name": "submit_generated_draft"},
+        },
+        *[
+            {
+                "type": "content_block_delta",
+                "index": 0,
+                "delta": {"type": "input_json_delta", "partial_json": fragment},
+            }
+            for fragment in ("", draft_json[:split_at], draft_json[split_at:])
+        ],
+        {"type": "content_block_stop", "index": 0},
+        {"type": "message_delta", "delta": {"stop_reason": "tool_use"}},
+    ]
+    if draft_type != "interrupted":
+        provider_events.append({"type": "message_stop"})
+
     claude_response = httpx.Response(
         200,
         request=httpx.Request("POST", "https://api.anthropic.com/v1/messages"),
-        json={
-            "stop_reason": "tool_use",
-            "content": [{"type": "tool_use", "name": "submit_generated_draft", "input": {"tags": entries}}],
-        },
+        headers={"content-type": "text/event-stream"},
+        text="".join(f"data: {json.dumps(event)}\n\n" for event in provider_events),
     )
-    with TestClient(app, raise_server_exceptions=False) as client:
+    with TestClient(app) as client:
         with (
             patch("services.ai_service.settings.ANTHROPIC_API_KEY", "test-key"),
-            patch("services.ai_service.httpx.post", return_value=claude_response) as generate,
+            patch("services.ai_service.mlflow.start_span_no_context") as span,
+            patch("services.ai_service.httpx.stream", return_value=nullcontext(claude_response)) as generate,
+            patch("api.events.router.Session", return_value=nullcontext(session)),
+            patch("api.events.router.EventService", return_value=event_service),
         ):
+            span.return_value.trace_id = "test-trace"
             path = f"/events/{event.id}/generate-content"
             unconfirmed = client.post(path, json=brief)
             assert unconfirmed.status_code == 409
@@ -168,7 +197,7 @@ def test_generate_content_endpoint(
                 assert existing.content == {"hint": "Old hint", "image": "old-image"}
                 return
             generate.assert_called_once()
-            assert "1-255 characters" in generate.call_args.kwargs["json"]["system"]
+            assert generate.call_args.kwargs["json"]["stream"] is True
             provider_brief = json.loads(generate.call_args.kwargs["json"]["messages"][0]["content"])["brief"]
             assert provider_brief["player_types"] == brief["player_types"]
             assert provider_brief["hiding_places"] == brief["hiding_places"]
@@ -176,9 +205,26 @@ def test_generate_content_endpoint(
         readback = client.get(f"/events/{event.id}")
 
     assert readback.status_code == 200
-    if draft_type != "incomplete":
-        assert response.status_code == 200
-        assert response.json() == readback.json()
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    events = []
+    for block in response.text.strip().split("\n\n"):
+        event_line, data_line = block.splitlines()
+        events.append((event_line.removeprefix("event: "), json.loads(data_line.removeprefix("data: "))))
+
+    assert events[0] == ("started", {"total": 2})
+    assert events[1:-1] == [
+        ("tag_generated", {"slot": entry["slot"]}) for entry in entries
+    ]
+    if draft_type not in {"incomplete", "interrupted"}:
+        kind, result = events[-1]
+        assert kind == "completed"
+        assert result["event"] == readback.json()
+        claims = jwt.decode(result["feedback_token"], SECRET_KEY, algorithms=[ALGORITHM])
+        assert claims["sub"] == str(user.id)
+        assert claims["event_id"] == str(event.id)
+        assert claims["trace_id"] == "test-trace"
+        assert claims["purpose"] == "feedback"
         expected_content = {"hint": "New hint"}
         if draft_type == "all_traps":
             expected_content["boom"] = 1
@@ -186,10 +232,49 @@ def test_generate_content_endpoint(
         assert saved[second_tag.id].content == {"hint": "Trap hint", "freeze": 20}
         event_service.storage_service.delete_image.assert_called_once_with("old-image")
     else:
-        assert response.status_code == 500
+        assert events[-1] == ("error", {"code": "generation_failed"})
         assert existing.content == {"hint": "Old hint", "image": "old-image"}
         assert session.commit.call_count == quota_commits
         event_service.storage_service.delete_image.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("token_kind", "expected_status"),
+    [("matching", 204), ("other_event", 400), ("other_user", 400), ("access", 400)],
+)
+def test_ai_feedback_only_records_votes_for_the_matching_generation(
+    event_service, user, event, token_kind, expected_status,
+):
+    event_service.events.get_event = Mock(return_value=event)
+    claims = {"sub": str(user.id), "event_id": str(event.id), "trace_id": "test-trace"}
+    if token_kind == "other_event":
+        claims["event_id"] = str(uuid.uuid4())
+    elif token_kind == "other_user":
+        claims["sub"] = str(uuid.uuid4())
+    token = (
+        create_access_token(claims)
+        if token_kind == "access"
+        else create_feedback_token(claims)
+    )
+
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_current_user] = lambda: user
+    app.dependency_overrides[EventService] = lambda: event_service
+
+    with TestClient(app) as client, patch("services.event_service.mlflow.log_feedback") as log:
+        response = client.post(
+            f"/events/{event.id}/ai-feedback",
+            json={"feedback_token": token, "helpful": False},
+        )
+        assert response.status_code == expected_status
+        if expected_status == 204:
+            log.assert_called_once()
+            assert log.call_args.kwargs["trace_id"] == "test-trace"
+            assert log.call_args.kwargs["name"] == "clues_useful"
+            assert log.call_args.kwargs["value"] is False
+        else:
+            log.assert_not_called()
 
 
 def test_sequential_pack_rejects_traps(

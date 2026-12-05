@@ -4,6 +4,12 @@
   "loading": "Loading the package...",
   "discardConfirm": "You have unsaved changes. Discard them and move to another piece?",
   "aiEvent": {
+      "rating": {
+      "question": "How do you find the clues?",
+      "helpful": "Helpful",
+      "unhelpful": "Not helpful",
+      "thanks": "We recieved your feedback, thank you"
+    },
     "generate": "Generate clues",
     "saveBeforeGenerate": "Save or discard your tag edits before generating.",
     "generated": "Clues generated. You can review them in the tag editor.",
@@ -54,7 +60,10 @@
       "inputLabel": "Hiding spot for piece {{number}}",
       "placeholder": "Example: Outside the bedroom door",
       "help": "Describe each spot in a few words and AI will turn it into a clue. Players only see the clue."
-    }
+    },
+    "progressLabel": "Clue generation progress",
+    "cluesGenerated": "{{done}} of {{total}} clues generated",
+    "savingClues": 	"Saving clues…"
   },
   "participants": {
     "inputLabel": "Number of participants",

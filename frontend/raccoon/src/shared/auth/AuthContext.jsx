@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -26,6 +27,7 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(() => createSession(getToken()));
 
   const [accountDeleted, setAccountDeleted] = useState(false);
+  const deletingAccount = useRef(false);
 
   const accessToken = session.token;
   const profileKey = queryKeys.profile(accessToken);
@@ -72,6 +74,8 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     return subscribeTokenChange((nextToken) => {
+      if (nextToken === null && deletingAccount.current) return;
+
       setSession((prev) => {
         if (prev.token === nextToken) return prev;
 
@@ -114,7 +118,10 @@ export function AuthProvider({ children }) {
   }
 
   async function markAccountDeleted() {
+    // Clear the stored credentials now, but keep the confirmation dialog mounted.
+    deletingAccount.current = true;
     clearToken();
+    deletingAccount.current = false;
     setAccountDeleted(true);
     await queryClient.cancelQueries({
       queryKey: profileKey,

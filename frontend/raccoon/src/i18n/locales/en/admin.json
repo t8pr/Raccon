@@ -68,6 +68,17 @@
     "count_one": "{{count}} user",
     "count_other": "{{count}} users"
   },
+  "packDetails": {
+    "action": "Details",
+    "title": "Experience details",
+    "id": "Pack ID",
+    "copyId": "Copy ID",
+    "claimStatus": "Claim status",
+    "claimed": "Claimed",
+    "unclaimed": "Unclaimed",
+    "copied": "Pack ID copied",
+    "copyFailed": "Couldn’t copy the pack ID"
+  },
   "deletePack": {
     "success": "Pack deleted successfully",
     "title": "Delete pack?",

@@ -4,6 +4,7 @@ import { http, HttpResponse, delay } from "msw";
 import { Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import i18n from "../../../i18n";
 import { server } from "../../../test/server";
 import { API } from "../../../test/handlers";
 import { makeEvent, makeTag } from "../../../test/fixtures";
@@ -177,7 +178,7 @@ describe("مسودة: حفظ القطع", () => {
     ).toBeInTheDocument();
   });
 
-  test("زر واحد «حفظ»، متاح للقطعة اللي ما انحفظت حتى بدون كتابة", async () => {
+  test("«حفظ» متاح للقطعة اللي ما انحفظت حتى بدون كتابة، والمعاينة متاحة", async () => {
     mockEventServer(makeEvent());
     renderPage();
     await ready();
@@ -187,7 +188,7 @@ describe("مسودة: حفظ القطع", () => {
       within(actions)
         .getAllByRole("button")
         .map((b) => b.textContent),
-    ).toEqual(["حفظ"]);
+    ).toEqual(["حفظ", "معاينة"]);
     expect(screen.getByRole("button", { name: "حفظ" })).toBeEnabled();
   });
 
@@ -200,7 +201,7 @@ describe("مسودة: حفظ القطع", () => {
     expect(screen.getByText("10/255")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
 
-    expect(await screen.findByText("انحفظت القطعة 01")).toBeInTheDocument();
+    expect(await screen.findByText("انحفظت القطعة 01.")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(requests).toEqual([
       {
@@ -251,7 +252,7 @@ describe("مسودة: حفظ القطع", () => {
     await userEvent.type(seconds, "45");
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
 
-    await screen.findByText("انحفظت القطعة 01");
+    await screen.findByText("انحفظت القطعة 01.");
     expect(requests[0].body.tags_config).toEqual([
       { tag_id: "t1", tag_type: "trap", content: { freeze: 45 } },
     ]);
@@ -281,7 +282,7 @@ describe("مسودة: حفظ القطع", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
 
-    await screen.findByText("انحفظت القطعة 01");
+    await screen.findByText("انحفظت القطعة 01.");
     expect(requests.map((r) => r.type)).toEqual(["upload", "setup"]);
     expect(requests[1].body.tags_config[0].content).toEqual({
       hint: "",
@@ -318,7 +319,7 @@ describe("مسودة: حفظ القطع", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
 
-    await screen.findByText("انحفظت القطعة 01");
+    await screen.findByText("انحفظت القطعة 01.");
     expect(requests[0].body.tags_config).toEqual([
       { tag_id: "t1", tag_type: "clue", content: { hint: "" } },
     ]);
@@ -345,7 +346,7 @@ describe("مسودة: حفظ القطع", () => {
     expect(screen.getByRole("button", { name: "ابدأ الجولة" })).toBeDisabled();
 
     await userEvent.click(screen.getByRole("button", { name: "حفظ" }));
-    await screen.findByText("انحفظت القطعة 01");
+    await screen.findByText("انحفظت القطعة 01.");
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "ابدأ الجولة" })).toBeEnabled(),
     );
@@ -393,15 +394,15 @@ describe("شكل الصفحة", () => {
     const { location } = renderPage();
     await ready();
 
-    const preview = screen.getByRole("link", { name: "معاينة" });
-    expect(preview).toHaveAttribute("href", "/customization/e1/preview?tag=t1");
-
     await userEvent.click(tagButton(2));
-    expect(preview).toHaveAttribute("href", "/customization/e1/preview?tag=t2");
+    await userEvent.click(screen.getByRole("button", { name: "معاينة" }));
 
-    await userEvent.click(preview);
-    expect(location.current.pathname).toBe("/customization/e1/preview");
-    expect(location.current.search).toBe("?tag=t2");
+    const dialog = await screen.findByRole("dialog", { name: "مسح ناجح" });
+    const frame = within(dialog).getByTitle(i18n.t("customization.preview.frameTitle"));
+    const url = new URL(frame.getAttribute("src"), window.location.origin);
+    expect(url.pathname).toBe("/customization/e1/preview/frame");
+    expect(url.searchParams.get("tag")).toBe("t2");
+    expect(location.current.pathname).toBe("/customization/e1");
   });
 
   test("زر القلم بدون إطار", async () => {
@@ -508,9 +509,8 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
     const dialog = await screen.findByRole("dialog", { name: "تعديل التجربة" });
     // الصيد المفتوح: تنبيه إن التعديل يعيد ضبط الجولة الحين
     expect(dialog).toHaveTextContent("التعديل يعيد ضبط الجولة الحين");
-    expect(dialog).toHaveTextContent("وما يرجع حتى لو لغيت التعديل");
-    expect(dialog).toHaveTextContent("تعدّل قطعة وحدة");
-    expect(dialog).toHaveTextContent("عدد التعديلات المتاحة: 3");
+    expect(dialog).toHaveTextContent("تنمسح نقاط اللاعبين وتقدّمهم حتى لو لغيت");
+    expect(dialog).toHaveTextContent("المتاح: 3");
     await userEvent.click(within(dialog).getByRole("button", { name: "نعم" }));
     await waitFor(() =>
       expect(screen.getByLabelText("نص التلميح")).toBeEnabled(),
@@ -529,7 +529,7 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
     await userEvent.click(within(confirm).getByRole("button", { name: "نعم" }));
 
     expect(
-      await screen.findByText("انحفظ تعديل القطعة 01"),
+      await screen.findByText("انحفظ تعديل القطعة 01."),
     ).toBeInTheDocument();
     expect(requests.map((r) => r.type)).toEqual(["reset", "edit"]);
     expect(requests[1].body.tags_config).toEqual([
@@ -558,7 +558,7 @@ describe("الجولة المتوقفة: تعديل الباقة", () => {
       within(actions)
         .getAllByRole("button")
         .map((b) => b.textContent),
-    ).toEqual(["حفظ", "إلغاء التعديل"]);
+    ).toEqual(["حفظ", "إلغاء التعديل", "معاينة"]);
     expect(screen.getByRole("button", { name: "حفظ" })).toBeDisabled();
 
     await userEvent.type(screen.getByLabelText("نص التلميح"), "!");
@@ -721,7 +721,7 @@ describe("إعادة ضبط الجولة وشحن التعديلات", () => {
       screen.getByRole("button", { name: "شحن التعديلات" }),
     ).toBeDisabled();
     expect(
-      screen.getByText("«شحن التعديلات» يتفعّل لما تخلص تعديلاتك"),
+      screen.getByText("«شحن التعديلات» يتفعّل لما تخلص تعديلاتك."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "إعادة ضبط الجولة" }),
@@ -735,7 +735,7 @@ describe("إعادة ضبط الجولة وشحن التعديلات", () => {
 
     expect(screen.getByRole("button", { name: "شحن التعديلات" })).toBeEnabled();
     expect(
-      screen.queryByText("«شحن التعديلات» يتفعّل لما تخلص تعديلاتك"),
+      screen.queryByText("«شحن التعديلات» يتفعّل لما تخلص تعديلاتك."),
     ).not.toBeInTheDocument();
   });
 

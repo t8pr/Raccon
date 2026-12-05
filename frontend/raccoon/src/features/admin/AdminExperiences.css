@@ -820,3 +820,59 @@
 .admin-create__bar--seq .ui-button--primary:focus-visible {
   outline-color: var(--accent);
 }
+
+/* Preview pack details */
+
+.admin-pack-details-dialog {
+  font-size: 14px;
+}
+
+.admin-pack-details-dialog .ui-button,
+.admin-pack-details-dialog .inline-message {
+  font-size: inherit;
+}
+
+.admin-pack-details {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+.admin-pack-details dt {
+  margin-block-end: 4px;
+  color: var(--ink-muted);
+}
+
+.admin-pack-details dd {
+  margin: 0;
+}
+
+.admin-pack-details__id {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-pack-details:dir(ltr) .admin-pack-details__id {
+  flex-direction: row-reverse;
+}
+
+.admin-pack-details__id code {
+  min-inline-size: 0;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.admin-pack-details__id .admin-pack-details__copy {
+  flex: none;
+  inline-size: 44px;
+  min-block-size: 44px;
+  padding-inline: 0;
+  border: 0;
+}
+
+.admin-pack-details__copy svg {
+  display: block;
+}
