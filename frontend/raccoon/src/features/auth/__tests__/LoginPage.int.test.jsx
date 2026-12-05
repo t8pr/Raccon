@@ -1,8 +1,9 @@
+// auth-v5 · /login: email first (A) → password (B) → signed in (B4), plus Google (D).
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { Route, Routes } from "react-router-dom";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 
 import { server } from "../../../test/server";
 import { API } from "../../../test/handlers";
@@ -12,8 +13,7 @@ import { getToken } from "../../../shared/auth/tokenStore";
 import { rememberClaimReturn } from "../../../shared/utils/claimReturn";
 import LoginPage from "../LoginPage";
 
-// الحركة زخرفة وتحمّل ملف من public؛ ما لها دخل في الدخول
-vi.mock("../components/HeroScanAnimation", () => ({ default: () => null }));
+const LEAVE = { timeout: 2500 }; // B4 shows for a moment before leaving
 
 function renderLogin(route = "/login", options = {}) {
   return renderWithProviders(
@@ -21,17 +21,14 @@ function renderLogin(route = "/login", options = {}) {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/home" element={<p>الرئيسية</p>} />
       <Route path="/scan" element={<p>المسح</p>} />
-      <Route path="/register" element={<p>صفحة التسجيل</p>} />
+      <Route path="/forgot-password" element={<p>نسيت</p>} />
       <Route path="/claim/:hash" element={<p>صفحة الربط</p>} />
     </Routes>,
     { token: null, route, ...options },
   );
 }
 
-// يسجل ما وصل للخادم: جسم الدخول، والتوكن اللي انطلب فيه الحساب
-function mockLogin(
-  response = () => HttpResponse.json({ access_token: "new-token" }),
-) {
+function mockLogin(response = () => HttpResponse.json({ access_token: "new-token" }), me = testUser) {
   const seen = {};
   server.use(
     http.post(`${API}/auth/login`, async ({ request }) => {
@@ -41,192 +38,234 @@ function mockLogin(
     }),
     http.get(`${API}/users/me`, ({ request }) => {
       seen.meAuth = request.headers.get("authorization");
-      return HttpResponse.json(testUser);
+      return HttpResponse.json(me);
     }),
   );
   return seen;
 }
 
-async function fillAndSubmit(identifier = "abdu", password = "secret123") {
-  await userEvent.type(
-    screen.getByLabelText("اسم المستخدم أو الإيميل"),
-    identifier,
-  );
-  await userEvent.type(screen.getByLabelText("كلمة المرور"), password);
-  await userEvent.click(screen.getByRole("button", { name: "ادخل" }));
+async function enterIdentifier(value = "abdu@example.com") {
+  await userEvent.type(screen.getByLabelText("الإيميل أو اسم المستخدم"), value);
+  await userEvent.click(screen.getByRole("button", { name: "متابعة" }));
 }
 
-test("دخول ناجح: نموذج form-encoded، يحفظ التوكن، ويروح للرئيسية", async () => {
+async function enterPassword(value = "secret123") {
+  await userEvent.type(await screen.findByLabelText("كلمة المرور"), value);
+  await userEvent.click(screen.getByRole("button", { name: "دخول" }));
+}
+
+test("إيميل ← كلمة المرور ← دخول: form-encoded، يحفظ التوكن، ويروح للرئيسية", async () => {
   const seen = mockLogin();
   const { location } = renderLogin();
 
-  await fillAndSubmit();
+  await enterIdentifier();
+  // B1: the email shows as a chip with «تغيير»
+  expect(screen.getByText("abdu@example.com")).toBeInTheDocument();
+  await enterPassword();
 
-  expect(await screen.findByText("الرئيسية")).toBeInTheDocument();
+  expect(await screen.findByText(`حيّاك يا ${testUser.name}!`)).toBeInTheDocument();
+  expect(await screen.findByText("الرئيسية", {}, LEAVE)).toBeInTheDocument();
   expect(seen.type).toBe("application/x-www-form-urlencoded");
-  expect(seen.body).toEqual({
-    username: "abdu",
-    password: "secret123",
-    grant_type: "password",
-  });
+  expect(seen.body).toEqual({ username: "abdu@example.com", password: "secret123", grant_type: "password" });
   expect(seen.meAuth).toBe("Bearer new-token");
   expect(getToken()).toBe("new-token");
   expect(location.current.pathname).toBe("/home");
 });
 
-test("زر الدخول معطّل حتى تكتمل البيانات", async () => {
+test("اسم المستخدم يتحول لحروف صغيرة قبل الدخول", async () => {
+  const seen = mockLogin();
   renderLogin();
 
-  const submit = screen.getByRole("button", { name: "ادخل" });
-  expect(submit).toBeDisabled();
+  await enterIdentifier("Abdu");
+  await enterPassword();
 
-  await userEvent.type(
-    screen.getByLabelText("اسم المستخدم أو الإيميل"),
-    "abdu",
-  );
-  await userEvent.type(screen.getByLabelText("كلمة المرور"), "short");
-  expect(submit).toBeDisabled();
-
-  await userEvent.type(screen.getByLabelText("كلمة المرور"), "123");
-  expect(submit).toBeEnabled();
+  await screen.findByText("الرئيسية", {}, LEAVE);
+  expect(seen.body.username).toBe("abdu");
 });
 
-describe("أخطاء الخادم", () => {
-  test.each([
-    [401, "اسم المستخدم/البريد أو كلمة المرور غير صحيحة."],
-    [400, "اسم المستخدم/البريد أو كلمة المرور غير صحيحة."],
-    [422, "يرجى التأكد من البيانات المدخلة."],
-    [500, "تعذر تسجيل الدخول. حاول مرة أخرى."],
-  ])("%i", async (status, message) => {
-    mockLogin(() => HttpResponse.json({}, { status }));
+test("A3: إيميل ناقص يطلع خطأه وما يتقدم", async () => {
+  renderLogin();
+  await enterIdentifier("abdu@example");
+  expect(screen.getByText("تأكد من الإيميل، لازم يكون مثل name@mail.com")).toBeInTheDocument();
+  expect(screen.queryByLabelText("كلمة المرور")).not.toBeInTheDocument();
+});
+
+describe("أخطاء الدخول", () => {
+  test.each([400, 401, 422])("%i: كلمة المرور غلط", async (status) => {
+    mockLogin(() => HttpResponse.json({ detail: "Invalid credentials" }, { status }));
     renderLogin();
+    await enterIdentifier();
+    await enterPassword();
 
-    await fillAndSubmit();
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(await screen.findByText(/كلمة المرور غلط/)).toBeInTheDocument();
     expect(getToken()).toBeNull();
   });
 
-  test("رد بدون توكن يعتبر فشل", async () => {
-    mockLogin(() => HttpResponse.json({ access_token: "  " }));
+  test("500: رسالة خطأ من عندنا", async () => {
+    mockLogin(() => HttpResponse.json({}, { status: 500 }));
     renderLogin();
-
-    await fillAndSubmit();
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "تعذر تسجيل الدخول. حاول مرة أخرى.",
-    );
+    await enterIdentifier();
+    await enterPassword();
+    expect(await screen.findByText("صار خطأ من عندنا")).toBeInTheDocument();
   });
 
-  test("التعديل بعد الخطأ يمسح الرسالة", async () => {
-    mockLogin(() => HttpResponse.json({}, { status: 401 }));
+  test("رد بدون توكن يعتبر فشل", async () => {
+    mockLogin(() => HttpResponse.json({}));
     renderLogin();
-    await fillAndSubmit();
-    await screen.findByRole("alert");
-
-    await userEvent.type(screen.getByLabelText("كلمة المرور"), "x");
-
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await enterIdentifier();
+    await enterPassword();
+    expect(await screen.findByText("صار خطأ من عندنا")).toBeInTheDocument();
+    expect(getToken()).toBeNull();
   });
 });
-// كان خطأ: goAfterSignIn يتنادى مرتين بعد الدخول (من signInWith ومن useEffect)،
-// والمرة الثانية تلقى رابط الربط انقرى وانمسح فتروح لـ /home. الحين يتنقل مرة وحدة بس.
+
+describe("A · نتحقق من الحساب أول", () => {
+  function mockCheck(response) {
+    const seen = {};
+    server.use(
+      http.post(`${API}/auth/check-account`, async ({ request }) => {
+        seen.body = await request.json();
+        return response();
+      }),
+    );
+    return seen;
+  }
+
+  test("إيميل جديد: يروح للتسجيل (الخطوة 1) بالإيميل، بدون كلمة مرور", async () => {
+    const seen = mockCheck(() => HttpResponse.json({ exists: false }));
+    renderLogin();
+    await enterIdentifier("new.user@example.com");
+
+    expect(await screen.findByText("شكلك جديد هنا!")).toBeInTheDocument();
+    expect(seen.body).toEqual({ identifier: "new.user@example.com" });
+    expect(screen.getByText("new.user@example.com")).toBeInTheDocument();
+    expect(screen.getByLabelText("اسم المستخدم")).toHaveValue("newuser");
+    expect(screen.queryByLabelText("كلمة المرور")).not.toBeInTheDocument();
+  });
+
+  test("A4: اسم مستخدم مو موجود يطلع خطأه", async () => {
+    mockCheck(() => HttpResponse.json({ exists: false }));
+    renderLogin();
+    await enterIdentifier("eman_hh");
+    expect(await screen.findByText(/ما لقينا حساب بهذا الاسم/)).toBeInTheDocument();
+  });
+
+  test("422: دومين الإيميل مو حقيقي (تحقق الباك إند)", async () => {
+    mockCheck(() => HttpResponse.json({ detail: "Email validation failed." }, { status: 422 }));
+    renderLogin();
+    await enterIdentifier("emah@gfjd.dhh");
+    expect(await screen.findByText(/ما قدرنا نتحقق من هذا الإيميل/)).toBeInTheDocument();
+    expect(screen.queryByText("شكلك جديد هنا!")).not.toBeInTheDocument();
+  });
+
+  test("رجوع من التسجيل يرجع للإيميل", async () => {
+    mockCheck(() => HttpResponse.json({ exists: false }));
+    renderLogin();
+    await enterIdentifier("new.user@example.com");
+    await userEvent.click(await screen.findByRole("button", { name: /رجوع/ }));
+    expect(screen.getByLabelText("الإيميل أو اسم المستخدم")).toHaveValue("new.user@example.com");
+  });
+});
+
+test("رجوع من كلمة المرور يرجّع للإيميل بنفس القيمة", async () => {
+  renderLogin();
+  await enterIdentifier();
+  await userEvent.click(screen.getByRole("button", { name: /رجوع/ }));
+  expect(screen.getByLabelText("الإيميل أو اسم المستخدم")).toHaveValue("abdu@example.com");
+});
+
 test("زائر جاي من رابط ربط يرجع لصفحة الربط بعد الدخول", async () => {
   mockLogin();
-  rememberClaimReturn("/claim/abc_1");
+  rememberClaimReturn("/claim/master-hash");
   const { location } = renderLogin();
-
-  await fillAndSubmit();
-
-  expect(
-    await screen.findByText("صفحة الربط", {}, { timeout: 500 }),
-  ).toBeInTheDocument();
-  expect(location.current.pathname).toBe("/claim/abc_1");
+  await enterIdentifier();
+  await enterPassword();
+  expect(await screen.findByText("صفحة الربط", {}, LEAVE)).toBeInTheDocument();
+  expect(location.current.pathname).toBe("/claim/master-hash");
 });
 
-describe("جاي من مسح قطعة (redirect_tag)", () => {
-  test("يعرض «حصلتها!» والنموذج مباشرة، وبعد الدخول يرجع للمسح بالـhash", async () => {
+describe("جاي من مسح قطعة", () => {
+  test("بعد الدخول يرجع للمسح بالتوقيع اللي في الرابط", async () => {
     mockLogin();
-    const { location } = renderLogin("/login?redirect_tag=tag42");
+    const { location } = renderLogin("/login?redirect_tag=t1&redirect_sig=sig9");
+    expect(screen.getByText("خطوة وحدة وتنحفظ")).toBeInTheDocument();
+    await enterIdentifier();
+    await userEvent.type(await screen.findByLabelText("كلمة المرور"), "secret123");
+    await userEvent.click(screen.getByRole("button", { name: "ادخل واحفظ القطعة" }));
 
-    expect(
-      screen.getByRole("heading", { name: "حصلتها!" }),
-    ).toBeInTheDocument();
-    await fillAndSubmit();
-
-    expect(await screen.findByText("المسح")).toBeInTheDocument();
-    expect(location.current.search).toBe(
-      `?tag=tag42&sig=${testUser.user_hash}`,
-    );
+    await screen.findByText("المسح", {}, LEAVE);
+    expect(location.current.search).toBe("?tag=t1&sig=sig9");
   });
 
-  test("التوقيع في الرابط يغلب hash الحساب", async () => {
+  test("بدون sig: ياخذ user_hash حق الحساب", async () => {
     mockLogin();
-    const { location } = renderLogin(
-      "/login?redirect_tag=tag42&redirect_sig=sig9",
-    );
-
-    await fillAndSubmit();
-
-    await screen.findByText("المسح");
-    expect(location.current.search).toBe("?tag=tag42&sig=sig9");
-  });
-
-  test("زر «إنشاء حساب» في الشريط يحمل القطعة للتسجيل", async () => {
-    const { location } = renderLogin(
-      "/login?redirect_tag=tag42&redirect_sig=sig9",
-    );
-
-    await userEvent.click(screen.getByRole("link", { name: "إنشاء حساب" }));
-
-    expect(location.current.pathname).toBe("/register");
-    expect(location.current.search).toBe(
-      "?redirect_tag=tag42&redirect_sig=sig9",
-    );
+    const { location } = renderLogin("/login?redirect_tag=t1");
+    await enterIdentifier();
+    await userEvent.type(await screen.findByLabelText("كلمة المرور"), "secret123");
+    await userEvent.click(screen.getByRole("button", { name: "ادخل واحفظ القطعة" }));
+    await screen.findByText("المسح", {}, LEAVE);
+    expect(location.current.search).toBe(`?tag=t1&sig=${testUser.user_hash}`);
   });
 });
 
-test("مستخدم داخل أصلًا يتحوّل للرئيسية", async () => {
-  renderLogin("/login", { token: "test-token" });
-
-  expect(await screen.findByText("الرئيسية")).toBeInTheDocument();
+test("رابط «نسيت كلمة المرور؟» يفتح صفحة النسيان", async () => {
+  renderLogin();
+  await enterIdentifier();
+  await userEvent.click(screen.getByRole("link", { name: "نسيت كلمة المرور؟" }));
+  expect(screen.getByText("نسيت")).toBeInTheDocument();
 });
 
-test("بعد تغيير كلمة المرور تظهر رسالة نجاح", () => {
+test("بعد تغيير كلمة المرور تطلع رسالة النجاح", () => {
   renderLogin({ pathname: "/login", state: { passwordReset: true } });
-
-  expect(screen.getByRole("status")).toHaveTextContent(
-    "تم تغيير كلمة المرور. ادخل بكلمة المرور الجديدة.",
-  );
+  expect(screen.getByText("تم تغيير كلمة المرور. ادخل بكلمة المرور الجديدة.")).toBeInTheDocument();
 });
 
-test("رابط «نسيت كلمة المرور؟» وزر «إنشاء حساب» في الشريط", () => {
-  renderLogin();
-
-  expect(
-    screen.getByRole("link", { name: "نسيت كلمة المرور؟" }),
-  ).toHaveAttribute("href", "/forgot-password");
-  expect(screen.getByRole("link", { name: "إنشاء حساب" })).toHaveAttribute(
-    "href",
-    "/register",
-  );
-  expect(screen.getByRole("link", { name: "تسجيل الدخول" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+test("مستخدم داخل يفتح الدخول: يروح للرئيسية", async () => {
+  const { location } = renderLogin("/login", { token: "test-token" });
+  expect(await screen.findByText("الرئيسية")).toBeInTheDocument();
+  expect(location.current.pathname).toBe("/home");
 });
 
-// كان خطأ: خطأ كلمة المرور يعتمد على touched.identifier بدل touched.password
-test("ترك حقل كلمة المرور قصير يطلع خطأه", async () => {
-  renderLogin();
+describe("D2 · حساب Google جديد", () => {
+  test("رقم الجوال 000000000: يطلب الجوال والاسم والشخصية ثم يحفظ", async () => {
+    const googleUser = { ...testUser, username: "abdu_3f9a1c", phone_number: "000000000", avatar_id: 1 };
+    let patched = null;
+    server.use(
+      http.get(`${API}/users/me`, () => HttpResponse.json(patched ? { ...googleUser, ...patched } : googleUser)),
+      http.patch(`${API}/users/me`, async ({ request }) => {
+        patched = await request.json();
+        return HttpResponse.json({ ...googleUser, ...patched });
+      }),
+    );
+    const { location } = renderLogin("/login", { token: "test-token" });
 
-  await userEvent.type(screen.getByLabelText("كلمة المرور"), "123");
-  await userEvent.tab();
+    expect(await screen.findByText("باقي خطوة وحدة")).toBeInTheDocument();
+    expect(screen.getByLabelText("اسم المستخدم")).toHaveValue("abdu_3f9a1c");
 
-  await waitFor(
-    () => expect(screen.getByText("أدخل 8 أحرف أو اكثر")).toBeInTheDocument(),
-    {
-      timeout: 300,
-    },
-  );
+    await userEvent.click(screen.getByRole("button", { name: "كمّل" }));
+    expect(screen.getAllByRole("alert").length).toBeGreaterThan(0);
+    expect(patched).toBeNull();
+
+    await userEvent.type(screen.getByLabelText("رقم الجوال"), "0551234567");
+    await userEvent.click(screen.getByRole("radio", { name: "منتو" }));
+    await userEvent.click(screen.getByRole("button", { name: "كمّل" }));
+
+    await waitFor(() => expect(location.current.pathname).toBe("/home"));
+    expect(patched).toEqual({ username: "abdu_3f9a1c", phone_number: "551234567", avatar_id: 3 });
+  });
+
+  test("اسم مستخدم مأخوذ (400): الخطأ تحت الحقل", async () => {
+    const googleUser = { ...testUser, phone_number: "000000000" };
+    server.use(
+      http.get(`${API}/users/me`, () => HttpResponse.json(googleUser)),
+      http.patch(`${API}/users/me`, () =>
+        HttpResponse.json({ detail: "Username is already taken" }, { status: 400 }),
+      ),
+    );
+    renderLogin("/login", { token: "test-token" });
+    await screen.findByText("باقي خطوة وحدة");
+    await userEvent.type(screen.getByLabelText("رقم الجوال"), "551234567");
+    await userEvent.click(screen.getByRole("button", { name: "كمّل" }));
+    expect(await screen.findByText("هذا الاسم مأخوذ، جرّب اسم ثاني.")).toBeInTheDocument();
+  });
 });

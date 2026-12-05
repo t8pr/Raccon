@@ -99,6 +99,30 @@ test("2. مو داخل: يطلع له «إنشاء حساب» و«تسجيل ا�
   ).not.toBeInTheDocument();
 });
 
+// auth-v5 login: email/username → password
+async function signInV5() {
+  await userEvent.type(screen.getByLabelText("الإيميل أو اسم المستخدم"), "abdu");
+  await userEvent.click(screen.getByRole("button", { name: "متابعة" }));
+  await userEvent.type(await screen.findByLabelText("كلمة المرور"), "secret123");
+  await userEvent.click(screen.getByRole("button", { name: "دخول" }));
+}
+
+// auth-v5 register: 4 steps
+async function registerV5({ emailKnown = false } = {}) {
+  const next = () => userEvent.click(screen.getByRole("button", { name: "متابعة" }));
+  if (!emailKnown) await userEvent.type(screen.getByLabelText("الإيميل"), "abdu@example.com");
+  await userEvent.type(screen.getByLabelText("اسمك"), "عبدالرحمن");
+  await userEvent.clear(screen.getByLabelText("اسم المستخدم"));
+  await userEvent.type(screen.getByLabelText("اسم المستخدم"), "abdu");
+  await next();
+  await userEvent.type(await screen.findByLabelText("رقم الجوال"), "512345678");
+  await next();
+  await userEvent.type(await screen.findByLabelText("كلمة المرور"), "secret123");
+  await next();
+  await userEvent.click(await screen.findByRole("checkbox"));
+  await userEvent.click(screen.getByRole("button", { name: "أنشئ حسابي" }));
+}
+
 describe("3. بعد الدخول أو التسجيل يرجع لصفحة الربط ويكمل", () => {
   test("تسجيل الدخول", async () => {
     const { claims } = mockServer();
@@ -109,12 +133,7 @@ describe("3. بعد الدخول أو التسجيل يرجع لصفحة الر�
     );
     expect(location.current.pathname).toBe("/login");
 
-    await userEvent.type(
-      screen.getByLabelText("اسم المستخدم أو الإيميل"),
-      "abdu",
-    );
-    await userEvent.type(screen.getByLabelText("كلمة المرور"), "secret123");
-    await userEvent.click(screen.getByRole("button", { name: "ادخل" }));
+    await signInV5();
 
     // رجع لنفس الرابط، مو للرئيسية
     expect(await claimButton()).toBeInTheDocument();
@@ -133,18 +152,7 @@ describe("3. بعد الدخول أو التسجيل يرجع لصفحة الر�
     );
     expect(location.current.pathname).toBe("/register");
 
-    const fields = {
-      الاسم: "عبدالرحمن",
-      "اسم المستخدم": "abdu",
-      الإيميل: "abdu@example.com",
-      "رقم الجوال": "512345678",
-      "كلمة المرور": "secret123",
-      "تأكيد كلمة المرور": "secret123",
-    };
-    for (const [label, value] of Object.entries(fields)) {
-      await userEvent.type(screen.getByLabelText(label), value);
-    }
-    await userEvent.click(screen.getByRole("button", { name: "أنشئ حسابي" }));
+    await registerV5();
 
     expect(await claimButton()).toBeInTheDocument();
     expect(location.current.pathname).toBe(`/claim/${HASH}`);
@@ -153,27 +161,21 @@ describe("3. بعد الدخول أو التسجيل يرجع لصفحة الر�
     expect(claims).toHaveLength(1);
   });
 
-  test("يبدّل من الدخول للتسجيل من الشريط، ويرجع للربط برضو", async () => {
+  test("إيميل جديد في الدخول يفتح التسجيل، ويرجع للربط برضو", async () => {
     mockServer();
     const { location } = renderJourney();
 
     await userEvent.click(
       await screen.findByRole("button", { name: "تسجيل الدخول" }),
     );
-    await userEvent.click(screen.getByRole("link", { name: "إنشاء حساب" }));
-    expect(location.current.pathname).toBe("/register");
+    // auth-v5: a new email on /login goes straight to register step 1
+    server.use(http.post(`${API}/auth/check-account`, () => HttpResponse.json({ exists: false })));
+    await userEvent.type(screen.getByLabelText("الإيميل أو اسم المستخدم"), "abdu@example.com");
+    await userEvent.click(screen.getByRole("button", { name: "متابعة" }));
+    await screen.findByText("شكلك جديد هنا!");
+    expect(location.current.pathname).toBe("/login");
 
-    for (const [label, value] of Object.entries({
-      الاسم: "عبدالرحمن",
-      "اسم المستخدم": "abdu",
-      الإيميل: "abdu@example.com",
-      "رقم الجوال": "512345678",
-      "كلمة المرور": "secret123",
-      "تأكيد كلمة المرور": "secret123",
-    })) {
-      await userEvent.type(screen.getByLabelText(label), value);
-    }
-    await userEvent.click(screen.getByRole("button", { name: "أنشئ حسابي" }));
+    await registerV5({ emailKnown: true });
 
     expect(await claimButton()).toBeInTheDocument();
     expect(location.current.pathname).toBe(`/claim/${HASH}`);
@@ -189,12 +191,7 @@ describe("3. بعد الدخول أو التسجيل يرجع لصفحة الر�
       { route: "/login", token: null },
     );
 
-    await userEvent.type(
-      screen.getByLabelText("اسم المستخدم أو الإيميل"),
-      "abdu",
-    );
-    await userEvent.type(screen.getByLabelText("كلمة المرور"), "secret123");
-    await userEvent.click(screen.getByRole("button", { name: "ادخل" }));
+    await signInV5();
 
     expect(await screen.findByText("الرئيسية")).toBeInTheDocument();
     expect(location.current.pathname).toBe("/home");
