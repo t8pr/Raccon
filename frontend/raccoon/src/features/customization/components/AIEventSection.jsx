@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next";
 import Button from "../../../shared/ui/Button/Button";
 import ConfirmDialog from "../../../shared/ui/ConfirmDialog/ConfirmDialog";
 import DurationStepper from "../../../shared/ui/DurationStepper/DurationStepper";
+import { ThumbsUp, ThumbsDown } from "lucide-react";
 
 const playerOptions = ["family", "kids", "friends", "coworkers"];
 const hidingOptions = ["known", "unknown"];
 const AI_GENERATION_ART_URL = `${process.env.PUBLIC_URL ?? ""}/animations/raccon-ai-floating.svg`;
 
-export default function AIEventSection({ tags, generate, mode, pending, disabled, hasUnsavedChanges }) {
+export default function AIEventSection({ tags, generate, mode, pending, disabled, hasUnsavedChanges, onRate }) {
   const { t } = useTranslation();
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [eventIdea, setEventIdea] = useState("");
@@ -20,14 +21,29 @@ export default function AIEventSection({ tags, generate, mode, pending, disabled
   const [hidingPlaces, setHidingPlaces] = useState({});
   const [confirmationBrief, setConfirmationBrief] = useState(null);
   const [feedback, setFeedback] = useState(null);
+  const [progress, setProgress] = useState(null);
+  const [feedbackToken, setFeedbackToken] = useState(null);
+  const [selectedVote, setSelectedVote] = useState(null);
   const filledPlaces = tags.filter(({ tag_id }) => hidingPlaces[tag_id]?.trim()).length;
   const count = Number(participantCount);
   const canGenerate = !disabled && tags.length > 0 && Number.isInteger(count) && count >= 1 && count <= 100;
 
   async function submit(brief, confirmed = false) {
     setFeedback(null);
+
     try {
-      await generate({ ...brief, confirm_overwrite: confirmed });
+      const result = await generate(
+        { ...brief, confirm_overwrite: confirmed },
+        (event) => {
+          if (event.type === "started") {
+            setProgress({ done: 0, total: event.total });
+          } else if (event.type === "tag_generated") {
+            setProgress((current) => ({ ...current, done: current.done + 1 }));
+          }
+        },
+      );
+
+      setFeedbackToken(result.feedback_token ?? null);
       setFeedback("generated");
     } catch (error) {
       if (!confirmed && error.detail?.code === "overwrite_confirmation_required") {
@@ -35,6 +51,8 @@ export default function AIEventSection({ tags, generate, mode, pending, disabled
         return;
       }
       setFeedback(error.status === 429 ? "rateLimited" : "generateFailed");
+    } finally {
+      setProgress(null);
     }
   }
 
@@ -46,6 +64,7 @@ export default function AIEventSection({ tags, generate, mode, pending, disabled
         return place ? [[sequence_num, place]] : [];
       })
       : [];
+    const include_traps = mode === "open" ? true : false;
     const brief = {
       theme: eventIdea.trim(),
       difficulty,
@@ -53,6 +72,7 @@ export default function AIEventSection({ tags, generate, mode, pending, disabled
       expected_players: count,
       player_types: playerTypes,
       hiding_places: Object.fromEntries(places),
+      include_traps: include_traps
     };
     setFeedback(null);
     if (tags.some((tag) => tag.is_configured)) {
@@ -65,6 +85,60 @@ export default function AIEventSection({ tags, generate, mode, pending, disabled
   function changePlayerType(value, checked) {
     setPlayerTypes((selected) =>
       checked ? [...selected, value] : selected.filter((type) => type !== value),
+    );
+  }
+
+  function GenerationRating({ pending, onRate }) {
+    const { t } = useTranslation();
+    const [status, setStatus] = useState("idle");
+    const disabled = pending || status === "sending" || status === "saved";
+
+    async function rate(helpful) {
+      setStatus("sending");
+
+      try {
+        await onRate(helpful);
+        setSelectedVote(helpful);
+        setStatus("saved");
+      } catch {
+        setStatus("error");
+      }
+    }
+
+    return (
+      <div className="ai-rating">
+        <p className="ai-rating__question">
+          {t("customization.aiEvent.rating.question")}
+        </p>
+
+        <div className="ai-rating__actions">
+          <Button
+            variant={selectedVote === true ? "accent" : "secondary"}
+            className="ai-rating__button"
+            aria-pressed={selectedVote === true}
+            disabled={disabled}
+            onClick={() => rate(true)}
+          >
+            <span className="ai-rating__choice">
+              <ThumbsUp size={17} aria-hidden="true" />
+              {t("customization.aiEvent.rating.helpful")}
+            </span>
+          </Button>
+
+          <Button
+            variant={selectedVote === false ? "accent" : "secondary"}
+            className="ai-rating__button"
+            aria-pressed={selectedVote === false}
+            disabled={disabled}
+            onClick={() => rate(false)}
+          >
+            <span className="ai-rating__choice">
+              <ThumbsDown size={17} aria-hidden="true" />
+              {t("customization.aiEvent.rating.unhelpful")}
+            </span>
+          </Button>
+        </div>
+      </div>
     );
   }
 
@@ -248,6 +322,20 @@ export default function AIEventSection({ tags, generate, mode, pending, disabled
               </p>
             )}
           </div>
+          {pending && progress && (
+            <div>
+              <progress
+                aria-label={t("customization.aiEvent.progressLabel")}
+                value={progress.done}
+                max={progress.total}
+              />
+              <p role="status">
+                {progress.done === progress.total
+                  ? t("customization.aiEvent.savingClues")
+                  : t("customization.aiEvent.cluesGenerated", progress)}
+              </p>
+            </div>
+          )}
           {confirmationBrief && (
             <ConfirmDialog
               open
@@ -261,6 +349,13 @@ export default function AIEventSection({ tags, generate, mode, pending, disabled
               }}
             />
           )}
+          {feedbackToken && (
+          <GenerationRating
+            key={feedbackToken}
+            pending={pending}
+            onRate={(helpful) => onRate(feedbackToken, helpful)}
+          />
+        )}
         </div>
       )}
     </div>

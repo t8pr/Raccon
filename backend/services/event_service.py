@@ -1,8 +1,7 @@
 from sqlmodel import Session, delete
 from fastapi import Depends, HTTPException, status
 from core.database import get_session
-from api.events.schemas import EventGenerateRequest, GeneratedTag, MyEventResponse
-from services.ai_service import generate_draft
+from api.events.schemas import EventGenerateRequest, GeneratedTag, MyEventResponse, GeneratedDraft
 from repositories.pack_repo import PackRepository
 from repositories.event_repo import EventRepository
 from repositories.tag_repo import TagRepository
@@ -19,6 +18,14 @@ from datetime import datetime, time, timedelta, timezone
 from math import ceil
 from zoneinfo import ZoneInfo
 from repositories.rebuild_code_repo import RebuildCodeRepository
+import jwt
+import mlflow
+from mlflow.entities import AssessmentSource, AssessmentSourceType
+from api.events.schemas import EventAiFeedbackRequest
+from core.logger import logger
+from core.security import ALGORITHM, SECRET_KEY
+
+
 class EventService:
     def __init__(self, session: Session = Depends(get_session)):
         self.session = session
@@ -351,40 +358,40 @@ class EventService:
             )
         return results
 
-    def generate_content(self, request: EventGenerateRequest, user: User, event_id: uuid.UUID) -> dict:
+    def prepare_generation(
+        self, request: EventGenerateRequest, user: User, event_id: uuid.UUID,
+    ) -> dict:
         user_id = user.id
         is_admin = user.role == "admin"
 
         event = self.events.get_event(event_id)
-        if not event:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="Event not found."
-            )
-
-        pack = self.packs.get_pack(event.pack_id)
+        pack = self.packs.get_pack(event.pack_id) if event else None
         if not pack or pack.owner_id != user_id:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="Event not found."
-            )
+            raise HTTPException(status_code=404, detail="Event not found.")
 
         if event.status != "draft":
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Event is not in draft.",
-            )
-
-        if request.include_traps and pack.mode != "open":
-            raise HTTPException(status_code=400, detail="Only open events can have traps.")
+            raise HTTPException(status_code=400, detail="Event is not in draft.")
 
         pack_id, pack_mode = pack.id, pack.mode
+        if request.include_traps and pack_mode != "open":
+            raise HTTPException(status_code=400, detail="Only open events can have traps.")
+
         slots = self._generation_slots(pack_id)
         if not slots:
             raise HTTPException(status_code=400, detail="The pack has no tags.")
         if request.hiding_places.keys() - slots.keys():
-            raise HTTPException(status_code=400, detail="Hiding places must refer to tags in this pack.")
+            raise HTTPException(
+                status_code=400,
+                detail="Hiding places must refer to tags in this pack.",
+            )
+
         previous_config = self._generation_snapshot(event_id)
         if previous_config.keys() & set(slots.values()) and not request.confirm_overwrite:
-            raise HTTPException(status_code=409, detail={"code": "overwrite_confirmation_required"})
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "overwrite_confirmation_required"},
+            )
+
         self.session.rollback()
 
         if not is_admin:
@@ -395,29 +402,55 @@ class EventService:
                     now.date() + timedelta(days=1), time.min, tzinfo=now.tzinfo
                 )
                 raise HTTPException(
-                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    status_code=429,
                     detail="You have used all 3 AI generation attempts for today.",
                     headers={"Retry-After": str(ceil((midnight - now).total_seconds()))},
                 )
             self.session.commit()
 
-        draft = generate_draft(request, pack_mode, list(slots))
-        entries = {entry.slot: entry for entry in draft.tags}
+        return {
+            "event_id": event_id,
+            "user_id": user_id,
+            "pack_id": pack_id,
+            "pack_mode": pack_mode,
+            "slots": slots,
+            "previous_config": previous_config,
+        }
+
+    def finish_generation(
+        self, request: EventGenerateRequest, prepared: dict, draft: GeneratedDraft,
+    ) -> dict:
+        event_id = prepared["event_id"]
+        user_id = prepared["user_id"]
+        pack_id = prepared["pack_id"]
+        pack_mode = prepared["pack_mode"]
+        slots = prepared["slots"]
+
+        entries = {tag.slot: tag for tag in draft.tags}
         if len(entries) != len(draft.tags) or entries.keys() != slots.keys():
-            raise HTTPException(status_code=500, detail="The generated draft must cover each tag once.")
-        if not request.include_traps and any(entry.tag_type == "trap" for entry in draft.tags):
-            raise HTTPException(status_code=500, detail="The generated draft contains traps when traps are disabled.")
+            raise HTTPException(
+                status_code=500,
+                detail="The generated draft must cover each tag once.",
+            )
+
+        if not request.include_traps and any(tag.tag_type == "trap" for tag in draft.tags):
+            raise HTTPException(
+                status_code=500,
+                detail="The generated draft contains traps when traps are disabled.",
+            )
 
         event = self.events.lock_event(event_id)
         pack = self.packs.lock_pack(pack_id) if event else None
-        if not pack or pack.owner_id != user_id:
+        user = self.users.get_by_id(user_id)
+        if not pack or pack.owner_id != user_id or not user:
             raise HTTPException(status_code=404, detail="Event not found.")
+
         if (
             event.status != "draft"
             or event.pack_id != pack_id
             or pack.mode != pack_mode
             or self._generation_slots(pack_id) != slots
-            or self._generation_snapshot(event_id) != previous_config
+            or self._generation_snapshot(event_id) != prepared["previous_config"]
         ):
             raise HTTPException(status_code=400, detail="The draft changed during generation.")
 
@@ -462,3 +495,43 @@ class EventService:
             for tag in self.event_tags.get_all_by_event_id(event_id)
         }
 
+    def record_ai_feedback(self, event_id: uuid.UUID, user: User, request: EventAiFeedbackRequest,) -> None:
+        user_id = user.id
+
+        try:
+            claims = jwt.decode(request.feedback_token, SECRET_KEY, algorithms=[ALGORITHM])
+            
+        except jwt.PyJWTError as error:
+            raise HTTPException(status_code=400,detail="Invalid or expired feedback token.",)
+
+        trace_id = claims.get("trace_id")
+        if (
+            claims.get("purpose") != "feedback"
+            or claims.get("sub") != str(user_id)
+            or claims.get("event_id") != str(event_id)
+            or not isinstance(trace_id, str)
+            or not trace_id
+        ):
+            raise HTTPException(status_code=400, detail="Invalid feedback token.")
+
+        event = self.events.get_event(event_id)
+        pack = self.packs.get_pack(event.pack_id) if event else None
+        if not pack or pack.owner_id != user_id:
+            raise HTTPException(status_code=404, detail="Event not found.")
+        self.session.rollback()
+
+        try:
+            mlflow.log_feedback(
+                trace_id=trace_id,
+                name="clues_useful",
+                value=request.helpful,
+                source=AssessmentSource(
+                source_type=AssessmentSourceType.HUMAN,
+                ),
+            )
+        except mlflow.exceptions.MlflowException as error:
+            logger.warning("AI feedback submission failed (%s).", type(error).__name__)
+            raise HTTPException(
+                status_code=503,
+                detail="Could not record feedback. Please try again.",
+            ) from error

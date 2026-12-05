@@ -78,7 +78,7 @@ describe("«حفظ» يرسل القطعة الحالية بس", () => {
     ]);
     expect(refetch).toHaveBeenCalled();
     expect(tagForm.reset).toHaveBeenCalled();
-    expect(result.current.saveSuccess).toBe("انحفظت القطعة 01");
+    expect(result.current.saveSuccess).toBe("انحفظت القطعة 01.");
   });
 
   test("المسودة بدون حد: كل ضغطة طلب جديد", async () => {
@@ -114,7 +114,7 @@ describe("«حفظ» يرسل القطعة الحالية بس", () => {
       },
     ]);
     expect(result.current.isEditing).toBe(false);
-    expect(result.current.saveSuccess).toBe("انحفظ تعديل القطعة 01");
+    expect(result.current.saveSuccess).toBe("انحفظ تعديل القطعة 01.");
   });
 
   test("فخ في الصيد المفتوح يُحفظ كفخ", async () => {
@@ -179,7 +179,7 @@ describe("«حفظ» يرسل القطعة الحالية بس", () => {
     await act(() => result.current.saveTag({ allowed: true }));
 
     expect(result.current.saveError).toBe(
-      "حدث خطأ أثناء تحميل الصورة، حاول مرة أخرى",
+      "لم يرجع الخادم رابط الصورة. حاول مرة أخرى.",
     );
     expect(requests).toEqual([]);
     expect(tagForm.reset).not.toHaveBeenCalled();

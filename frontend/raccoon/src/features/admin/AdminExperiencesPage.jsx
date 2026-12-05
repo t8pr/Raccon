@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef} from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
@@ -6,6 +6,7 @@ import AppNavbar from "../../shared/layout/AppNavbar/AppNavbar";
 import ExperiencePackCard from "../../shared/ui/ExperiencePackCard/ExperiencePackCard";
 import FilterBar from "../../shared/ui/FilterBar/FilterBar";
 import Pagination from "./components/Pagination/Pagination";
+import PackDetailsDialog from "./components/PackDetailsDialog";
 import ConfirmDialog from "../../shared/ui/ConfirmDialog/ConfirmDialog";
 import InlineMessage from "../../shared/ui/InlineMessage/InlineMessage";
 import { useAuth } from "../../shared/auth/AuthContext";
@@ -73,6 +74,8 @@ export default function AdminExperiencesPage() {
   const [mode, setMode] = useState("all");
   const [page, setPage] = useState(1);
   const [packToDelete, setPackToDelete] = useState(null);
+  const [packToView, setPackToView] = useState(null);
+  const detailsTriggerRef = useRef(null);
   const [notice, setNotice] = useState(location.state?.notice ?? "");
   const queryClient = useQueryClient();
   const deletePackMutation = useMutation({
@@ -146,6 +149,15 @@ export default function AdminExperiencesPage() {
           )}
         </ConfirmDialog>
 
+        {packToView && (
+        <PackDetailsDialog
+          key={packToView.id}
+          pack={packToView}
+          triggerRef={detailsTriggerRef}
+          onClose={() => setPackToView(null)}
+        />
+      )}
+
         {/* Figma: filters on the right, outline «إنشاء تجربة جديدة +» on the left */}
         <div className="admin-exp__tools">
           <FilterBar filters={modeFilters} value={mode} onChange={setMode} label={t("admin.experienceType")} />
@@ -185,6 +197,7 @@ export default function AdminExperiencesPage() {
                 variant="admin"
                 {...card}
                 deleteLabel={t("admin.deletePack.label", { id: card.id })}
+                onDetails={(event) => {detailsTriggerRef.current = event.currentTarget;setPackToView(card);}}
                 deleteDisabled={deletePackMutation.isPending || packsQuery.isPlaceholderData}
                 onDelete={() => setPackToDelete(card)}
               />

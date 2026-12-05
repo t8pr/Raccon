@@ -70,7 +70,7 @@ test("title يظهر بدل الروابط (شاشات المسح)", () => {
 test("الشعار يودي للرئيسية", () => {
   renderNavbar();
 
-  expect(screen.getByRole("link", { name: "راكون — الرئيسية" })).toHaveAttribute("href", "/home");
+  expect(screen.getByRole("link", { name: "راكون — الرئيسية" })).toHaveAttribute("href", "/");
 });
 
 describe("قائمة الحساب", () => {
@@ -114,7 +114,7 @@ describe("قائمة الحساب", () => {
     await userEvent.click(screen.getByRole("button", { name: "قائمة الحساب" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "تسجيل الخروج" }));
 
-    expect(await screen.findByText("تعذر تسجيل الخروج، حاول مرة أخرى")).toBeInTheDocument();
+    expect(await screen.findByText("تعذر تسجيل الخروج. حاول مرة أخرى.")).toBeInTheDocument();
     expect(getToken()).not.toBeNull();
   });
 
@@ -131,6 +131,6 @@ describe("قائمة الحساب", () => {
 
     expect(
       await screen.findByRole("alert", {}, { timeout: 500 }),
-    ).toHaveTextContent("تعذر تسجيل الخروج، حاول مرة أخرى");
+    ).toHaveTextContent("تعذر تسجيل الخروج. حاول مرة أخرى.");
   });
 });

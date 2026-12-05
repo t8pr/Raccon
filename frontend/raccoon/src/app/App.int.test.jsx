@@ -30,13 +30,15 @@ function openApp(path, { token = "test-token" } = {}) {
 }
 
 describe("المسارات", () => {
-  test("/ يحوّل للتسجيل", async () => {
+  test("/ يعرض صفحة راكون العامة", async () => {
     openApp("/", { token: null });
 
     expect(
-      await screen.findByRole("heading", { name: "أنشئ حسابك" }),
+      await screen.findByRole("heading", {
+        name: /حوّل أي مكان.*إلى مغامرة حقيقية/,
+      }),
     ).toBeInTheDocument();
-    expect(window.location.pathname).toBe("/register");
+    expect(window.location.pathname).toBe("/");
   });
 
   test.each([

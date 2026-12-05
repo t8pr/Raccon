@@ -1,5 +1,7 @@
 // الجولات (events): باقات المستخدم، تفاصيل الجولة، حفظ القطع، حالة الجولة.
-import { authRequest } from "./apiClient";
+import { API_URL, authRequest, refreshAccessToken } from "./apiClient";
+import { fetchEventSource } from "@microsoft/fetch-event-source";
+import { getToken } from "../auth/tokenStore";
 
 const eventPath = (eventId, suffix = "") =>
   `/events/${encodeURIComponent(eventId)}${suffix}`;
@@ -28,11 +30,78 @@ export function getEventDetails(eventId) {
   );
 }
 
-export function generateEventContent(eventId, brief) {
+export async function generateEventContent(eventId, brief, onProgress) {
+  if (!API_URL) throw new Error("Missing API URL");
+
+  const url = `${API_URL}${eventPath(eventId, "/generate-content")}`;
+
+  async function openStream(token) {
+    let savedEvent;
+
+    await fetchEventSource(url, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(brief),
+      openWhenHidden: true,
+
+      async onopen(response) {
+        if (!response.ok) {
+          const body = await response.json().catch(() => ({}));
+          throw Object.assign(new Error("Generation request failed"), {
+            status: response.status,
+            detail: body.detail,
+          });
+        }
+
+        if (!response.headers.get("content-type")?.startsWith("text/event-stream")) {
+          throw new Error("Expected a generation stream");
+        }
+      },
+
+      onmessage(message) {
+        if (!message.data) return;
+        const data = JSON.parse(message.data);
+
+        if (message.event === "started" || message.event === "tag_generated") {
+          onProgress?.({ type: message.event, ...data });
+        } else if (message.event === "completed") {
+          savedEvent = data;
+        } else if (message.event === "error") {
+          throw new Error("Generation failed");
+        }
+      },
+
+      onclose() {
+        if (!savedEvent) {
+          throw new Error("Generation stream closed before completion");
+        }
+      },
+
+      onerror(error) {
+        throw error;
+      },
+    });
+
+    return savedEvent;
+  }
+
+  try {
+    return await openStream(getToken());
+  } catch (error) {
+    if (error.status !== 401) throw error;
+    return openStream(await refreshAccessToken());
+  }
+}
+
+export function submitAiFeedback(eventId, feedbackToken, helpful) {
   return authRequest(
-    eventPath(eventId, "/generate-content"),
-    { method: "POST", json: brief },
-    "customization.aiEvent.generateFailed",
+    eventPath(eventId, "/ai-feedback"),
+    { method: "POST", json: { feedback_token: feedbackToken, helpful } },
+    "customization.aiEvent.rating.failed",
   );
 }
 

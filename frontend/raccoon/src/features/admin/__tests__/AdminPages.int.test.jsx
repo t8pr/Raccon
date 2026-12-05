@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse, delay } from "msw";
 import { Route, Routes } from "react-router-dom";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { server } from "../../../test/server";
 import { API } from "../../../test/handlers";
@@ -70,6 +70,25 @@ describe("إدارة التجارب", () => {
       "href",
       "/admin/experiences/new",
     );
+  });
+
+  test("يفتح تفاصيل الباقة المختارة وينسخ معرّفها", async () => {
+    mockPacks(pageOf([pack("first-pack", "seq", 10), pack("second-pack", "open", 21, 7)]));
+    const user = userEvent.setup();
+    const copy = vi.spyOn(navigator.clipboard, "writeText");
+    renderAdmin();
+
+    const card = await screen.findByRole("article", { name: "صيد مفتوح · 21 قطعة" });
+    await user.click(within(card).getByRole("button", { name: "التفاصيل" }));
+    const dialog = await screen.findByRole("dialog", { name: "تفاصيل التجربة" });
+    expect(within(dialog).getByText("second-pack")).toBeInTheDocument();
+    expect(within(dialog).getByText("مفعّلة")).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "نسخ المعرّف" }));
+    expect(copy).toHaveBeenCalledWith("second-pack");
+    expect(await within(dialog).findByText("المعرف نسخ بنجاح")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "إغلاق" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   test("فلتر الطريقة على الصفحة الحالية", async () => {

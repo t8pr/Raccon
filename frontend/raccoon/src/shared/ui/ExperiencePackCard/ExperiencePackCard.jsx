@@ -76,7 +76,7 @@ function StoreCard({ mode = "sequential", pieces, price, loading = false, disabl
 
 // إدارة التجارب (Figma "Admin · experiences list"): نفس بطاقة المتجر، والشريط «تعديل».
 // ما فيه صفحة تعديل في الباك إند للحين، فبدون editTo يظهر الزر معطّل مع «قريبًا».
-function AdminCard({ title, mode = "sequential", pieces, status = "available", editTo, onDelete, deleteLabel, deleteDisabled }) {
+function AdminCard({ title, mode = "sequential", pieces, status = "available", editTo, onDelete, deleteLabel, deleteDisabled, onDetails }) {
   const { t } = useTranslation();
   const modeLabel = getModeName(mode);
 
@@ -102,8 +102,22 @@ function AdminCard({ title, mode = "sequential", pieces, status = "available", e
             {status === "draft" ? t("common.continue") : t("common.edit")}
             {title && <span className="pack-card__sr"> «{title}»</span>}
           </Link>
+        ) : onDetails ? (
+          <button
+            type="button"
+            className="pack-card__buy"
+            aria-haspopup="dialog"
+            onClick={onDetails}
+          >
+            {t("admin.packDetails.action")}
+          </button>
         ) : (
-          <button type="button" className="pack-card__buy" disabled title={t("common.editSoon")}>
+          <button
+            type="button"
+            className="pack-card__buy"
+            disabled
+            title={t("common.editSoon")}
+          >
             {t("common.edit")}
             <span className="pack-card__sr"> ({t("nav.soon")})</span>
           </button>
