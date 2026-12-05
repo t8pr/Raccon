@@ -80,3 +80,12 @@ export function googleLogin(credential) {
     "api.googleLoginFailed",
   );
 }
+
+// Email-first sign-in (auth-v5 A): does an account exist for this email/username?
+export function checkAccount(identifier) {
+  return apiRequest(
+    "/auth/check-account",
+    { method: "POST", json: { identifier } },
+    "api.loginFailed",
+  );
+}
