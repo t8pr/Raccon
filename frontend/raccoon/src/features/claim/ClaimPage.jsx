@@ -1,6 +1,7 @@
 import { useParams } from "react-router-dom";
 
 import Chip from "../../shared/ui/Chip/Chip";
+import Navbar from "../../shared/layout/Navbar/Navbar";
 import Mark from "../../assets/Mark.png";
 import { useAuth } from "../../shared/auth/AuthContext";
 
@@ -71,9 +72,8 @@ function ClaimContent({ masterAuthHash, auth }) {
 
   return (
     <div className="claim-view">
-      <header className="claim-nav">
-        <img src={Mark} alt={t("common.brand")} />
-      </header>
+      {/* نفس ناف بار باقي الصفحات: الشعار وزر اللغة بس */}
+      <Navbar logo={Mark} />
 
       <section className="claim-page" aria-labelledby="claim-title">
         <article className="claim-card">

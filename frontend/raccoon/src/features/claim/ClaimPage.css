@@ -120,37 +120,37 @@
 
 @media (max-width: 540px) {
   .claim-card__cover {
-      height: 150px;
+    height: 150px;
   }
 
   .claim-card__mark {
-      width: 120px;
-      height: 96px;
+    width: 120px;
+    height: 96px;
   }
 
   .claim-card__body {
-      padding: 24px 20px;
+    padding: 24px 20px;
   }
 
   .claim-card__body h1 {
-      font-size: 28px;
+    font-size: 28px;
   }
 
   .claim-card__info {
-      grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
   }
 
   .claim-card__info > div:first-child {
-      grid-column: 1 / -1;
-      border-bottom: 1px solid var(--line);
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--line);
   }
 
   .claim-card__info > div:nth-child(2) {
-      border-inline-start: 0;
+    border-inline-start: 0;
   }
 
   .claim-card__actions {
-      grid-template-columns: 1fr;
+    grid-template-columns: 1fr;
   }
 }
 
@@ -158,21 +158,6 @@
 .claim-view {
   min-height: 100dvh;
   background: var(--canvas);
-}
-
-.claim-nav {
-  display: flex;
-  align-items: center;
-  height: 72px;
-  padding-inline: 32px;
-  background: var(--night);
-}
-
-.claim-nav img {
-  display: block;
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
 }
 
 .claim-page {
@@ -183,12 +168,8 @@
 }
 
 @media (max-width: 540px) {
-  .claim-nav {
-      padding-inline: 20px;
-  }
-
   .claim-page {
-      padding-block: 24px;
+    padding-block: 24px;
   }
 }
 

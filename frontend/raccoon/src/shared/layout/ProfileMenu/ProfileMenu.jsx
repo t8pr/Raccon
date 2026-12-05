@@ -1,5 +1,5 @@
 import { DropdownMenu } from "radix-ui";
-import { UserRound, LogOut, Languages } from "lucide-react"; // profile icon
+import { UserRound, LogOut, Globe } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import "./ProfileMenu.css";
@@ -72,7 +72,7 @@ export default function ProfileMenu({
             aria-label={t("language.label")}
             onSelect={() => i18n.changeLanguage(nextLanguage)}
           >
-            <Languages size={20} strokeWidth={1.7} aria-hidden="true" />
+            <Globe size={20} strokeWidth={1.7} aria-hidden="true" />
             <span lang={nextLanguage}>{t("language.switchTo")}</span>
           </DropdownMenu.Item>
 

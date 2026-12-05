@@ -3,13 +3,20 @@ import { useTranslation } from "react-i18next";
 import MobileMenu from "./MobileMenu";
 import "./Navbar.css";
 
-// title: إذا وُجد يظهر مكان روابط التنقل (مثل اسم الجولة في شاشات المسح)
-// الاتجاه يجي من <html dir> حسب اللغة
 export default function Navbar({ logo, items = [], account, title, user }) {
   const { t } = useTranslation();
+  const hasMenu = !title && Boolean(user);
+
+  const classes = [
+    "rac-navbar",
+    title ? "rac-navbar--titled" : "",
+    hasMenu ? "rac-navbar--menu" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <header className={`rac-navbar${title ? " rac-navbar--titled" : ""}`}>
+    <header className={classes}>
       <Link
         to="/"
         className="rac-navbar__brand"
@@ -48,8 +55,10 @@ export default function Navbar({ logo, items = [], account, title, user }) {
         </nav>
       )}
 
-      <div className="rac-navbar__account">{account}</div>
-      {!title && user && <MobileMenu items={items} user={user} />}
+      <div className="rac-navbar__actions">
+        <div className="rac-navbar__account">{account}</div>
+        {hasMenu && <MobileMenu items={items} user={user} />}
+      </div>
     </header>
   );
 }
