@@ -1,9 +1,10 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { previewPack, claimPack } from "../api";
 import { getMyEvents } from "../../../shared/api/eventsApi";
+import { logoutUser } from "../../../shared/api/authApi";
 import { claimHashSchema } from "../../../shared/utils/validation";
 import { rememberClaimReturn } from "../../../shared/utils/claimReturn";
 import { queryKeys } from "../../../shared/constants/queryKeys";
@@ -16,6 +17,7 @@ import { queryKeys } from "../../../shared/constants/queryKeys";
     2. معاينة الباكج من الخادم (لمن هو؟)
     3. إذا ما له مالك والمستخدم داخل: «اربطه بحسابي»
     4. إذا صار للمستخدم: نجلب جولته حتى يفتح التخصيص مباشرة
+    5. «مو أنت؟»: يطلع من الحساب ويرجع للدخول، ثم يرجع هنا
 
   auth: ما يرجّعه useAuth (الصفحة تمرّره لأنها تعيد بناء المحتوى عند تغيّر المستخدم).
 */
@@ -25,7 +27,7 @@ export function useClaim(masterAuthHash, auth) {
   // يمنع إرسال طلب ربط ثانٍ قبل انتهاء الأول
   const claimLockRef = useRef(false);
 
-  const { user, accessToken, isRestoring, restoreError } = auth;
+  const { user, accessToken, isRestoring, restoreError, clearSession } = auth;
 
   const signedIn = Boolean(user?.id && accessToken);
 
@@ -34,6 +36,13 @@ export function useClaim(masterAuthHash, auth) {
   const validHash = hashResult.success;
 
   const previewKey = queryKeys.packPreview(masterAuthHash, user?.id);
+
+  // زائر فتح رابط صحيح: نحفظ الرجوع من الحين، عشان أزرار الدخول في الناف بار
+  // (مو بس أزرار البطاقة) ترجّعه هنا بعد الدخول أو التسجيل
+  const guest = validHash && !signedIn && !isRestoring;
+  useEffect(() => {
+    if (guest) rememberClaimReturn(`/claim/${hashResult.data}`);
+  }, [guest, hashResult.data]);
 
   const previewQuery = useQuery({
     queryKey: previewKey,
@@ -114,6 +123,19 @@ export function useClaim(masterAuthHash, auth) {
     navigate(path);
   }
 
+  // «مو أنت؟ سجّل بحساب ثاني»: نطلع من الحساب الحالي ثم صفحة الدخول.
+  // لو فشل طلب الخروج نمسح الجلسة من المتصفح على كل حال.
+  async function switchAccount() {
+    try {
+      await logoutUser();
+    } catch {
+      // الجلسة تنمسح محليًا تحت
+    }
+
+    clearSession();
+    goToAuth("/login");
+  }
+
   function claim() {
     if (
       !validHash ||
@@ -170,6 +192,7 @@ export function useClaim(masterAuthHash, auth) {
     claim,
     openPackages,
     openCustomization,
+    switchAccount,
     navigate,
   };
 }

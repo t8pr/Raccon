@@ -1,0 +1,234 @@
+/* رئيسية المستخدم (Figma: "Option L1 v2"). البطاقات نفسها تجي بتنسيقها من مكوّناتها. */
+
+.user-home-shell {
+  display: flow-root; /* margin-top حق الناف بار يبقى داخل الحاوية وينحسب مع 100dvh، فما يطلع سكرول زايد */
+  min-height: 100dvh;
+  background: var(--canvas);
+}
+
+.user-home {
+  /* قسم الحزم يستخدم CSS صفحة الهبوط، ولون النص فوق الأخضر (--on-dark) معرّف هناك في .landing */
+  --on-dark: #fafcfb;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: var(--space-10) 48px 48px;
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* ---------- البطل: النص يمين، الشخصيات يسار ---------- */
+.user-home__hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-8) 56px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+
+.user-home__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.user-home__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.user-home__lead {
+  margin: 0;
+  max-width: 520px;
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--ink-muted);
+}
+
+/* الزر نفسه من Button.css (ui-button--primary)؛ هنا المسافة بس */
+.user-home__cta {
+  margin-top: var(--space-2);
+}
+
+/* الشخصيات: دوائر متداخلة مثل العملات */
+.user-home__characters {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.user-home__coin {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 4px 4px 0 var(--mint);
+}
+
+.user-home__coin + .user-home__coin {
+  margin-inline-start: -20px;
+}
+
+.user-home__coin img {
+  width: 72%;
+  height: auto;
+}
+
+/* ---------- القسمين جنب بعض: تجاربي (يمين) والحزم (يسار)، بطاقتين في كل قسم ---------- */
+.user-home__sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.user-home__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-8);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+
+.user-home__section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.user-home__section-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: var(--ink);
+}
+
+/* «عرض الكل» يروح لآخر السطر */
+.user-home__see-all {
+  margin-inline-start: auto;
+  color: var(--accent-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.user-home__see-all:hover {
+  text-decoration: underline;
+}
+
+/* العنوان و«عرض الكل» في السطر الأول، والشرايح (مسودة/نشطة) أو فلتر الطريقة تحتهم */
+.user-home__counts,
+.user-home__section-head .filter-bar {
+  order: 1;
+  flex-basis: 100%;
+}
+
+.user-home__counts {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* بطاقتين في السطر، بنفس مسافة شبكة الحزم */
+.user-home__grid--experiences,
+.user-home .packs__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.user-home__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-8) 0;
+  color: var(--ink-muted);
+}
+
+.user-home__empty p {
+  margin: 0;
+}
+
+/* ---------- تابلت: القسمين فوق بعض ---------- */
+@media (max-width: 900px) {
+  .user-home__sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- الجوال (~390px) ---------- */
+@media (max-width: 767px) {
+  .user-home {
+    padding: var(--space-6) var(--space-4) var(--space-8);
+    gap: var(--space-4);
+  }
+
+  .user-home__hero {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: var(--space-6);
+    padding: var(--space-6);
+  }
+
+  .user-home__title {
+    font-size: 34px;
+  }
+
+  .user-home__cta {
+    text-align: center;
+  }
+
+  .user-home__characters {
+    justify-content: center;
+  }
+
+  .user-home__coin {
+    width: 72px;
+    height: 72px;
+  }
+
+  .user-home__coin + .user-home__coin {
+    margin-inline-start: -12px;
+  }
+
+  .user-home__section {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .user-home__section-head h2 {
+    font-size: 24px;
+  }
+
+  /* البطاقة ضيقة: اسم التجربة فوق وشريحة الطريقة تحته، بدل ما ينكسر الاسم حرف حرف */
+  .user-home .event-pack__heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .user-home .event-pack__heading h2 {
+    overflow-wrap: break-word;
+  }
+
+  /* زر البطل بعرض البطاقة: أسهل للمس */
+  .user-home__copy {
+    align-items: stretch;
+  }
+
+  .user-home__grid--experiences,
+  .user-home .packs__grid {
+    gap: 12px;
+  }
+}

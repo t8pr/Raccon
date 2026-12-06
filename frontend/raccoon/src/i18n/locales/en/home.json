@@ -1,22 +1,25 @@
 {
   "user": {
-    "quick": {
-      "title": "Picnic experience",
-      "text": "6 pieces, sequential scanning",
-      "action": "Edit"
+    "greeting": "Welcome, {{name}}",
+    "greetingNoName": "Welcome",
+    "draft": {
+      "lead": "Finish customizing ({{name}}) to get it ready to play.",
+      "cta": "Continue customizing"
     },
-    "feature": {
-      "title": "Raccoon for events",
-      "text": "Ready-made interactive experiences for exhibitions and festivals",
-      "action": "Request a quote"
+    "start": {
+      "lead": "Pick your first pack and set up your first adventure.",
+      "cta": "Browse packs"
     },
-    "card1": {
-      "title": "The guided sequential experience",
-      "text": "Each piece reveals the secret of the next, on an exciting journey to the finish line."
+    "ready": {
+      "lead": "Your experiences are ready. Check on them or set up a new one.",
+      "cta": "View my experiences"
     },
-    "card2": {
-      "title": "Free exploration (open hunt)",
-      "text": "All pieces are available at once — explore freely and collect points to top the leaderboard."
+    "seeAll": "View all",
+    "countsLabel": "Your experiences by status",
+    "counts": {
+      "live": "{{count}} live",
+      "draft": "{{count}} draft",
+      "paused": "{{count}} paused"
     }
   },
   "admin": {

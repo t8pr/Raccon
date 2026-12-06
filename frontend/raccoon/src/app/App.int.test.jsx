@@ -87,7 +87,7 @@ describe("المسارات", () => {
     openApp("/home");
 
     expect(
-      await screen.findByRole("heading", { name: "تجربة الكشتة" }),
+      await screen.findByRole("heading", { name: "حياك الله يا عبدالرحمن" }),
     ).toBeInTheDocument();
   });
 
@@ -95,7 +95,7 @@ describe("المسارات", () => {
     openApp("/admin/experiences");
 
     expect(
-      await screen.findByRole("heading", { name: "تجربة الكشتة" }),
+      await screen.findByRole("heading", { name: "حياك الله يا عبدالرحمن" }),
     ).toBeInTheDocument();
     expect(window.location.pathname).toBe("/home");
   });

@@ -1,208 +1,456 @@
-/* Claim card */
+/* صفحة استلام الحزمة (Figma: Claim · Option C + States). الألوان والمسافات من global.css */
+
+.claim-view {
+  display: flow-root; /* margin-top حق الناف بار ينحسب داخل 100dvh */
+  min-height: 100dvh;
+  background: var(--canvas);
+}
+
+/* ناف بار الزائر (AuthNavbar) يجي بخلفية شريط كامل؛ هنا نخليه نفس ناف بار التطبيق */
+.claim-view .auth-navbar {
+  display: block;
+  height: auto;
+  padding: 0;
+  background: transparent;
+}
+
+.claim-page {
+  width: calc(100% - 48px);
+  max-width: 1040px;
+  margin: 48px auto;
+}
+
 .claim-card {
-  overflow: hidden;
+  display: grid;
+  gap: var(--space-8);
+  padding: 40px 48px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
+  border-radius: 24px;
   background: var(--surface);
 }
 
-.claim-card__cover {
-  position: relative;
+/* ---------- الخطوات ---------- */
+.claim-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claim-steps__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--ink-muted);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* الخط بين الخطوتين: يمد ويعبي المسافة */
+.claim-steps__step + .claim-steps__step {
+  flex: 1;
+}
+
+.claim-steps__step + .claim-steps__step::before {
+  content: "";
+  order: -1;
+  flex: 1;
+  min-width: 24px;
+  height: 1.5px;
+  margin-inline-end: var(--space-4);
+  background: var(--line-strong);
+}
+
+.claim-steps__step--done + .claim-steps__step::before,
+.claim-steps__step--done::before {
+  background: var(--primary);
+}
+
+.claim-steps__dot {
   display: grid;
   place-items: center;
-  height: 180px;
-  background: var(--mint);
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-weight: 700;
 }
 
-.claim-card__mark {
-  display: block;
-  width: 144px;
-  height: 112px;
-  background: var(--ink);
-
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
+.claim-steps__step--done .claim-steps__dot {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
-.claim-card__badge {
-  position: absolute;
-  top: 16px;
-  inset-inline-start: 16px;
-  inset-inline-end: auto;
+.claim-steps__step--current {
+  color: var(--ink);
+  font-weight: 700;
 }
 
-.claim-card__body {
+.claim-steps__step--current .claim-steps__dot {
+  border: 2px solid var(--ink);
+  color: var(--ink);
+}
+
+.claim-steps__label-short {
+  display: none;
+}
+
+/* ---------- المحتوى: النص يمين، بطاقة الحزمة يسار ---------- */
+.claim-layout {
   display: grid;
-  gap: 20px;
-  padding: 32px;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-areas:
+    "head pack"
+    "rest pack";
+  align-content: center;
+  column-gap: 48px;
+  row-gap: var(--space-4);
 }
 
-.claim-card__body h1 {
+.claim-layout__head {
+  grid-area: head;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.claim-layout__pack {
+  grid-area: pack;
+}
+
+.claim-layout__rest {
+  grid-area: rest;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.claim-layout__head .chip {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.claim-card h1 {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 32px;
-  font-weight: 900;
-  line-height: 1.4;
+  font-size: 44px;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
 .claim-card__intro {
   margin: 0;
+  max-width: 520px;
   color: var(--ink-muted);
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.8;
-}
-
-.claim-card__info {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) 1fr 0.7fr;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--canvas);
-}
-
-.claim-card__info > div {
-  min-width: 0;
-  padding: 14px;
-}
-
-.claim-card__info > div + div {
-  border-inline-start: 1px solid var(--line);
-}
-
-.claim-card__info dt {
-  margin-bottom: 6px;
-  color: var(--ink-muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.claim-card__info dd {
-  margin: 0;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.claim-card__actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.claim-card__actions .ui-button {
-  min-width: 0;
-  padding-inline: 12px;
 }
 
 .claim-card__note {
   margin: 0;
   color: var(--ink-muted);
-  font-size: 12px;
-  line-height: 1.7;
+  font-size: 13px;
+}
+
+/* ---------- بطاقة الحزمة ---------- */
+.claim-pack .pack-card__number {
+  font-size: 112px;
+}
+
+.claim-pack__hint {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--card-strong);
+  font-size: 15px;
+  font-weight: 700;
   text-align: center;
 }
 
-.claim-card .ui-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+/* الحزمة لحساب ثاني: باهتة */
+.claim-pack--taken {
+  opacity: 0.55;
 }
 
-@media (max-width: 540px) {
-  .claim-card__cover {
-    height: 150px;
-  }
-
-  .claim-card__mark {
-    width: 120px;
-    height: 96px;
-  }
-
-  .claim-card__body {
-    padding: 24px 20px;
-  }
-
-  .claim-card__body h1 {
-    font-size: 28px;
-  }
-
-  .claim-card__info {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .claim-card__info > div:first-child {
-    grid-column: 1 / -1;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .claim-card__info > div:nth-child(2) {
-    border-inline-start: 0;
-  }
-
-  .claim-card__actions {
-    grid-template-columns: 1fr;
-  }
+/* ---------- رقم الحزمة + نسخ ---------- */
+.claim-id {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 8px 12px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
 }
 
-/* Claim page */
-.claim-view {
-  min-height: 100dvh;
+.claim-id__label {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.claim-id__value {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.claim-id__copy {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+}
+
+.claim-id__copy:hover {
   background: var(--canvas);
 }
 
-.claim-page {
-  width: calc(100% - 32px);
-  max-width: 520px;
-  margin-inline: auto;
-  padding-block: 48px;
+/* ---------- الأزرار ---------- */
+.claim-card__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  width: 100%;
 }
 
-@media (max-width: 540px) {
-  .claim-page {
-    padding-block: 24px;
-  }
+.claim-card__actions > :only-child {
+  grid-column: 1 / -1;
 }
 
-.claim-card__info > .claim-card__info-centered {
+/* «مو أنت؟ سجّل بحساب ثاني»: رابط نصي */
+.claim-card__switch {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.claim-card__switch:hover {
+  color: var(--accent-hover);
+}
+
+.claim-card :is(.ui-button, .claim-card__switch, .claim-id__copy):focus-visible {
+  outline: 2px solid var(--focus-strong);
+  outline-offset: 3px;
+}
+
+/* ---------- حالات الخطأ: كل شي بالنص ---------- */
+.claim-state {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
   text-align: center;
 }
 
-.claim-card__info > div > dt {
-  margin: 0 0 8px;
-  line-height: 1.5;
+.claim-state__icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
-.claim-card__info > div > dd {
-  margin: 0;
-  line-height: 1.5;
+.claim-state .claim-card__actions {
+  max-width: 560px;
 }
 
-.claim-card__info > .claim-card__info-centered {
-  gap: 0;
+/* ---------- التحميل: هيكل رمادي ---------- */
+.claim-skeleton {
+  display: grid;
+  gap: var(--space-8);
 }
 
-.claim-card__info-centered dt,
-.claim-card__info-centered dd {
-  margin: 0;
+.claim-skeleton__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.claim-card__actions > .ui-button:only-child {
-  grid-column: 1 / -1;
+.claim-skeleton__steps,
+.claim-skeleton__bar,
+.claim-skeleton__pack {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--line);
+  animation: claim-pulse 1.4s ease-in-out infinite;
+}
+
+.claim-skeleton__steps {
+  height: 36px;
+}
+
+.claim-skeleton__bar {
   width: 100%;
-  flex: 1;
+  height: 14px;
+}
+
+.claim-skeleton__bar--title {
+  width: 50%;
+  height: 40px;
+}
+
+.claim-skeleton__bar--short {
+  width: 70%;
+}
+
+.claim-skeleton__pack {
+  height: 320px;
+  border-radius: 24px;
+}
+
+@keyframes claim-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .claim-skeleton :is(.claim-skeleton__steps, .claim-skeleton__bar, .claim-skeleton__pack) {
+    animation: none;
+  }
+}
+
+/* ---------- تابلت ---------- */
+@media (max-width: 1023px) {
+  .claim-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    column-gap: var(--space-8);
+  }
+
+}
+
+/* ---------- الجوال (~390px): بدون إطار، وبطاقة الحزمة أفقية بين النص والأزرار ---------- */
+@media (max-width: 767px) {
+  .claim-page {
+    width: calc(100% - 32px);
+    margin-block: var(--space-6);
+  }
+
+  .claim-card {
+    gap: var(--space-6);
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  /* 3 أعمدة متساوية، والخط بين كل دائرتين مثل اللابتوب */
+  .claim-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  /* الخطوة: الدائرة فوق والاسم القصير تحت */
+  .claim-steps__step,
+  .claim-steps__step + .claim-steps__step {
+    position: relative;
+    flex-direction: column;
+    gap: var(--space-1);
+    font-size: 13px;
+  }
+
+  /* الخط: من طرف الدائرة اللي قبل لطرف هذي الدائرة (36px دائرة + 8px مسافة) */
+  .claim-steps__step + .claim-steps__step::before {
+    position: absolute;
+    top: 17px;
+    inset-inline-start: calc(-50% + 26px);
+    width: calc(100% - 52px);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .claim-steps__label-long {
+    display: none;
+  }
+
+  .claim-steps__label-short {
+    display: inline;
+  }
+
+  .claim-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "pack"
+      "rest";
+  }
+
+  .claim-card h1 {
+    font-size: 32px;
+  }
+
+  .claim-card__intro {
+    font-size: 15px;
+  }
+
+  /* بطاقة الحزمة أفقية: الطريقة والشرح يمين، العدد يسار */
+  .claim-pack {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "mode pieces"
+      "hint pieces";
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-4) var(--space-6);
+  }
+
+  /* شريحة الطريقة فوق، والشرح تحت */
+  /* .claim-pack قبلها: لازم تغلب justify-self حق بطاقة المتجر */
+  .claim-pack .claim-pack__mode {
+    grid-area: mode;
+    justify-self: start;
+    align-self: start;
+  }
+
+  .claim-pack__pieces {
+    grid-area: pieces;
+  }
+
+  .claim-pack .pack-card__number {
+    font-size: 64px;
+  }
+
+  .claim-pack__hint {
+    grid-area: hint;
+    align-self: end;
+    padding: 0;
+    background: transparent;
+    text-align: start;
+    font-size: 13px;
+  }
+
+  .claim-layout__rest {
+    align-items: stretch;
+  }
+
+  .claim-id {
+    align-self: center;
+  }
+
+  .claim-card__note {
+    text-align: center;
+  }
+
+  .claim-card__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

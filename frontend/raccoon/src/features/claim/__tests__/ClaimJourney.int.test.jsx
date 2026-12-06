@@ -69,7 +69,7 @@ async function linkPack() {
   await userEvent.click(await claimButton());
   expect(
     await screen.findByRole("heading", {
-      name: "ألف مبروك، رُبطت الحزمة بك!",
+      name: "الحزمة صارت لك",
     }),
   ).toBeInTheDocument();
 }
