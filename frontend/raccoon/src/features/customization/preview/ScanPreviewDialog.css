@@ -61,8 +61,15 @@
   min-height: 0;
 }
 
-/* الجوال: آيفون 16 (شاشة 393×852) بإطار غامق 12px */
+.scan-preview__fit {
+  position: relative;
+}
+
 .scan-preview__phone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
   padding: 12px;
   border-radius: 64px;
   background: var(--night);
