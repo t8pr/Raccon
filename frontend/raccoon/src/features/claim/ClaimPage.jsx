@@ -1,8 +1,7 @@
 import { useParams } from "react-router-dom";
 
-import Chip from "../../shared/ui/Chip/Chip";
-import Navbar from "../../shared/layout/Navbar/Navbar";
-import Mark from "../../assets/Mark.png";
+import AppNavbar from "../../shared/layout/AppNavbar/AppNavbar";
+import AuthNavbar from "../auth/components/AuthNavbar/AuthNavbar";
 import { useAuth } from "../../shared/auth/AuthContext";
 
 import { useClaim } from "./hooks/useClaim";
@@ -15,11 +14,11 @@ import {
   RestoreErrorState,
 } from "./components/ClaimStates";
 import "./ClaimPage.css";
-import { useTranslation } from "react-i18next";
 
 /*
-  صفحة استلام الباكج: المستخدم يفتح رابط الإيميل ويربط الباكج بحسابه.
+  صفحة استلام الحزمة (Figma: Claim · Option C): المستخدم يفتح رابط الإيميل ويربط الحزمة بحسابه.
   المنطق في useClaim، والمحتوى حسب الحالة في components/.
+  الناف بار: الداخل يشوف ناف بار التطبيق، والزائر ناف بار الدخول والتسجيل.
 */
 export default function ClaimPage() {
   const { masterAuthHash } = useParams();
@@ -36,14 +35,14 @@ export default function ClaimPage() {
 }
 
 function ClaimContent({ masterAuthHash, auth }) {
-  const { t } = useTranslation();
   const claim = useClaim(masterAuthHash, auth);
-  const { validHash, isRestoring, restoreError, previewQuery, pack } = claim;
+  const { validHash, signedIn, isRestoring, restoreError, previewQuery, pack } =
+    claim;
 
   let content;
 
   if (!validHash) {
-    content = <InvalidLinkState />;
+    content = <InvalidLinkState homePath={signedIn ? "/home" : "/"} />;
   } else if (previewQuery.isPending || isRestoring) {
     content = <CheckingState />;
   } else if (restoreError) {
@@ -62,44 +61,12 @@ function ClaimContent({ masterAuthHash, auth }) {
     content = <MissingPackState />;
   }
 
-  // شارة الملكية فوق البطاقة
-  const showBadge =
-    validHash &&
-    !isRestoring &&
-    !restoreError &&
-    !previewQuery.isError &&
-    (claim.ownedByMe || claim.ownedByAnother);
-
   return (
     <div className="claim-view">
-      {/* نفس ناف بار باقي الصفحات: الشعار وزر اللغة بس */}
-      <Navbar logo={Mark} />
+      {signedIn ? <AppNavbar /> : <AuthNavbar />}
 
       <section className="claim-page" aria-labelledby="claim-title">
-        <article className="claim-card">
-          <div className="claim-card__cover">
-            <span
-              className="claim-card__mark"
-              aria-hidden="true"
-              style={{
-                maskImage: `url(${Mark})`,
-                WebkitMaskImage: `url(${Mark})`,
-              }}
-            />
-
-            {showBadge && (
-              <div className="claim-card__badge">
-                <Chip tone={claim.ownedByMe ? "mint" : "error"}>
-                  {claim.ownedByMe
-                    ? t("claim.badgeMine")
-                    : t("claim.badgeOther")}
-                </Chip>
-              </div>
-            )}
-          </div>
-
-          <div className="claim-card__body">{content}</div>
-        </article>
+        <article className="claim-card">{content}</article>
       </section>
     </div>
   );
