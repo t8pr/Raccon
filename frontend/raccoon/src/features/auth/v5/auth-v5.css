@@ -966,3 +966,16 @@
 .auth5 .google-auth:focus-within .google-auth__button {
   border: 2px solid var(--a5-ink);
 }
+
+
+.auth5-visual__logo {
+  position: absolute;
+  top: 60px;
+  right: 64px;
+  z-index: 2;
+  display: block;
+  width: 60px;
+  height: 46px;
+  text-decoration: none;
+  cursor: pointer;
+}

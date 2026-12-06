@@ -2,12 +2,15 @@
 // Laptop: one split card — the form on one half, the mint visual panel with the
 // logo mark, a serif headline and the illustration on the other.
 // Phone: the visual becomes a 250px strip on top, the form flows under it.
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import AuthIllustration from "./AuthIllustration";
 import RacconMark from "./RacconMark";
 import { LanguageButton } from "./ui";
 import "./auth-v5.css";
 
 export default function AuthShell({ headline, children, stepKey }) {
+  const { t } = useTranslation();
   const lines = String(headline || "").split("\n");
 
   return (
@@ -23,11 +26,15 @@ export default function AuthShell({ headline, children, stepKey }) {
           </div>
         </section>
 
-        <aside className="auth5-visual" aria-hidden="true">
-          <div className="auth5-visual__logo">
+        <aside className="auth5-visual">
+          <Link
+            to="/"
+            className="auth5-visual__logo"
+            aria-label={t("common.backToHome", "Back to home")}
+          >
             <RacconMark />
-          </div>
-          <p className="auth5-visual__headline">
+          </Link>
+          <p className="auth5-visual__headline" aria-hidden="true">
             {lines.map((line, i) => (
               <span key={i}>{line}</span>
             ))}
