@@ -28,7 +28,7 @@
   --gold: #f7cf4a; /* الإكليل، الكأس، فتيل القنبلة */
   /* ===== Primary Button ===== */
   --primary: #448266;
-  --on-primary: #ecebf6;
+  --on-primary: #fafcfb; /* نفس صفحة الهبوط (--on-dark): نص فاتح فوق الأخضر */
   /* ===== Hover / focus (Figma: 02 · Button / Core, 03 · Button / Mode) ===== */
   --primary-hover: #376d55;
   --hover-subtle: #e2f3eb;

@@ -11,6 +11,9 @@ export const handlers = [
   // auth-v5 · email-first sign-in: the account exists unless a test says otherwise
   http.post(`${API}/auth/check-account`, () => HttpResponse.json({ exists: true })),
 
+  // الرئيسية تجلب تجارب المستخدم: افتراضيًا ما عنده تجارب
+  http.get(`${API}/events`, () => HttpResponse.json([])),
+
   // بث المتصدرين المباشر (SSE): يفتح وما يرسل شي، لين الاختبار يحدد غير كذا بـ sseResponse
   http.get(`${API}/journey/leaderboard/:eventId/stream`, () => sseResponse([])),
 ];
