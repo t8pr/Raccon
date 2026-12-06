@@ -127,17 +127,25 @@ function PreviewBody({ eventId, mode, tag }) {
 
       {/* الجوال: للعرض بس (pointer-events: none في CSS)، فما ينضغط فيه زر يطلب من الخادم */}
       <div className="scan-preview__stage" ref={stageRef}>
-        <div className="scan-preview__phone" style={{ zoom: scale }}>
-          <iframe
-            title={t("customization.preview.frameTitle")}
-            ref={frameRef}
-            src={initialSrc}
-            onLoad={() => {
-              loadedRef.current = true;
-              syncFrame(); // لو اخترت شاشة ثانية وهو لسا يتحمّل
-            }}
-            tabIndex={-1}
-          />
+        <div
+          className="scan-preview__fit"
+          style={{ width: PHONE.width * scale, height: PHONE.height * scale }}
+        >
+          <div
+            className="scan-preview__phone"
+            style={{ transform: `scale(${scale})` }}
+          >
+            <iframe
+              title={t("customization.preview.frameTitle")}
+              ref={frameRef}
+              src={initialSrc}
+              onLoad={() => {
+                loadedRef.current = true;
+                syncFrame(); // لو اخترت شاشة ثانية وهو لسا يتحمّل
+              }}
+              tabIndex={-1}
+            />
+          </div>
         </div>
       </div>
 
