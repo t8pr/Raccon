@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse, delay } from "msw";
 import { Route, Routes } from "react-router-dom";
@@ -42,9 +42,15 @@ const heading = () => screen.findByRole("heading", { level: 1 });
 test("رابط بصيغة غلط", async () => {
   renderClaim({ hash: "bad.hash" });
 
-  expect(await heading()).toHaveTextContent("رابط الاستلام غير صالح");
-  expect(screen.getByRole("alert")).toHaveTextContent(
-    "تأكد من فتح الرابط الكامل الذي وصلك في الإيميل",
+  expect(await heading()).toHaveTextContent("الرابط غير صالح");
+  expect(
+    screen.getByText("تأكد إنك فتحت رابط الاستلام كامل. إذا المشكلة مستمرة تواصل معنا."),
+  ).toBeInTheDocument();
+  // الداخل يرجع لرئيسية التطبيق
+  await waitFor(() =>
+    expect(
+      within(screen.getByRole("region", { name: "الرابط غير صالح" })).getByRole("link", { name: "الرئيسية" }),
+    ).toHaveAttribute("href", "/home"),
   );
 });
 
@@ -62,11 +68,12 @@ describe("زائر", () => {
     mockServer();
     const { location } = renderClaim({ token: null });
 
-    // «استلم باكجك» نفس عنوان حالة التحقق، فننتظر تفاصيل الباكج نفسها
     expect(await screen.findByText("صيد مفتوح")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "استلم حزمتك" }),
+      screen.getByRole("heading", { name: "استلم الحزمة" }),
     ).toBeInTheDocument();
+    // الخطوة الحالية: تسجيل الدخول
+    expect(screen.getByText("سجّل دخولك").closest("li")).toHaveAttribute("aria-current", "step");
     expect(screen.getByText("6")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "إنشاء حساب" }));
@@ -75,6 +82,29 @@ describe("زائر", () => {
     expect(
       JSON.parse(sessionStorage.getItem("raccoon_claim_return")).path,
     ).toBe(`/claim/${HASH}`);
+  });
+
+  test("فتح الرابط يحفظ الرجوع، عشان أزرار الناف بار ترجّعه هنا بعد", async () => {
+    mockServer();
+    renderClaim({ token: null });
+
+    await screen.findByRole("heading", { name: "استلم الحزمة" });
+    expect(
+      JSON.parse(sessionStorage.getItem("raccoon_claim_return")).path,
+    ).toBe(`/claim/${HASH}`);
+  });
+
+  test("الحزمة مستلمة: «تسجيل الدخول» و«تواصل معنا» بدل إنشاء حساب", async () => {
+    mockServer({
+      preview: () => HttpResponse.json(makePack({ owner_id: 999 })),
+    });
+    renderClaim({ token: null });
+
+    expect(
+      await screen.findByRole("heading", { name: "الحزمة مستلمة" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "تواصل معنا" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "إنشاء حساب" })).not.toBeInTheDocument();
   });
 
   test("«تسجيل الدخول»", async () => {
@@ -99,7 +129,7 @@ describe("مستخدم داخل", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "حزمتك جاهزة، باقي نربطها باسمك",
+        name: "حزمتك جاهزة",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/أنت داخل باسم عبدالرحمن/)).toBeInTheDocument();
@@ -108,10 +138,10 @@ describe("مستخدم داخل", () => {
 
     expect(
       await screen.findByRole("heading", {
-        name: "ألف مبروك، رُبطت الحزمة بك!",
+        name: "الحزمة صارت لك",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText("ربطت الحزمة بحسابك")).toBeInTheDocument();
+    expect(screen.getByText("مربوطة بحسابك")).toBeInTheDocument();
 
     const customize = screen.getByRole("button", { name: "جهّزها الحين" });
     await screen.findByRole("button", { name: "جهّزها الحين" });
@@ -128,7 +158,7 @@ describe("مستخدم داخل", () => {
     );
 
     expect(
-      await screen.findByText("تعذر ربط الحزمة، حاول مرة أخرى"),
+      await screen.findByText("ما قدرنا نربط الحزمة، حاول مرة ثانية"),
     ).toBeInTheDocument();
   });
 
@@ -148,17 +178,33 @@ describe("مستخدم داخل", () => {
   });
 });
 
+test("«مو أنت؟»: يطلع من الحساب ويروح للدخول، والرجوع محفوظ", async () => {
+  mockServer();
+  server.use(http.post(`${API}/auth/logout`, () => new HttpResponse(null, { status: 204 })));
+  const { location } = renderClaim();
+
+  await userEvent.click(
+    await screen.findByRole("button", { name: "مو أنت؟ سجّل بحساب ثاني" }),
+  );
+
+  expect(location.current.pathname).toBe("/login");
+  expect(
+    JSON.parse(sessionStorage.getItem("raccoon_claim_return")).path,
+  ).toBe(`/claim/${HASH}`);
+});
+
 describe("باكج مربوط من قبل", () => {
-  test("لحساب ثاني: شارة حمراء وزر باقاتي فقط", async () => {
+  test("لحساب ثاني: شارة حمراء، «سجّل بحساب ثاني» و«تواصل معنا»", async () => {
     mockServer({
       preview: () => HttpResponse.json(makePack({ owner_id: 999 })),
     });
     renderClaim();
 
     expect(
-      await screen.findByRole("heading", { name: "رُبطت الحزمة بمستخدم آخر" }),
+      await screen.findByRole("heading", { name: "الحزمة مستلمة" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("مربوط بحساب آخر")).toBeInTheDocument();
+    expect(screen.getByText("مربوطة بحساب ثاني")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "سجّل بحساب ثاني" })).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "اربطها بحسابي" }),
     ).not.toBeInTheDocument();
@@ -171,13 +217,13 @@ describe("باكج مربوط من قبل", () => {
     renderClaim();
 
     expect(
-      await screen.findByText("تجربة التخصيص ما ظهرت للحين، حدّث البيانات"),
+      await screen.findByText("التجربة ما ظهرت للحين، حدّث البيانات"),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "جهّزها الحين" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "تحديث" })).toBeInTheDocument();
   });
 
-  test("لي، وفيه جولتين: يوجّه لباقاتي", async () => {
+  test("لي، وفيه جولتين: يوجّه للتجارب", async () => {
     mockServer({
       preview: () => HttpResponse.json(makePack({ owner_id: testUser.id })),
       events: [
@@ -189,10 +235,10 @@ describe("باكج مربوط من قبل", () => {
 
     expect(
       await screen.findByText(
-        "يوجد أكثر من تجربة للحزمة، اخترها من صفحة تجاربي",
+        "فيه أكثر من تجربة لهذي الحزمة، اخترها من «التجارب»",
       ),
     ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "حزماتي" }));
+    await userEvent.click(screen.getByRole("button", { name: "التجارب" }));
     expect(location.current.pathname).toBe("/packages");
   });
 
@@ -207,7 +253,7 @@ describe("باكج مربوط من قبل", () => {
 
     expect(
       await screen.findByText(
-        "الحزمة مرتبطة بحسابك، لكن تعذر تحميل رابط التخصيص",
+        "الحزمة مربوطة بحسابك، بس ما قدرنا نحمّل رابط التخصيص",
       ),
     ).toBeInTheDocument();
     expect(
@@ -239,10 +285,10 @@ describe("أخطاء المعاينة", () => {
     renderClaim({ token: null });
 
     expect(
-      await screen.findByText("تعذر الاتصال بالخادم، حاول مرة أخرى"),
+      await screen.findByText("تعذر الاتصال بالخادم. تأكد من الإنترنت وحاول مرة ثانية."),
     ).toBeInTheDocument();
     await userEvent.click(
-      screen.getByRole("button", { name: "إعادة المحاولة" }),
+      screen.getByRole("button", { name: "حاول مرة ثانية" }),
     );
 
     expect(
@@ -259,6 +305,6 @@ test("الخادم ما يتحقق من الحساب: رسالة وإعادة ا
   renderClaim();
 
   expect(
-    await screen.findByRole("heading", { name: "تعذر التحقق من الحساب" }),
+    await screen.findByRole("heading", { name: "ما قدرنا نتحقق من حسابك" }),
   ).toBeInTheDocument();
 });

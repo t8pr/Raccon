@@ -1,10 +1,22 @@
-import Button from "../../../shared/ui/Button/Button";
-import InlineMessage from "../../../shared/ui/InlineMessage/InlineMessage";
 import { useTranslation } from "react-i18next";
 
-// أزرار البطاقة حسب ملكية الباكج. عرض فقط؛ claim = ما يرجّعه useClaim.
+import Button from "../../../shared/ui/Button/Button";
+import InlineMessage from "../../../shared/ui/InlineMessage/InlineMessage";
+import { LINKS } from "../../landing/landingContent";
 
-// زائر: يدخل أو يسجّل أولًا
+// أزرار البطاقة حسب ملكية الحزمة. عرض فقط؛ claim = ما يرجّعه useClaim.
+
+// «تواصل معنا»: نفس إيميل صفحة الهبوط
+function ContactLink() {
+  const { t } = useTranslation();
+  return (
+    <a className="ui-button ui-button--outline" href={LINKS.contact}>
+      {t("claim.contact")}
+    </a>
+  );
+}
+
+// زائر: ينشئ حساب أو يدخل أولًا
 export function GuestActions({ claim }) {
   const { t } = useTranslation();
   return (
@@ -20,19 +32,31 @@ export function GuestActions({ claim }) {
   );
 }
 
-// الباكج لمستخدم آخر
-export function OwnedByAnotherActions({ claim }) {
+// زائر والحزمة مستلمة: يدخل بنفس الحساب لو هي له
+export function TakenGuestActions({ claim }) {
   const { t } = useTranslation();
   return (
     <div className="claim-card__actions">
-      <Button variant="outline" onClick={() => claim.navigate("/packages")}>
-        {t("claim.myPackages")}
+      <Button onClick={() => claim.goToAuth("/login")}>
+        {t("authNav.login")}
       </Button>
+      <ContactLink />
     </div>
   );
 }
 
-// الباكج للمستخدم: يجهّزه الحين أو يرجع له من باقاتي
+// الحزمة لمستخدم ثاني
+export function OwnedByAnotherActions({ claim }) {
+  const { t } = useTranslation();
+  return (
+    <div className="claim-card__actions">
+      <Button onClick={claim.switchAccount}>{t("claim.otherAccount")}</Button>
+      <ContactLink />
+    </div>
+  );
+}
+
+// الحزمة للمستخدم: يجهّزها الحين أو يرجع لها من «التجارب»
 export function OwnedByMeActions({ claim }) {
   const { t } = useTranslation();
   const { eventsQuery, matchingEvents, targetEvent } = claim;
@@ -49,7 +73,7 @@ export function OwnedByMeActions({ claim }) {
         </Button>
 
         <Button variant="outline" onClick={claim.openPackages}>
-          {t("claim.myPackages")}
+          {t("nav.packages")}
         </Button>
       </div>
 
@@ -96,40 +120,46 @@ export function OwnedByMeActions({ claim }) {
   );
 }
 
-// الباكج بلا مالك والمستخدم داخل: «اربطه بحسابي»
+// الحزمة بلا مالك والمستخدم داخل: «اربطها بحسابي» أو «مو أنت؟»
 export function ClaimButton({ claim }) {
   const { t } = useTranslation();
   const { claimMutation, previewQuery } = claim;
   const sessionExpired = claimMutation.error?.status === 401;
 
+  // انتهت الجلسة أثناء الربط: رسالة وزر دخول بس
+  if (sessionExpired) {
+    return (
+      <>
+        <InlineMessage type="error" message={t("claim.sessionExpired")} />
+        <Button fullWidth onClick={() => claim.goToAuth("/login")}>
+          {t("authNav.login")}
+        </Button>
+      </>
+    );
+  }
+
   return (
     <>
-      <Button
-        fullWidth
-        loading={claimMutation.isPending}
-        disabled={previewQuery.isFetching}
-        onClick={claim.claim}
-      >
-        {t("claim.linkToMe")}
-      </Button>
+      <div className="claim-card__actions">
+        <Button
+          loading={claimMutation.isPending}
+          disabled={previewQuery.isFetching}
+          onClick={claim.claim}
+        >
+          {t("claim.linkToMe")}
+        </Button>
+
+        <button
+          type="button"
+          className="claim-card__switch"
+          onClick={claim.switchAccount}
+        >
+          {t("claim.notYou")}
+        </button>
+      </div>
 
       {claimMutation.isError && (
-        <>
-          <InlineMessage
-            type="error"
-            message={
-              sessionExpired
-                ? t("claim.sessionExpired")
-                : t("claim.linkFailed")
-            }
-          />
-
-          {sessionExpired && (
-            <Button variant="outline" onClick={() => claim.goToAuth("/login")}>
-              {t("authNav.login")}
-            </Button>
-          )}
-        </>
+        <InlineMessage type="error" message={t("claim.linkFailed")} />
       )}
     </>
   );

@@ -1,36 +1,77 @@
 {
   "badgeMine": "Linked to your account",
   "badgeOther": "Linked to another account",
-  "myPackages": "My packages",
+  "badgeTaken": "Claimed",
   "prepareNow": "Set it up now",
-  "customizationLinkFailed": "The package is linked to your account, but we couldn't load the customization link.",
-  "eventNotReady": "The customization event hasn't appeared yet. Refresh the data.",
-  "multipleEvents": "There's more than one event for this package. Pick it from My packages.",
   "linkToMe": "Link it to my account",
-  "sessionExpired": "Your session has expired. Log in to finish linking.",
-  "linkFailed": "Couldn't link the package. Please try again.",
-  "invalidLinkTitle": "Invalid claim link",
-  "invalidLinkText": "Make sure you opened the full link from your email.",
-  "title": "Claim your package",
-  "checking": "Checking the package and your account...",
+  "notYou": "Not you? Sign in with another account",
+  "otherAccount": "Sign in with another account",
+  "contact": "Contact us",
+  "tryAgain": "Try again",
+  "copyId": "Copy pack ID",
+  "copied": "Copied",
+  "customizationLinkFailed": "The pack is linked to your account, but we couldn't load the customization link.",
+  "eventNotReady": "The experience hasn't appeared yet. Refresh the data.",
+  "multipleEvents": "There's more than one experience for this pack. Pick it from Experiences.",
+  "sessionExpired": "Your session has expired. Log in and we'll bring you back here to finish linking.",
+  "linkFailed": "Couldn't link the pack. Please try again.",
+  "invalidLinkTitle": "Invalid link",
+  "invalidLinkText": "Make sure you opened the full claim link. If the problem continues, contact us.",
+  "checking": "Checking the pack and your account...",
   "restoreErrorTitle": "Couldn't verify your account",
-  "previewErrorTitle": "Couldn't load the package",
-  "notFound": "Package not found. Check the claim link.",
-  "missingPack": "Package details aren't available.",
-  "heading": {
-    "otherTitle": "This package is linked to another user",
-    "otherText": "Each package links to one account. If you claimed it with your other account, log in with that account.",
-    "claimedTitle": "Congrats, the package is now yours!",
-    "mineTitle": "This package is linked to your account",
-    "mineText": "You can set it up now or come back to it later from My packages.",
-    "readyTitle": "Your package is ready — let's link it to you",
-    "readyText": "You're logged in as {{name}}. Tap “Link it to my account” to add it to your packages.",
-    "guestText": "Create an account or log in, and we'll link the package to your account."
+  "previewErrorTitle": "Couldn't load the pack",
+  "serverError": "Couldn't reach the server. Check your connection and try again.",
+  "notFound": "Pack not found. Check the claim link.",
+  "missingPack": "Pack details aren't available.",
+  "steps": {
+    "label": "Claim steps",
+    "link": {
+      "label": "Opened the link",
+      "done": "Opened the link",
+      "short": "Link"
+    },
+    "account": {
+      "label": "Sign in",
+      "done": "Signed in",
+      "short": "Account"
+    },
+    "experiences": {
+      "label": "Shows in Experiences",
+      "done": "Shows in Experiences",
+      "short": "Experiences"
+    }
+  },
+  "views": {
+    "guest": {
+      "title": "Claim the pack",
+      "text": "One step left: sign in or create an account, then link the pack to your account in one tap."
+    },
+    "takenGuest": {
+      "title": "Pack already claimed",
+      "text": "This pack is linked to an account. If it's yours, sign in with that account."
+    },
+    "ready": {
+      "title": "Your pack is ready",
+      "text": "You're signed in as {{name}}. Link it to your account and it will show in Experiences."
+    },
+    "expired": {
+      "text": "Just link it to your account."
+    },
+    "claimed": {
+      "title": "The pack is yours",
+      "text": "Set up the piece hints now, or come back to it later from Experiences."
+    },
+    "mine": {
+      "title": "This pack is yours",
+      "text": "Already linked to your account. Set it up now or open it from Experiences."
+    },
+    "other": {
+      "title": "Pack already claimed",
+      "text": "Each pack links to one account. If you claimed it with your other account, sign in with it."
+    }
   },
   "info": {
-    "id": "Package ID",
-    "mode": "Mode",
-    "nfcPieces": "NFC pieces"
+    "id": "Pack ID"
   },
-  "note": "The claim link ties the package to a single account."
+  "note": "The link ties the pack to one account only."
 }

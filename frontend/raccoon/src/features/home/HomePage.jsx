@@ -4,77 +4,52 @@ import AppNavbar from "../../shared/layout/AppNavbar/AppNavbar";
 import NfcCoil from "../../shared/ui/NfcCoil/NfcCoil";
 import { useAuth } from "../../shared/auth/AuthContext";
 import Dehem from "../../assets/avatars/Dehem.png";
+import UserHome from "./UserHome";
 import "./HomePage.css";
 import { useTranslation } from "react-i18next";
 
-// النصوص مفاتيح ترجمة، تنترجم وقت العرض
-const homeContent = {
-  user: {
-    quick: {
-      title: "home.user.quick.title",
-      text: "home.user.quick.text",
-      action: "home.user.quick.action",
-      to: "/customization",
-    },
-    feature: {
-      title: "home.user.feature.title",
-      text: "home.user.feature.text",
-      action: "home.user.feature.action",
-      to: "/store",
-    },
-    cards: [
-      {
-        title: "home.user.card1.title",
-        text: "home.user.card1.text",
-        to: "/store",
-      },
-      {
-        title: "home.user.card2.title",
-        text: "home.user.card2.text",
-        to: "/store",
-      },
-    ],
+// رئيسية الأدمن (المستخدم له UserHome). النصوص مفاتيح ترجمة، تنترجم وقت العرض
+const adminContent = {
+  quick: {
+    title: "home.admin.quick.title",
+    text: "home.admin.quick.text",
+    action: "home.admin.quick.action",
+    to: "/admin/experiences/new",
   },
-  admin: {
-    quick: {
-      title: "home.admin.quick.title",
-      text: "home.admin.quick.text",
-      action: "home.admin.quick.action",
-      to: "/admin/experiences/new",
-    },
-    feature: {
-      title: "home.admin.feature.title",
-      text: "home.admin.feature.text",
-      action: "home.admin.feature.action",
-      to: "/admin/experiences",
-    },
-    cards: [
-      {
-        title: "home.admin.card1.title",
-        text: "home.admin.card1.text",
-        to: "/admin/users",
-      },
-      {
-        title: "home.admin.card2.title",
-        text: "home.admin.card2.text",
-        to: "/admin/analytics",
-      },
-    ],
+  feature: {
+    title: "home.admin.feature.title",
+    text: "home.admin.feature.text",
+    action: "home.admin.feature.action",
+    to: "/admin/experiences",
   },
+  cards: [
+    {
+      title: "home.admin.card1.title",
+      text: "home.admin.card1.text",
+      to: "/admin/users",
+    },
+    {
+      title: "home.admin.card2.title",
+      text: "home.admin.card2.text",
+      to: "/admin/analytics",
+    },
+  ],
 };
 
 export default function HomePage() {
-  const { t } = useTranslation();
   const { user } = useAuth();
-  const content = user?.role === "admin" ? homeContent.admin : homeContent.user;
+
+  return user?.role === "admin" ? <AdminHome /> : <UserHome />;
+}
+
+function AdminHome() {
+  const { t } = useTranslation();
 
   return (
     <div className="rc-home-shell">
       <AppNavbar />
 
-      <main
-        className={`rc-home ${user?.role === "admin" ? "rc-home--admin" : ""}`}
-      >
+      <main className="rc-home rc-home--admin">
         <section className="rc-home__bento" aria-labelledby="home-title">
           {/* Hero */}
           <article className="rc-home__hero">
@@ -106,19 +81,19 @@ export default function HomePage() {
           <div className="rc-home__side">
             <article className="rc-home__quick">
               <div>
-                <h2>{t(content.quick.title)}</h2>
-                <p>{t(content.quick.text)}</p>
+                <h2>{t(adminContent.quick.title)}</h2>
+                <p>{t(adminContent.quick.text)}</p>
               </div>
-              <Link to={content.quick.to} className="rc-home__pill">
-                {t(content.quick.action)}
+              <Link to={adminContent.quick.to} className="rc-home__pill">
+                {t(adminContent.quick.action)}
                 <ChevronLeft size={14} aria-hidden="true" />
               </Link>
             </article>
 
             <article className="rc-home__feature">
               <div>
-                <h2>{t(content.feature.title)}</h2>
-                <p>{t(content.feature.text)}</p>
+                <h2>{t(adminContent.feature.title)}</h2>
+                <p>{t(adminContent.feature.text)}</p>
               </div>
               <div className="rc-home__feature-row">
                 <span className="rc-home__mini-tag" aria-hidden="true">
@@ -127,8 +102,8 @@ export default function HomePage() {
                     chip="var(--panel-raised)"
                   />
                 </span>
-                <Link to={content.feature.to} className="rc-home__pill">
-                  {t(content.feature.action)}
+                <Link to={adminContent.feature.to} className="rc-home__pill">
+                  {t(adminContent.feature.action)}
                   <ChevronLeft size={14} aria-hidden="true" />
                 </Link>
               </div>
@@ -138,7 +113,7 @@ export default function HomePage() {
 
         {/* Category / tool cards */}
         <section className="rc-home__cards" aria-label={t("home.shortcuts")}>
-          {content.cards.map((card) => (
+          {adminContent.cards.map((card) => (
             <Link key={card.title} to={card.to} className="rc-home__card">
               <div className="rc-home__card-head">
                 <h3>{t(card.title)}</h3>
