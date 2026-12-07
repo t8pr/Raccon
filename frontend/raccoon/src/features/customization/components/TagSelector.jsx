@@ -48,7 +48,7 @@ export default function TagSelector({
             key={tag.tag_id}
             number={tag.sequence_num}
             configured={Boolean(tag.is_configured)}
-            selected={selectedTagId === tag.tag_id}
+            selected={selectedTagId === tag.tag_id} // boolean
             editing={selectedTagId === tag.tag_id && canCustomize}
             trapType={getTrapType(tag)}
             disabled={disabled}

@@ -1,3 +1,38 @@
+/* ✕ في الزاوية (يسار فوق بالعربي، يمين فوق بالإنجليزي)، والعنوان ما يجي تحته */
+.rebuild-dialog > h2 {
+  padding-inline-end: 40px;
+}
+
+.rebuild-dialog__close {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.rebuild-dialog__close:hover:not(:disabled) {
+  background: var(--hover-subtle);
+}
+
+.rebuild-dialog__close:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rebuild-dialog__close:focus-visible {
+  outline: 2px solid var(--focus-strong);
+  outline-offset: 2px;
+}
+
 /* مسافة بين وصف النافذة وحقل الكود */
 .rebuild-dialog__form {
   margin-block-start: 20px;

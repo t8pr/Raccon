@@ -8,6 +8,7 @@ export const CHECKOUT_LINKS = {
   "open-10": "https://raccon.rmz.gg/product/10open",
   "open-15": "https://raccon.rmz.gg/product/15open",
   "open-21": "https://raccon.rmz.gg/product/21open",
+  rebuild: "https://raccon.rmz.gg/product/rebuild",
 };
 
 // يقبل https فقط وبدون اسم مستخدم أو كلمة مرور في الرابط؛ غير ذلك يرجّع null.

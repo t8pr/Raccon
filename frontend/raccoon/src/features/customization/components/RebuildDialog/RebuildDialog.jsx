@@ -1,20 +1,20 @@
 import { useState } from "react";
 import { Dialog } from "radix-ui";
 import { useTranslation } from "react-i18next";
+import { X } from "lucide-react";
 
 import AuthField from "../../../../shared/ui/AuthField/AuthField";
 import Button from "../../../../shared/ui/Button/Button";
 import styles from "../../../../shared/ui/ConfirmDialog/ConfirmDialog.module.css";
 import "./RebuildDialog.css";
 import { formatRebuildCode, isValidRebuildCode } from "../../utils/rebuildCode";
+import {
+  CHECKOUT_LINKS,
+  checkoutUrl,
+} from "../../../../shared/checkout/checkoutLinks";
 
-/*
-  نافذة «شحن التعديلات»: حقل الكود مثل حقول التسجيل.
-    - الكود يتنسّق وهو يكتب (حروف كبيرة وشرطات): RBLD-XXXX-XXXX
-    - زر «شحن» ما يشتغل لين تكمل الصيغة
-    - خطأ الباك (كود غلط أو مستخدم…) يطلع تحت الحقل، ويختفي أول ما يعدّل الكود
-  الصفحة تقرّر متى تنفتح، وonSubmit يرجّع true لو نجح الشحن فتتسكّر النافذة.
-*/
+const BUY_URL = checkoutUrl(CHECKOUT_LINKS.rebuild);
+
 export default function RebuildDialog({
   open,
   maxEdits,
@@ -69,7 +69,18 @@ export default function RebuildDialog({
     >
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay} />
-        <Dialog.Content className={styles.content} dir={i18n.dir()}>
+        <Dialog.Content
+          className={`${styles.content} rebuild-dialog`}
+          dir={i18n.dir()}
+        >
+          <Dialog.Close
+            className="rebuild-dialog__close"
+            aria-label={t("common.close")}
+            disabled={isSubmitting}
+          >
+            <X size={24} aria-hidden="true" />
+          </Dialog.Close>
+
           <Dialog.Title className={styles.title}>
             {t("customization.rebuild.title")}
           </Dialog.Title>
@@ -93,9 +104,6 @@ export default function RebuildDialog({
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
-              // بدون maxLength: المتصفح يقص اللصق قبل التنسيق (« rbld-abcd-ef23 » فيه مسافات)،
-              // وformatRebuildCode يحدّ الطول بنفسه
-              // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
             />
 
@@ -107,9 +115,16 @@ export default function RebuildDialog({
               >
                 {t("customization.rebuild.submit")}
               </Button>
-              <Button variant="outline" onClick={close} disabled={isSubmitting}>
-                {t("common.cancel")}
-              </Button>
+              {BUY_URL && (
+                <a
+                  className="ui-button ui-button--outline"
+                  href={BUY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{t("customization.rebuild.buy")}</span>
+                </a>
+              )}
             </div>
           </form>
         </Dialog.Content>

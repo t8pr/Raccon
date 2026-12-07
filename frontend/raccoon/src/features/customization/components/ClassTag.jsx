@@ -32,7 +32,7 @@ export default function ClassTag({
       type="button"
       className={classes}
       disabled={disabled}
-      onClick={onClick}
+      onClick={onClick} //come from parent component (TagSelector)
       aria-pressed={selected}
       aria-label={[
         t("customization.pieceNumber", { number }),
