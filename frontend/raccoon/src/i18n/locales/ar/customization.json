@@ -4,7 +4,7 @@
   "loading": "جاري تحميل التجربة...",
   "discardConfirm": "عندك تعديلات غير محفوظة، تبغى تتجاهلها وتنتقل لقطعة ثانية؟",
   "aiEvent": {
-      "rating": {
+    "rating": {
       "question": "كيف التلميحات؟",
       "helpful": "مناسبة",
       "unhelpful": "غير مناسبة",
@@ -109,6 +109,7 @@
     "codeHelper": "الكود بالشكل RBLD-XXXX-XXXX",
     "incomplete": "الكود ناقص، لازم يكون بالشكل RBLD-XXXX-XXXX",
     "submit": "شحن",
+    "buy": "شراء كود",
     "done": "انشحنت التعديلات، والجولة رجعت مسودة",
     "errors": {
       "invalidCode": "الكود غير صحيح أو مستخدم من قبل",

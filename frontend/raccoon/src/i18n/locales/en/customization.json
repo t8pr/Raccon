@@ -4,7 +4,7 @@
   "loading": "Loading the package...",
   "discardConfirm": "You have unsaved changes. Discard them and move to another piece?",
   "aiEvent": {
-      "rating": {
+    "rating": {
       "question": "How do you find the clues?",
       "helpful": "Helpful",
       "unhelpful": "Not helpful",
@@ -63,7 +63,7 @@
     },
     "progressLabel": "Clue generation progress",
     "cluesGenerated": "{{done}} of {{total}} clues generated",
-    "savingClues": 	"Saving clues…"
+    "savingClues": "Saving clues…"
   },
   "participants": {
     "inputLabel": "Number of participants",
@@ -109,6 +109,7 @@
     "codeHelper": "The code looks like RBLD-XXXX-XXXX",
     "incomplete": "The code is incomplete. It should look like RBLD-XXXX-XXXX",
     "submit": "Recharge",
+    "buy": "Buy a code",
     "done": "Edits recharged, and the round is a draft again.",
     "errors": {
       "invalidCode": "The code is invalid or already used.",
