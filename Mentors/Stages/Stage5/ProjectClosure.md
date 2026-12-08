@@ -74,7 +74,7 @@ The MVP is live at **https://raccon.app** (frontend on Cloudflare Pages, backend
 | Could-have features | Animations, congratulation screen, history and notifications | Animations and loading states delivered; history and notifications moved to after the MVP | Partly met |
 | Beta launch | Both modes live by 20 Nov 2026 | MVP complete and deployed on 21 Nov 2026 | Met (one day after target) |
 | Pilot event | 25+ participants, 70%+ Sequential completion, 3+ Open Hunt teams, 4/5 satisfaction | 40 participants, 30% completion; Open Hunt and satisfaction not measured (see [2.3](#23-pilot-event-results)) | Partly met |
-| Customer adoption | 25 paying customers and 125 players by 31 Jan 2027 | So far 59 registered users and 48 player participations; paying customers: [TO FILL] | In progress (deadline after this stage) |
+| Customer adoption | 25 paying customers and 125 players by 31 Jan 2027 | So far 59 registered users and 48 player participations; paying customers: 0 | In progress |
 
 ### 2.3 Pilot event results
 
@@ -160,7 +160,6 @@ After 21 Nov 2026 the team kept improving the product:
 | Few pull requests had a reviewer assigned | Every pull request now gets a reviewer |
 | New technologies for some members (FastAPI, NFC, SSE) | Knowledge-transfer sessions and pair programming |
 | Reaching a decision when team members had different preferences | We discussed the options, held a team vote and went with the option supported by the majority |
-| [TO FILL: anything else the team wants to add] | |
 
 ### 3.3 What we will do differently
 
@@ -171,7 +170,6 @@ After 21 Nov 2026 the team kept improving the product:
 - **Keep pull requests small** and always assign a reviewer.
 - **Add tests with each feature,** not at the end of the project.
 - **Check the shared development environment early,** for example the Node version in Docker, so local and CI results match.
-- [TO FILL: from your notes]
 
 ---
 
@@ -190,16 +188,15 @@ The team held a retrospective at the end of every sprint (details in [Stage 4, s
 
 | | Highlights |
 |---|---|
-| Keep | [TO FILL] |
-| Improve | [TO FILL] |
-| Start | [TO FILL] |
-| Team performance | [TO FILL: how the team worked together, what each role brought] |
+| Keep | Daily team stand-up meetings, which sustained alignment and visibility of progress. Team voting for decision-making, which promoted transparency and shared ownership. |
+| Improve | Adherence to the GitHub branching strategy, to ensure a consistent and traceable version history. Code review practices, with greater frequency and rigor to improve code quality and knowledge sharing. |
+| Start | Adopting more advanced project management tools, to enhance task tracking, forecasting, and accountability. |
 
 ---
 
 ## 5. Presentation
 
-**Slide deck:** [TO FILL: link to the slides]
+**Slide deck:**
 
 Presentation structure:
 
@@ -211,7 +208,6 @@ Presentation structure:
 6. **Lessons learned:** what went well and what we would improve
 7. **Conclusion:** next steps for Raccon
 
-**Live presentation:** [TO FILL: date and audience]
 
 ---
 
@@ -234,7 +230,7 @@ Presentation structure:
 | Deliverable | Link |
 |---|---|
 | Final report | This document |
-| Presentation slide deck | [TO FILL] |
+| Presentation slide deck | https://www.figma.com/deck/Dm8xF5vsRmbGlIDKVRtWQl |
 | Live product | https://raccon.app |
 | Landing page | [Stage 5 landing page](LandingPage.md) |
 | Source repository | https://github.com/t8pr/Raccon |
