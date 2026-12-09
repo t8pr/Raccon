@@ -31,7 +31,7 @@ const adminContent = {
     {
       title: "home.admin.card2.title",
       text: "home.admin.card2.text",
-      to: "/admin/analytics",
+      to: "/admin/insights",
     },
   ],
 };

@@ -137,7 +137,7 @@ def delete_pack(
     return service.delete_packs(admin_user, pack_id)
 
 
-@router.get("/analytics/events/{event_id}", response_model=EventAnalyticsResponse, response_model_exclude_none=True,)
+@router.get("/insights/events/{event_id}", response_model=EventAnalyticsResponse, response_model_exclude_none=True)
 def admin_event_analytics(
     event_id: uuid.UUID,
     session: Session = Depends(get_session),
@@ -145,7 +145,7 @@ def admin_event_analytics(
 ):
     return get_event_analytics(session, event_id)
 
-@router.get("/analytics/platform", response_model=PlatformAnalyticsResponse)
+@router.get("/insights/platform", response_model=PlatformAnalyticsResponse)
 def admin_platform_analytics(
     session: Session = Depends(get_session),
     admin_user: User = Depends(get_current_admin)

@@ -34,8 +34,10 @@ export async function apiRequest(
   }
 
   const response = await fetch(`${API_URL}${path}`, request);
-  // إذا الرد فاضي أو ليس JSON نرجّع {}
-  const data = await response.json().catch(() => ({}));
+  const contentType = response.headers?.get?.("content-type") || "";
+  const data = contentType.includes("text/plain")
+    ? await response.text()
+    : await response.json().catch(() => ({}));
 
   if (!response.ok) {
     const useDetail = detailAsMessage && typeof data.detail === "string";
@@ -116,4 +118,5 @@ export async function authRequest(
     }
     throw error;
   }
+  
 }

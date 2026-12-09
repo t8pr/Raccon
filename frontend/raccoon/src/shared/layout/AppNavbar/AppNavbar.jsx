@@ -40,7 +40,7 @@ const navigationByRole = {
     },
     {
       labelKey: "nav.adminAnalytics",
-      to: "/admin/analytics",
+      to: "/admin/insights",
       icon: ChartColumn,
       admin: true,
     },

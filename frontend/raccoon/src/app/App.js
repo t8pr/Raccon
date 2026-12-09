@@ -149,7 +149,7 @@ function AppContent() {
           />
 
           <Route
-            path="/admin/analytics"
+            path="/admin/insights"
             element={
               <AdminRoute>
                 <AnalyticsPage />

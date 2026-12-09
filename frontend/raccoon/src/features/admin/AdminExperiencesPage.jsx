@@ -18,6 +18,7 @@ import "./AdminExperiences.css";
 import { useTranslation } from "react-i18next";
 import i18n from "../../i18n";
 import LogoLoader from "../../shared/ui/PageLoader/LogoLoader";
+import GenerateRebuildCodesDialog from "./components/GenerateRebuildCodesDialog";
 
 /*
 إدارة التجارب — lists the packs from GET /admin/packs (real backend data).
@@ -70,7 +71,7 @@ export default function AdminExperiencesPage() {
   const navigate = useNavigate();
   const perPage = usePerPage();
   const { accessToken } = useAuth();
-
+  const [rebuildOpen, setRebuildOpen] = useState(false);
   const [mode, setMode] = useState("all");
   const [page, setPage] = useState(1);
   const [packToDelete, setPackToDelete] = useState(null);
@@ -150,22 +151,38 @@ export default function AdminExperiencesPage() {
         </ConfirmDialog>
 
         {packToView && (
-        <PackDetailsDialog
-          key={packToView.id}
-          pack={packToView}
-          triggerRef={detailsTriggerRef}
-          onClose={() => setPackToView(null)}
+          <PackDetailsDialog
+            key={packToView.id}
+            pack={packToView}
+            triggerRef={detailsTriggerRef}
+            onClose={() => setPackToView(null)}
+          />
+        )}
+
+        <GenerateRebuildCodesDialog
+          open={rebuildOpen}
+          onClose={() => setRebuildOpen(false)}
         />
-      )}
 
         {/* Figma: filters on the right, outline «إنشاء تجربة جديدة +» on the left */}
         <div className="admin-exp__tools">
           <FilterBar filters={modeFilters} value={mode} onChange={setMode} label={t("admin.experienceType")} />
 
-          <Link to="/admin/experiences/new" className="ui-button ui-button--outline admin-exp__new">
-            <span>{t("admin.createNew")}</span>
-            <Plus size={18} aria-hidden="true" />
-          </Link>
+          <div className="admin-exp__controls">
+            <button
+              type="button"
+              className="ui-button ui-button--outline admin-exp__new"
+              onClick={() => setRebuildOpen(true)}
+            >
+              <span>أكواد إعادة بناء</span>
+              <Plus size={18} aria-hidden="true" />
+            </button>
+
+            <Link to="/admin/experiences/new" className="ui-button ui-button--outline admin-exp__new">
+              <span>{t("admin.createNew")}</span>
+              <Plus size={18} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         {/* ---------- loading / error / empty / list ---------- */}

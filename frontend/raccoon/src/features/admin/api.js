@@ -29,9 +29,10 @@ Body: { mode: "seq" | "open", tags_count: 6, quantity: 3 }
 Creates `quantity` packs, each with `tags_count` NFC tags.
 Returns: [{ pack_id, master_auth_hash, tags: [...] }, ...]
 */
-export function generatePacks({ mode, tagsCount, quantity }) {
+export function generatePacks({ mode, tagsCount, quantity, format = "txt", asLinks = true }) {
+  const query = new URLSearchParams({ format, as_links: String(asLinks) });
   return authRequest(
-    "/admin/generate-packs",
+    `/admin/generate-packs?${query}`,
     { method: "POST", json: { mode, tags_count: tagsCount, quantity } },
     "api.createExperienceFailed",
   );
@@ -62,7 +63,7 @@ export function deletePack({ pack_id }) {
 
 export function getPlatformAnalytics({ signal } = {}) {
   return authRequest(
-    "/admin/analytics/platform",
+    "/admin/insights/platform",
     { method: "GET", signal },
     "admin.analytics.loadFailed",
   );
@@ -70,8 +71,20 @@ export function getPlatformAnalytics({ signal } = {}) {
 
 export function getEventAnalytics({ eventId, signal }) {
   return authRequest(
-    `/admin/analytics/events/${eventId}`,
+    `/admin/insights/events/${eventId}`,
     { method: "GET", signal },
     "admin.analytics.loadFailed",
+  );
+}
+
+export function generateRebuildCodes({ quantity = 10, format = "txt" } = {}) {
+  const query = new URLSearchParams({
+    quantity: String(quantity),
+    format,
+  });
+  return authRequest(
+    `/admin/generate-rebuild-codes?${query}`,
+    { method: "POST" },
+    "api.requestFailed",
   );
 }
