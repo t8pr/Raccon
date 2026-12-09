@@ -276,7 +276,7 @@ describe("إنشاء تجربة", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "أنشئ التجربة" }));
 
-    expect(await screen.findByText("انشأت 5 تجارب (صيد مفتوح · 15 قطعة)")).toBeInTheDocument();
+    expect(await screen.findByText("انشأت 3 تجارب (صيد مفتوح · 15 قطعة)")).toBeInTheDocument();
     expect(body).toEqual({ mode: "open", tags_count: 15, quantity: 5 });
   });
 

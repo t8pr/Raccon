@@ -59,9 +59,17 @@ export default function CreateExperiencePage() {
         format: "txt",
         asLinks: true,
       }),
-    onSuccess: (txt) => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.adminPacks() });
-      setLinksText(typeof txt === "string" ? txt.trim() : "");
+      const text =
+        typeof res === "string"
+          ? res.trim()
+          : Array.isArray(res)
+            ? res
+                .map((p) => `${window.location.origin}/claim/${p.master_auth_hash}`)
+                .join("\n")
+            : "";
+      setLinksText(text);
       setCopied(false);
     },
   });
