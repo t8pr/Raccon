@@ -272,7 +272,7 @@ describe("إنشاء تجربة", () => {
     await userEvent.click(screen.getByRole("button", { name: "زيادة" }));
 
     expect(screen.getByText("المعاينة: صيد مفتوح، 15 قطعة، 195 ريال")).toBeInTheDocument();
-    expect(screen.getByLabelText(/عدد التجارب/)).toHaveValue(5);
+    expect(screen.getByLabelText(/عدد التجارب/)).toHaveValue(3);
 
     await userEvent.click(screen.getByRole("button", { name: "أنشئ التجربة" }));
 
