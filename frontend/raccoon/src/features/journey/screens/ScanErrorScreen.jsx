@@ -156,7 +156,8 @@ export default function ScanErrorScreen({ shell, scanError }) {
       return (
         <ScanLayout
           {...shell}
-          showStats={false}
+          {...stats}
+          showStats
           title={t("journey.error.completedTitle")}
           titleSize={54.97}
           // العدد (12/12) يبان لو الخادم أرسل المجموع
@@ -170,15 +171,14 @@ export default function ScanErrorScreen({ shell, scanError }) {
             />
           }
         >
-          {hasHint ? (
+          <InfoCard
+            title={t("journey.error.completedStrong")}
+            text={t("journey.error.completedNote")}
+          />
+          {hasHint && (
             <HintCard
               text={scanError.content.hint}
               image={scanError.content.image}
-            />
-          ) : (
-            <InfoCard
-              title={t("journey.error.completedStrong")}
-              text={t("journey.error.completedNote")}
             />
           )}
         </ScanLayout>

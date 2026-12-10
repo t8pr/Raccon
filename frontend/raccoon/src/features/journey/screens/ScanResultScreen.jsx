@@ -78,6 +78,9 @@ export default function ScanResultScreen({ shell, scanResult, choose }) {
           )}
           text={t("journey.result.finishedNote")}
         />
+        {(content?.hint || content?.image) && (
+          <HintCard text={content.hint} image={content.image} />
+        )}
       </ScanLayout>
     );
   }
