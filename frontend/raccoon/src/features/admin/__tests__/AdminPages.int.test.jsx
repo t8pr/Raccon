@@ -272,12 +272,12 @@ describe("إنشاء تجربة", () => {
     await userEvent.click(screen.getByRole("button", { name: "زيادة" }));
 
     expect(screen.getByText("المعاينة: صيد مفتوح، 15 قطعة، 195 ريال")).toBeInTheDocument();
-    expect(screen.getByLabelText(/عدد التجارب/)).toHaveValue(5);
+    expect(screen.getByLabelText(/عدد التجارب/)).toHaveValue(3);
 
     await userEvent.click(screen.getByRole("button", { name: "أنشئ التجربة" }));
 
-    expect(await screen.findByText("انشأت 5 تجارب (صيد مفتوح · 15 قطعة)")).toBeInTheDocument();
-    expect(body).toEqual({ mode: "open", tags_count: 15, quantity: 5 });
+    expect(await screen.findByText("انشأت 3 تجارب (صيد مفتوح · 15 قطعة)")).toBeInTheDocument();
+    expect(body).toEqual({ mode: "open", tags_count: 15, quantity: 3 });
   });
 
   test("العدد بين 3 و 30", async () => {
